@@ -33,11 +33,38 @@ For each selected module, read its `requires` array and add those ids too
 (transitively). A module is only installed once even if several things need it.
 Tell the user which dependencies you're pulling in.
 
-## 3. Resolve target paths (by type + scope)
+## 3. Resolve target paths
+
+### 3a. Decide which instruction file rules go into (project scope)
+
+Don't assume `CLAUDE.md` or `AGENTS.md` — **detect the target project's convention
+and pick the file it actually uses.** Decide in this order; stop at the first that
+applies:
+
+1. **Honor an explicit request.** If the user named a file ("put it in `CLAUDE.md`"),
+   use that.
+2. **An existing, git-tracked instruction file wins.** Check the target root for these,
+   in order, and append to the first that exists **and is tracked** (not gitignored) —
+   don't create a second competing file:
+   `CLAUDE.md` (Claude Code) · `AGENTS.md` (Codex/Cursor/cross-tool) · `GEMINI.md` ·
+   `.github/copilot-instructions.md` · `.cursorrules`.
+3. **Skip framework-owned files.** If `AGENTS.md` exists but is **gitignored or
+   auto-generated** — e.g. Next.js writes a `nextjs-agent-rules` block and gitignores
+   `AGENTS.md` (check `.gitignore` and for that marker) — do **not** write rules there;
+   the framework will churn it. Fall back to `CLAUDE.md` and say why.
+4. **Greenfield (no instruction file).** Pick by the user's tool:
+   Claude Code → `CLAUDE.md`; any other / unknown / "make it portable" → `AGENTS.md`
+   (the cross-tool standard, which Claude Code also reads). If you can't tell which
+   tool, ask once.
+
+Write rules to the **one** file you chose. Only write a second (e.g. mirror into
+`AGENTS.md`) if the user explicitly asks. State which file you picked and why.
+
+### 3b. Target paths (by type + scope)
 
 | type | project scope | global scope |
 |------|---------------|--------------|
-| `rule` | `./CLAUDE.md` **and** `./AGENTS.md` | `~/.claude/CLAUDE.md` (see note on AGENTS.md) |
+| `rule` | the file chosen in **3a** | `~/.claude/CLAUDE.md` (see note) |
 | `agent` | `./.claude/agents/<file>` | `~/.claude/agents/<file>` |
 | `command` | `./.claude/commands/<file>` | `~/.claude/commands/<file>` |
 | `skill` | `./.claude/skills/<dir>/` | `~/.claude/skills/<dir>/` |
@@ -45,16 +72,14 @@ Tell the user which dependencies you're pulling in.
 `<file>` / `<dir>` = the basename of the module's `source`.
 Create parent directories as needed.
 
-**Global AGENTS.md:** there is no single standard location (Codex uses
-`~/.codex/AGENTS.md`, others differ). For `global` scope, write rules to
-`~/.claude/CLAUDE.md` only, and tell the user that if they want a global AGENTS.md
-for another tool, name the path and you'll mirror the same blocks there.
+**Global scope** writes rules to `~/.claude/CLAUDE.md` (Claude Code's home). Other
+tools' global instruction files differ (Codex uses `~/.codex/AGENTS.md`); if the user
+wants one, name the path and mirror the same blocks there.
 
 ## 4. Install each module
 
-**Rules (type `rule`)** — merge into each target markdown file (`CLAUDE.md`, and
-`AGENTS.md` when `portable` is true and the scope has one). Wrap the content in
-idempotency markers so re-installing updates in place instead of duplicating:
+**Rules (type `rule`)** — merge into the instruction file chosen in **3a**. Wrap the
+content in idempotency markers so re-installing updates in place instead of duplicating:
 
 ```
 <!-- claude-config:<id> START -->
