@@ -3,6 +3,16 @@
   "readme": "Catalog of installable modules. Each entry is one unit a user can install into a scope. See INSTALL.md for how an agent consumes this. Types: 'rule' = markdown instructions, merged into the scope's CLAUDE.md AND AGENTS.md (portable). 'agent'/'command'/'skill' = Claude-Code-native files, copied into the scope's .claude/ tree (no AGENTS.md equivalent).",
   "modules": [
     {
+      "id": "communication-style",
+      "type": "rule",
+      "title": "Communication style",
+      "description": "Write plainly: short sentences, plain words, lead with the point, bullets over thick paragraphs. About how you talk, not how you build.",
+      "source": "rules/communication-style.md",
+      "requires": [],
+      "defaultScope": "global",
+      "portable": true
+    },
+    {
       "id": "dev-workflow",
       "type": "rule",
       "title": "Development workflow",
