@@ -95,8 +95,8 @@ claude-in-chrome, and the recommended-plugins list.
 - **Pick what you want.** Not everyone wants your whole global config. Modules +
   scopes mean a teammate can take just the workflow, just for one repo.
 - **No plugin dependency.** Your rules, agents, and commands ship as plain files — a
-  fresh machine needs no marketplace. (Third-party plugins stay external; see
-  [`extras/`](extras/).)
+  fresh machine needs no marketplace. (Third-party plugins stay external and optional;
+  see [`SETUP.md`](SETUP.md).)
 - **Extensible.** Add a file + one `manifest.json` entry; `node scripts/check.mjs`
   validates it; the installer picks it up. See the bottom of `AGENTS.md`.
 
@@ -113,8 +113,7 @@ asdlc/
 ├── rules/             # the workflow, split into installable rule modules
 ├── agents/            # sub-agent definitions
 ├── commands/          # slash commands (add your own)
-├── skills/            # authored skills (add your own here)
-└── extras/            # author's machine-specific settings.json / statusline (not modules)
+└── skills/            # authored skills (add your own here)
 ```
 
 ## License

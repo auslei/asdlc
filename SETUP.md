@@ -55,10 +55,8 @@ All below are on Anthropic's official marketplace (`claude-plugins-official`):
 | `skill-creator` | author new skills to install via asdlc |
 | `code-simplifier` | simplification passes |
 
-The author also runs stack/personal plugins (`cloudflare`, `stripe`, `typescript-lsp`,
-`ui-ux-pro-max`, `claude-hud`) and `ponytail` — now folded into the `simplicity-yagni`
-rule. The full enabled set and custom marketplaces are in
-[`extras/settings.json`](extras/settings.json).
+(`ponytail`, a simplicity plugin, is intentionally not listed — it's folded into the
+`simplicity-yagni` rule, so you don't need it.)
 
 Plugins and marketplaces live in `settings.json`:
 
