@@ -19,6 +19,7 @@
       "description": "Plan-first, delegate-by-section, inner/outer test loops, confirm-before-merge. The backbone workflow.",
       "source": "rules/dev-workflow.md",
       "requires": ["models-per-role", "docs-layout"],
+      "recommends": ["test-runner", "section-implementer"],
       "defaultScope": "global",
       "portable": true
     },

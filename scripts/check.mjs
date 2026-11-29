@@ -35,6 +35,8 @@ for (const m of manifest.modules) {
 
   for (const dep of m.requires ?? [])
     if (!ids.has(dep)) errors.push(`${tag}: requires unknown module: ${dep}`);
+  for (const dep of m.recommends ?? [])
+    if (!ids.has(dep)) errors.push(`${tag}: recommends unknown module: ${dep}`);
 
   // a non-portable rule can never reach other tools — almost certainly a mistake
   if (m.type === "rule" && m.portable === false)

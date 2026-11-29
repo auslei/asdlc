@@ -149,7 +149,7 @@ asdlc/
 ├── README.md          # this file (human-facing)
 ├── AGENTS.md          # installer brief — auto-loaded; what your agent reads to install
 ├── manifest.json      # catalog of every installable module
-├── scripts/check.mjs  # validates the manifest against the files
+├── scripts/           # check.mjs (validates manifest) · merge.mjs (marked-block merge + test)
 │   ── payload (copied OUT to a target scope; never the repo's own instructions) ──
 ├── rules/             # the workflow, split into installable rule modules
 ├── agents/            # sub-agent definitions

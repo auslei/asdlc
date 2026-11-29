@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// Idempotent marked-block merge — the one deterministic step of a rule install.
+// The agent makes the decisions (what, where, which file); this does the write.
+//
+//   node scripts/merge.mjs <targetFile> <id>            # insert/update; block content on stdin
+//   node scripts/merge.mjs <targetFile> <id> --remove   # delete the block
+//
+// It wraps stdin in `<!-- asdlc:<id> START -->`…`END` markers (the single source of
+// truth for the format), replaces an existing block in place, appends if absent, and
+// creates the file if missing. --remove strips the block and leaves the rest intact.
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+
+export function mergeBlock(text, id, content) {
+  const block = `<!-- asdlc:${id} START -->\n${content.trim()}\n<!-- asdlc:${id} END -->`;
+  const re = new RegExp(`<!-- asdlc:${id} START -->[\\s\\S]*?<!-- asdlc:${id} END -->`);
+  if (re.test(text)) return text.replace(re, block);
+  return text.trim() ? `${text.trimEnd()}\n\n${block}\n` : `${block}\n`;
+}
+
+export function removeBlock(text, id) {
+  const re = new RegExp(`\\n*<!-- asdlc:${id} START -->[\\s\\S]*?<!-- asdlc:${id} END -->\\n*`);
+  const out = text.replace(re, "\n");
+  return out.replace(/^\n+/, "").replace(/\n{3,}/g, "\n\n");
+}
+
+// --- CLI (skipped when imported by the test) ---
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const [file, id, flag] = process.argv.slice(2);
+  if (!file || !id) {
+    console.error("usage: merge.mjs <targetFile> <id> [--remove]   (content on stdin)");
+    process.exit(2);
+  }
+  const current = existsSync(file) ? readFileSync(file, "utf8") : "";
+  if (flag === "--remove") {
+    if (!existsSync(file)) { console.error(`nothing to remove: ${file} does not exist`); process.exit(0); }
+    writeFileSync(file, removeBlock(current, id));
+    console.log(`removed asdlc:${id} from ${file}`);
+  } else {
+    const content = readFileSync(0, "utf8"); // stdin
+    writeFileSync(file, mergeBlock(current, id, content));
+    console.log(`merged asdlc:${id} into ${file}`);
+  }
+}

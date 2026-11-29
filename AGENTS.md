@@ -9,8 +9,9 @@ module that gets copied anywhere — the payload modules live in `rules/`, `agen
 **When the user asks you to install** one or more modules, follow the steps below.
 If they ask **what's available**, list the modules from `manifest.json` grouped by
 type (id — title — description) and stop; don't install. Otherwise, treat this as an
-ordinary repo you're working on. There is no install script — this file +
-`manifest.json` are the whole installer.
+ordinary repo you're working on. There is no monolithic install script — you make the
+decisions below; a small helper, `scripts/merge.mjs`, does the one deterministic step
+(the marked-block merge). This file + `manifest.json` are the rest of the installer.
 
 ## 1. Figure out what and where
 
@@ -43,11 +44,18 @@ From the user's prompt, determine:
 If you can't resolve the modules, scope, or target agent from the prompt, ask once,
 then proceed.
 
-## 2. Resolve dependencies
+## 2. Resolve dependencies and recommendations
 
 For each selected module, read its `requires` array and add those ids too
 (transitively). A module is only installed once even if several things need it.
-Tell the user which dependencies you're pulling in.
+
+Then read `recommends` — modules a rule works best with but that aren't portable
+(e.g. `dev-workflow` recommends the `test-runner` and `section-implementer` agents).
+**Include a recommended module only if the target agent supports its type** — agents,
+commands, and skills need Claude Code. So on a Claude Code target, auto-add them; on
+any other tool, skip them and tell the user the rule falls back to its inline path.
+
+Tell the user which dependencies and recommendations you pulled in.
 
 ## 3. Resolve target paths
 
@@ -112,19 +120,18 @@ If you don't know the target agent for a global install, ask.
 
 ## 4. Install each module
 
-**Rules (type `rule`)** — merge into the instruction file chosen in **3a**. Wrap the
-content in idempotency markers so re-installing updates in place instead of duplicating:
+**Rules (type `rule`)** — merge the module into the instruction file chosen in **3a**
+by running the merge helper (don't hand-edit the file — this step is deterministic):
 
 ```
-<!-- asdlc:<id> START -->
-<contents of source file>
-<!-- asdlc:<id> END -->
+node scripts/merge.mjs <chosen-file> <id> < <module-source>
+# e.g. node scripts/merge.mjs ~/dev/my-app/CLAUDE.md dev-workflow < rules/dev-workflow.md
 ```
 
-- If a block with the same `<id>` markers already exists in the target, **replace**
-  everything between START and END (inclusive) with the fresh block.
-- Otherwise **append** the block to the end of the file, with one blank line before it.
-- If the target file doesn't exist, create it with the block as its contents.
+It wraps the content in `<!-- asdlc:<id> START -->`…`END` markers, **replaces** an
+existing block of the same id in place, **appends** one if absent (preserving any
+unmanaged content in the file), and **creates** the file if missing — so re-installing
+updates rather than duplicates. Run it once per rule, with the target file from 3a.
 
 **Agents / commands / skills (types `agent`, `command`, `skill`)** — copy the
 source file (or directory, for skills) to the resolved target path, overwriting any
@@ -146,8 +153,9 @@ picks it up.
 ## Uninstall
 
 Same resolution, reversed:
-- **rule** → re-run 3a to find the file it was installed into, then delete the
-  `<!-- asdlc:<id> START -->`…`END` block from it (leave the rest of the file intact).
+- **rule** → re-run 3a to find the file it was installed into, then
+  `node scripts/merge.mjs <that-file> <id> --remove` (strips the block, leaves the
+  rest of the file intact).
 - **agent / command / skill** → delete the copied file or directory.
 
 ## Adding your own module
