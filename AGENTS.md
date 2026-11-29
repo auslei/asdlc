@@ -24,8 +24,15 @@ From the user's prompt, determine:
   - `project` → the current working directory (the repo the user is in).
   - `global` → the user's home Claude dir (`~/.claude`).
   - If unstated, use each module's `defaultScope` from the manifest and say so.
+- **Target coding agent** — which tool will *use* this config (Claude Code, Codex,
+  Cursor, Windsurf, Gemini CLI, Copilot). This is the tool the config is *for*, which
+  may differ from the tool running the install. **If the user hasn't said, ask** — it
+  decides the instruction filename and whether `agent`/`command`/`skill` modules apply
+  (see the table in 3a). The one exception: if the target already has an instruction
+  file (step 3a.2), that answers it — skip the question.
 
-If you can't resolve the modules or scope from the prompt, ask once, then proceed.
+If you can't resolve the modules, scope, or target agent from the prompt, ask once,
+then proceed.
 
 ## 2. Resolve dependencies
 
@@ -52,10 +59,18 @@ applies:
    auto-generated** — e.g. Next.js writes a `nextjs-agent-rules` block and gitignores
    `AGENTS.md` (check `.gitignore` and for that marker) — do **not** write rules there;
    the framework will churn it. Fall back to `CLAUDE.md` and say why.
-4. **Greenfield (no instruction file).** Pick by the user's tool:
-   Claude Code → `CLAUDE.md`; any other / unknown / "make it portable" → `AGENTS.md`
-   (the cross-tool standard, which Claude Code also reads). If you can't tell which
-   tool, ask once.
+4. **Greenfield (no instruction file).** Use the **target coding agent** from step 1 —
+   ask if you don't have it — and map it to its file:
+
+   | Target agent | Instruction file | `agent`/`command`/`skill` modules |
+   |--------------|------------------|-----------------------------------|
+   | Claude Code | `CLAUDE.md` | supported (`.claude/…`) |
+   | Codex (OpenAI) | `AGENTS.md` | not supported — skip, say so |
+   | Cursor | `AGENTS.md` | not supported — skip, say so |
+   | Windsurf | `AGENTS.md` | not supported — skip, say so |
+   | Gemini CLI | `GEMINI.md` | not supported — skip, say so |
+   | GitHub Copilot | `.github/copilot-instructions.md` | not supported — skip, say so |
+   | unknown / "portable" | `AGENTS.md` (cross-tool standard) | skip, say so |
 
 Write rules to the **one** file you chose. Only write a second (e.g. mirror into
 `AGENTS.md`) if the user explicitly asks. State which file you picked and why.

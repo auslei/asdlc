@@ -33,22 +33,62 @@ auto-loads [`AGENTS.md`](AGENTS.md) (the installer brief); it reads that +
 git clone <REPO_URL> asdlc && cd asdlc
 ```
 
-Then, in Claude Code (or Cursor / Codex / …):
+Then just tell your agent what to install. **Say which coding agent you're setting up
+for** — that picks the instruction file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …); if
+you don't, it asks. Copy-paste examples:
 
-- *"Install the dev-workflow rule globally."*
-  → merges it (and its deps) into `~/.claude/CLAUDE.md`.
-- *"Install all rules into this project."*
-  → merges every rule into whichever instruction file this project uses (see below).
-- *"Install the test-runner agent globally."*
-  → copies it to `~/.claude/agents/`.
-- *"Install everything, project scope."*
-  → the lot, into the current repo.
+**Claude Code** — `CLAUDE.md`, plus `.claude/agents/` and `.claude/commands/`:
 
-**The agent picks the instruction file.** For project-scope rules it detects the
-target's convention rather than assuming: it appends to an existing `CLAUDE.md` /
-`AGENTS.md` / `GEMINI.md` if there is one, avoids framework-owned files (e.g. Next.js's
-gitignored `AGENTS.md`), and on a greenfield repo chooses `CLAUDE.md` for Claude Code or
-`AGENTS.md` for portability — telling you which and why. Name a file to override.
+```text
+I'm setting up Claude Code. Install all rules and both agents into my global config.
+```
+```text
+I'm setting up Claude Code. Install the dev-workflow rule into this project.
+```
+
+**Codex (OpenAI)** — writes `AGENTS.md`:
+
+```text
+I'm setting up Codex. Install all rules into this project.
+```
+
+**Cursor** — writes `AGENTS.md`:
+
+```text
+I'm setting up Cursor. Install all rules into this project.
+```
+
+**Windsurf** — writes `AGENTS.md`:
+
+```text
+I'm setting up Windsurf. Install all rules into this project.
+```
+
+**Gemini CLI** — writes `GEMINI.md`:
+
+```text
+I'm setting up Gemini CLI. Install all rules into this project.
+```
+
+**GitHub Copilot** — writes `.github/copilot-instructions.md`:
+
+```text
+I'm setting up GitHub Copilot. Install all rules into this project.
+```
+
+**Not sure / want it portable** — writes the cross-tool `AGENTS.md`:
+
+```text
+Install all rules into this project, portable across tools.
+```
+
+Agents, commands, and skills are Claude-Code-native — on other tools the installer
+copies the rules and tells you it skipped the rest.
+
+**How the file gets chosen.** The installer honors a file you name; else appends to an
+existing `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`; avoids framework-owned files (e.g.
+Next.js's gitignored `AGENTS.md`); else maps the agent you named to its file. It writes
+one file and tells you which and why.
 
 **Scopes:** `global` → `~/.claude/`. `project` → the repo you're in. Rules merge with
 idempotency markers, so re-installing updates in place — it never duplicates.
