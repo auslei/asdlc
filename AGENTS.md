@@ -1,9 +1,14 @@
-# Installer — instructions for an agent
+# asdlc — installer brief (auto-loaded)
 
-You are an AI coding agent (Claude Code, Cursor, Codex, Windsurf, Gemini CLI, …).
-A user cloned this repo and asked you to install one or more modules. Follow these
-steps exactly. This file + `manifest.json` are the whole installer — there is no
-script to run.
+This repo is a distribution of installable agent-config modules. This file is the
+asdlc repo's own `AGENTS.md`, so your coding tool auto-loaded it. It is **not** a
+module that gets copied anywhere — the payload modules live in `rules/`, `agents/`,
+`commands/`, and `skills/`, and the installer copies them **out** to a target scope
+(`~/.claude` or another project). Installing never edits this repo.
+
+**When the user asks you to install** one or more modules, follow the steps below.
+Otherwise, treat this as an ordinary repo you're working on. There is no install
+script — this file + `manifest.json` are the whole installer.
 
 ## 1. Figure out what and where
 

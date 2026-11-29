@@ -25,8 +25,9 @@ companion rules it pulls in (`models-per-role`, `docs-layout`).
 
 ## Install
 
-Clone it, then **prompt your agent** — there's no script to run. The agent reads
-[`INSTALL.md`](INSTALL.md) + `manifest.json` and does the copying.
+Clone it, then **prompt your agent** — there's no script to run. Your tool
+auto-loads [`AGENTS.md`](AGENTS.md) (the installer brief); it reads that +
+`manifest.json` and does the copying.
 
 ```bash
 git clone <REPO_URL> asdlc && cd asdlc
@@ -55,16 +56,17 @@ idempotency markers, so re-installing updates in place — it never duplicates.
   stay external; see [`extras/`](extras/).)
 - **Portable.** Rules emit to `AGENTS.md`, the standard the other tools read.
 - **Extensible.** Add a file + one `manifest.json` entry; `node scripts/check.mjs`
-  validates it; the installer picks it up. See the bottom of `INSTALL.md`.
+  validates it; the installer picks it up. See the bottom of `AGENTS.md`.
 
 ## Repo layout
 
 ```
 asdlc/
-├── README.md          # this file
-├── INSTALL.md         # the installer — instructions your agent follows
+├── README.md          # this file (human-facing)
+├── AGENTS.md          # installer brief — auto-loaded; what your agent reads to install
 ├── manifest.json      # catalog of every installable module
 ├── scripts/check.mjs  # validates the manifest against the files
+│   ── payload (copied OUT to a target scope; never the repo's own instructions) ──
 ├── rules/             # the workflow, split into installable rule modules
 ├── agents/            # sub-agent definitions
 ├── commands/          # slash commands (author's examples)

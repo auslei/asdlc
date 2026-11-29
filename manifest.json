@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "readme": "Catalog of installable modules. Each entry is one unit a user can install into a scope. See INSTALL.md for how an agent consumes this. Types: 'rule' = markdown instructions, merged into the scope's CLAUDE.md AND AGENTS.md (portable). 'agent'/'command'/'skill' = Claude-Code-native files, copied into the scope's .claude/ tree (no AGENTS.md equivalent).",
+  "readme": "Catalog of installable modules. Each entry is one unit a user can install into a scope. See AGENTS.md for how an agent consumes this. Types: 'rule' = markdown instructions, merged into the scope's CLAUDE.md AND AGENTS.md (portable). 'agent'/'command'/'skill' = Claude-Code-native files, copied into the scope's .claude/ tree (no AGENTS.md equivalent).",
   "modules": [
     {
       "id": "communication-style",
