@@ -21,7 +21,12 @@ From the user's prompt, determine:
   - If the user is vague ("install your workflow"), map to the closest ids and
     confirm the list before writing anything.
 - **Scope** — where it lands:
-  - `project` → the current working directory (the repo the user is in).
+  - `project` → **a target project the user names by path** (e.g. `~/dev/my-app`).
+    You are currently *inside the asdlc repo* — that's why this brief auto-loaded — so
+    "this project" / the current directory is asdlc, **never** the target. Always
+    install to an explicit path. If the user didn't give one, ask for it. **Refuse to
+    install into the asdlc repo itself**; if the resolved path is this repo, stop and
+    ask for the real target.
   - `global` → the user's home Claude dir (`~/.claude`).
   - If unstated, use each module's `defaultScope` from the manifest and say so.
 - **Target coding agent** — which tool will *use* this config (Claude Code, Codex,
@@ -77,12 +82,14 @@ Write rules to the **one** file you chose. Only write a second (e.g. mirror into
 
 ### 3b. Target paths (by type + scope)
 
+`<target>` = the project path the user gave in step 1 (not the current directory).
+
 | type | project scope | global scope |
 |------|---------------|--------------|
-| `rule` | the file chosen in **3a** | `~/.claude/CLAUDE.md` (see note) |
-| `agent` | `./.claude/agents/<file>` | `~/.claude/agents/<file>` |
-| `command` | `./.claude/commands/<file>` | `~/.claude/commands/<file>` |
-| `skill` | `./.claude/skills/<dir>/` | `~/.claude/skills/<dir>/` |
+| `rule` | `<target>/` + the file chosen in **3a** | `~/.claude/CLAUDE.md` (see note) |
+| `agent` | `<target>/.claude/agents/<file>` | `~/.claude/agents/<file>` |
+| `command` | `<target>/.claude/commands/<file>` | `~/.claude/commands/<file>` |
+| `skill` | `<target>/.claude/skills/<dir>/` | `~/.claude/skills/<dir>/` |
 
 `<file>` / `<dir>` = the basename of the module's `source`.
 Create parent directories as needed.
@@ -112,11 +119,17 @@ source file (or directory, for skills) to the resolved target path, overwriting 
 existing copy. These are Claude-Code-native; they have no AGENTS.md form. If the
 user's tool isn't Claude Code, say the module was copied but that tool won't read it.
 
-## 5. Report
+## 5. Report, then send them to the target project
 
 List what you installed: each module id, its type, and the exact path(s) it landed
 in. Name any dependencies you added. Name anything skipped and why (e.g. a command
 copied but the current tool can't run it).
+
+Then **remind the user to switch projects.** They ran this from inside the asdlc repo,
+which is only the installer — the config now lives in `<target>` (or `~/.claude` for a
+global install). Tell them to exit this session and open `<target>` in their coding
+agent for the config to take effect. For a global install, a new session anywhere
+picks it up.
 
 ## Uninstall
 

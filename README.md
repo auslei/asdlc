@@ -64,9 +64,11 @@ auto-loads [`AGENTS.md`](AGENTS.md) (the installer brief); it reads that +
 git clone <REPO_URL> asdlc && cd asdlc
 ```
 
-Then just tell your agent what to install. **Say which coding agent you're setting up
-for** — that picks the instruction file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …); if
-you don't, it asks. Copy-paste examples:
+You run this **from inside the asdlc repo** (that's where the installer brief lives), so
+name the **target project by path** — not "this project," which would be asdlc itself.
+A global install goes to `~/.claude`. Also **say which coding agent** you're setting up
+for — that picks the instruction file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …); if you
+don't, it asks. Copy-paste examples (swap in your path):
 
 **Claude Code** — `CLAUDE.md`, plus `.claude/agents/` and `.claude/commands/`:
 
@@ -74,55 +76,59 @@ you don't, it asks. Copy-paste examples:
 I'm setting up Claude Code. Install all rules and both agents into my global config.
 ```
 ```text
-I'm setting up Claude Code. Install the dev-workflow rule into this project.
+I'm setting up Claude Code. Install the dev-workflow rule into ~/dev/my-app.
 ```
 
 **Codex (OpenAI)** — writes `AGENTS.md`:
 
 ```text
-I'm setting up Codex. Install all rules into this project.
+I'm setting up Codex. Install all rules into ~/dev/my-app.
 ```
 
 **Cursor** — writes `AGENTS.md`:
 
 ```text
-I'm setting up Cursor. Install all rules into this project.
+I'm setting up Cursor. Install all rules into ~/dev/my-app.
 ```
 
 **Windsurf** — writes `AGENTS.md`:
 
 ```text
-I'm setting up Windsurf. Install all rules into this project.
+I'm setting up Windsurf. Install all rules into ~/dev/my-app.
 ```
 
 **Gemini CLI** — writes `GEMINI.md`:
 
 ```text
-I'm setting up Gemini CLI. Install all rules into this project.
+I'm setting up Gemini CLI. Install all rules into ~/dev/my-app.
 ```
 
 **GitHub Copilot** — writes `.github/copilot-instructions.md`:
 
 ```text
-I'm setting up GitHub Copilot. Install all rules into this project.
+I'm setting up GitHub Copilot. Install all rules into ~/dev/my-app.
 ```
 
 **Not sure / want it portable** — writes the cross-tool `AGENTS.md`:
 
 ```text
-Install all rules into this project, portable across tools.
+Install all rules into ~/dev/my-app, portable across tools.
 ```
 
 Agents, commands, and skills are Claude-Code-native — on other tools the installer
 copies the rules and tells you it skipped the rest.
+
+**After installing, switch projects.** The config lives in your target path now, not in
+asdlc — the installer reminds you to exit this session and open the target project (or,
+for a global install, just start a new session) for it to take effect.
 
 **How the file gets chosen.** The installer honors a file you name; else appends to an
 existing `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`; avoids framework-owned files (e.g.
 Next.js's gitignored `AGENTS.md`); else maps the agent you named to its file. It writes
 one file and tells you which and why.
 
-**Scopes:** `global` → `~/.claude/`. `project` → the repo you're in. Rules merge with
-idempotency markers, so re-installing updates in place — it never duplicates.
+**Scopes:** `global` → `~/.claude/`. `project` → the target path you name. Rules merge
+with idempotency markers, so re-installing updates in place — it never duplicates.
 
 ## Why this shape
 
