@@ -18,10 +18,13 @@ merge). This file + `manifest.json` are the rest of the installer.
 
 ## 1. Figure out what and where
 
-- **Modules** — one or more `id`s from `manifest.json`, or a group:
-  - `all` → every module; `all rules` → every `rule`; a single id, or a list.
-  - If the user is vague ("install your workflow"), map to the closest ids and confirm the
-    list before writing anything.
+- **Modules** — the default is the **core set**: every module in `manifest.json` *without*
+  `"optional": true`. Use it whenever the user says "install asdlc", "install the
+  workflow", "install everything", or doesn't name modules.
+  - Then offer each optional module in one line (id + description) and add it only if they
+    say yes. `all` (or naming it) → core set + all optional modules, no question.
+  - Naming specific ids still works (advanced, e.g. re-installing one rule). Warn that the
+    rules reference each other, so a partial install can leave gaps.
 - **Scope**:
   - `project` → a target project the user names by **path** (e.g. `~/dev/my-app`). You are
     inside the asdlc repo — that's why this brief auto-loaded — so "this project" / the
@@ -99,7 +102,8 @@ Same resolution, reversed:
 
 1. Drop the file(s) into `rules/`, `agents/`, `commands/`, or `skills/`.
 2. Add one entry to `manifest.json` (`id`, `type`, `title`, `description`, `source`,
-   `requires`, `defaultScope`).
+   `requires`, `defaultScope`). It joins the core set automatically; add
+   `"optional": true` only if it's a personal preference, not part of the workflow.
 3. Run `node scripts/check.mjs` to confirm the manifest is consistent.
 
 That's it — the installer picks it up automatically.

@@ -18,8 +18,13 @@ you frame the work is. This config encodes three habits that make the difference
 
 ## What's in it
 
-The config is split into small **modules** you install individually (catalog in
-[`manifest.json`](manifest.json)):
+It installs as **one set**. The rules lean on each other (the workflow uses the docs
+layout, the release rules, the model choices, and both sub-agents), so you get all of
+them together. The only optional piece is `communication-style`, which is a personal
+preference about how Claude talks to you, not part of the workflow.
+
+Inside this repo the set is kept as small files ("modules", listed in
+[`manifest.json`](manifest.json)) so each one is easy to edit:
 
 | Type | What it is | Installs to |
 |------|-----------|-------------|
@@ -128,21 +133,21 @@ install needs the **target project's path** — "this project" would be asdlc it
 global install goes to `~/.claude`. Copy-paste examples:
 
 ```text
-Install all rules and both agents into my global config.
-```
-```text
-Install the dev-workflow rule into ~/dev/my-app.
-```
-```text
-Install everything into ~/dev/my-app.
-```
-```text
-What's available to install?
+Install asdlc into my global config.
 ```
 
-Rules merge into `CLAUDE.md` with idempotency markers, so re-installing updates in place —
-it never duplicates. `dev-workflow` auto-pulls the `test-runner` and `section-implementer`
-agents it relies on.
+```text
+Install asdlc into ~/dev/my-app.
+```
+
+The installer copies the whole set, then asks whether you also want
+`communication-style`. Say "install everything" to include it without the question.
+
+Rules merge into `CLAUDE.md` between markers, so re-installing updates them in place.
+It never duplicates them.
+
+You can still install a single module by name, for example to refresh one rule. Expect
+gaps, though: the rules refer to each other.
 
 ### Installing into a project that already has a `CLAUDE.md`
 
@@ -169,8 +174,10 @@ claude-in-chrome, and the recommended-plugins list.
 
 ## Why this shape
 
-- **Pick what you want.** Not everyone wants your whole global config. Modules +
-  scopes mean a teammate can take just the workflow, just for one repo.
+- **One set, any scope.** The workflow only works as a whole, so it installs as a whole.
+  The choice is *where*: one project, or your global config.
+- **Small files inside.** Each rule is its own file and its own marked block, so you can
+  edit one, and re-installing touches only what changed.
 - **No plugin dependency.** Your rules, agents, and commands ship as plain files — a
   fresh machine needs no marketplace. (Third-party plugins stay external and optional;
   see [`SETUP.md`](SETUP.md).)

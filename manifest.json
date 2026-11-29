@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "readme": "Catalog of installable Claude Code config modules. Each entry is one unit a user can install into a scope. See AGENTS.md for how an agent consumes this. Types: 'rule' = markdown merged into the scope's CLAUDE.md; 'agent'/'command'/'skill' = Claude Code files copied into the scope's .claude/ tree.",
+  "readme": "Catalog of installable Claude Code config modules. Each entry is one unit a user can install into a scope. See AGENTS.md for how an agent consumes this. The default install is every module except those marked \"optional\": true. Types: 'rule' = markdown merged into the scope's CLAUDE.md; 'agent'/'command'/'skill' = Claude Code files copied into the scope's .claude/ tree.",
   "modules": [
     {
       "id": "communication-style",
@@ -9,6 +9,7 @@
       "description": "Write plainly: short sentences, plain words, lead with the point, bullets over thick paragraphs. About how you talk, not how you build.",
       "source": "rules/communication-style.md",
       "requires": [],
+      "optional": true,
       "defaultScope": "global"
     },
     {
