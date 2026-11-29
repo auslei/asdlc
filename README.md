@@ -58,7 +58,7 @@ Claude Code auto-loads [`AGENTS.md`](AGENTS.md) (the installer brief); it reads 
 `manifest.json` and does the copying.
 
 ```bash
-git clone <REPO_URL> asdlc && cd asdlc
+git clone https://github.com/auslei/asdlc.git && cd asdlc
 ```
 
 You run this **from inside the asdlc repo** (that's where the brief lives), so a project
