@@ -106,62 +106,6 @@
       "defaultScope": "global",
       "portable": false,
       "note": "Claude Code sub-agent; no AGENTS.md equivalent."
-    },
-
-    {
-      "id": "as-agents-api",
-      "type": "command",
-      "title": "as-agents-api (example command)",
-      "description": "Personal slash command for the as-agents chat endpoint. Example of a project-scoped command; not needed to use this config.",
-      "source": "commands/as-agents-api.md",
-      "requires": [],
-      "defaultScope": "project",
-      "portable": false,
-      "note": "Author's project-specific helper; kept as a worked example."
-    },
-    {
-      "id": "as-agents-scheduler",
-      "type": "command",
-      "title": "as-agents-scheduler (example command)",
-      "description": "Personal slash command for as-agents scheduled tasks. Example only.",
-      "source": "commands/as-agents-scheduler.md",
-      "requires": [],
-      "defaultScope": "project",
-      "portable": false,
-      "note": "Author's project-specific helper; kept as a worked example."
-    },
-    {
-      "id": "as-agents-threads",
-      "type": "command",
-      "title": "as-agents-threads (example command)",
-      "description": "Personal slash command for as-agents threads/jobs/files. Example only.",
-      "source": "commands/as-agents-threads.md",
-      "requires": [],
-      "defaultScope": "project",
-      "portable": false,
-      "note": "Author's project-specific helper; kept as a worked example."
-    },
-    {
-      "id": "as-extractor",
-      "type": "command",
-      "title": "as-extractor (example command)",
-      "description": "Personal slash command for the as-extractor service. Example only.",
-      "source": "commands/as-extractor.md",
-      "requires": [],
-      "defaultScope": "project",
-      "portable": false,
-      "note": "Author's project-specific helper; kept as a worked example."
-    },
-    {
-      "id": "as-vectordb",
-      "type": "command",
-      "title": "as-vectordb (example command)",
-      "description": "Personal slash command for the as-vectordb service. Example only.",
-      "source": "commands/as-vectordb.md",
-      "requires": [],
-      "defaultScope": "project",
-      "portable": false,
-      "note": "Author's project-specific helper; kept as a worked example."
     }
   ]
 }

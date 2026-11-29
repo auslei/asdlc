@@ -28,7 +28,7 @@ The config is split into small **modules** you install individually (catalog in
 |------|-----------|-------------|
 | `rule` | Markdown instructions (the workflow, release process, simplicity ladder, docs layout, …) | the project's instruction file (`CLAUDE.md` / `AGENTS.md` / … — the installer picks) |
 | `agent` | Claude Code sub-agents (`test-runner`, `section-implementer`) | `.claude/agents/` |
-| `command` | Slash commands (author's `as-*` service helpers — examples) | `.claude/commands/` |
+| `command` | Slash commands (add your own) | `.claude/commands/` |
 | `skill` | Authored skills | `.claude/skills/` |
 
 The flagship is the **development workflow** (`dev-workflow` rule): plan first,
@@ -147,7 +147,7 @@ asdlc/
 │   ── payload (copied OUT to a target scope; never the repo's own instructions) ──
 ├── rules/             # the workflow, split into installable rule modules
 ├── agents/            # sub-agent definitions
-├── commands/          # slash commands (author's examples)
+├── commands/          # slash commands (add your own)
 ├── skills/            # authored skills (add your own here)
 └── extras/            # author's machine-specific settings.json / statusline (not modules)
 ```
