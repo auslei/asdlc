@@ -86,6 +86,10 @@ agents it relies on.
 asdlc — the installer reminds you to exit this session and open the target project (or, for
 a global install, just start a new session) for it to take effect.
 
+Some rules lean on external tools (`gh` for releases, `claude-in-chrome` for UI validation)
+and pair with a few plugins. See **[`SETUP.md`](SETUP.md)** for prerequisites, enabling
+claude-in-chrome, and the recommended-plugins list.
+
 ## Why this shape
 
 - **Pick what you want.** Not everyone wants your whole global config. Modules +
@@ -102,6 +106,7 @@ a global install, just start a new session) for it to take effect.
 asdlc/
 ├── README.md          # this file (human-facing)
 ├── AGENTS.md          # installer brief — auto-loaded; what your agent reads to install
+├── SETUP.md           # prerequisites, claude-in-chrome, recommended plugins
 ├── manifest.json      # catalog of every installable module
 ├── scripts/           # check.mjs (validates manifest) · merge.mjs (marked-block merge + test)
 │   ── payload (copied OUT to a target scope; never the repo's own instructions) ──
