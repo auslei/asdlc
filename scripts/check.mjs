@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Validates manifest.json against the files on disk. Run: node scripts/check.mjs
-// Checks: required fields, unique ids, every source exists, requires resolve,
-// rules are portable-sane, and no orphan payload files (a file with no manifest entry).
+// Checks: required fields, unique ids, every source exists, requires/recommends
+// resolve, and no orphan payload files (a file with no manifest entry).
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,8 +27,6 @@ for (const m of manifest.modules) {
   if (m.type && !TYPES.includes(m.type)) errors.push(`${tag}: unknown type: ${m.type}`);
   if (m.defaultScope && !SCOPES.includes(m.defaultScope))
     errors.push(`${tag}: bad defaultScope: ${m.defaultScope} (want project|global)`);
-  if (m.portable !== undefined && typeof m.portable !== "boolean")
-    errors.push(`${tag}: portable must be true/false`);
 
   if (m.source && !existsSync(join(root, m.source)))
     errors.push(`${tag}: source not found: ${m.source}`);
@@ -37,10 +35,6 @@ for (const m of manifest.modules) {
     if (!ids.has(dep)) errors.push(`${tag}: requires unknown module: ${dep}`);
   for (const dep of m.recommends ?? [])
     if (!ids.has(dep)) errors.push(`${tag}: recommends unknown module: ${dep}`);
-
-  // a non-portable rule can never reach other tools — almost certainly a mistake
-  if (m.type === "rule" && m.portable === false)
-    errors.push(`${tag}: rule marked portable:false (rules must emit to an instructions file)`);
 }
 
 // Orphan check: every file under a payload dir must be a manifest source.

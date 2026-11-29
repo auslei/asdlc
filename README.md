@@ -1,11 +1,8 @@
-# asdlc — an agentic SDLC config, installed by prompt
+# asdlc — an agentic SDLC config for Claude Code, installed by prompt
 
-A portable, modular config for AI coding agents. Instead of copying one giant global
-`CLAUDE.md` onto every machine, you clone this repo and **ask your agent to install
-the pieces you want, where you want them** — a single project, or globally.
-
-Works with Claude Code natively, and emits a standard `AGENTS.md` that Codex, Cursor,
-Windsurf, Gemini CLI, and Copilot also read.
+A modular Claude Code config. Instead of copying one giant global `CLAUDE.md` onto every
+machine, you clone this repo and **ask Claude Code to install the pieces you want, where
+you want them** — a single project, or globally.
 
 ## Why this exists
 
@@ -26,7 +23,7 @@ The config is split into small **modules** you install individually (catalog in
 
 | Type | What it is | Installs to |
 |------|-----------|-------------|
-| `rule` | Markdown instructions (the workflow, release process, simplicity ladder, docs layout, …) | the project's instruction file (`CLAUDE.md` / `AGENTS.md` / … — the installer picks) |
+| `rule` | Markdown instructions (the workflow, release process, simplicity ladder, docs layout, …) | the scope's `CLAUDE.md` (merged block) |
 | `agent` | Claude Code sub-agents (`test-runner`, `section-implementer`) | `.claude/agents/` |
 | `command` | Slash commands (add your own) | `.claude/commands/` |
 | `skill` | Authored skills | `.claude/skills/` |
@@ -56,89 +53,46 @@ flowchart TD
 
 ## Install
 
-Clone it, then **prompt your agent** — there's no script to run. Your tool
-auto-loads [`AGENTS.md`](AGENTS.md) (the installer brief); it reads that +
+Clone it, open it in Claude Code, and say what to install — there's no script to run.
+Claude Code auto-loads [`AGENTS.md`](AGENTS.md) (the installer brief); it reads that +
 `manifest.json` and does the copying.
 
 ```bash
 git clone <REPO_URL> asdlc && cd asdlc
 ```
 
-You run this **from inside the asdlc repo** (that's where the installer brief lives), so
-name the **target project by path** — not "this project," which would be asdlc itself.
-A global install goes to `~/.claude`. Also **say which coding agent** you're setting up
-for — that picks the instruction file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, …); if you
-don't, it asks. Copy-paste examples (swap in your path):
-
-**Claude Code** — `CLAUDE.md`, plus `.claude/agents/` and `.claude/commands/`:
+You run this **from inside the asdlc repo** (that's where the brief lives), so a project
+install needs the **target project's path** — "this project" would be asdlc itself. A
+global install goes to `~/.claude`. Copy-paste examples:
 
 ```text
-I'm setting up Claude Code. Install all rules and both agents into my global config.
+Install all rules and both agents into my global config.
 ```
 ```text
-I'm setting up Claude Code. Install the dev-workflow rule into ~/dev/my-app.
+Install the dev-workflow rule into ~/dev/my-app.
 ```
-
-**Codex (OpenAI)** — writes `AGENTS.md`:
-
 ```text
-I'm setting up Codex. Install all rules into ~/dev/my-app.
+Install everything into ~/dev/my-app.
 ```
-
-**Cursor** — writes `AGENTS.md`:
-
 ```text
-I'm setting up Cursor. Install all rules into ~/dev/my-app.
+What's available to install?
 ```
 
-**Windsurf** — writes `AGENTS.md`:
-
-```text
-I'm setting up Windsurf. Install all rules into ~/dev/my-app.
-```
-
-**Gemini CLI** — writes `GEMINI.md`:
-
-```text
-I'm setting up Gemini CLI. Install all rules into ~/dev/my-app.
-```
-
-**GitHub Copilot** — writes `.github/copilot-instructions.md`:
-
-```text
-I'm setting up GitHub Copilot. Install all rules into ~/dev/my-app.
-```
-
-**Not sure / want it portable** — writes the cross-tool `AGENTS.md`:
-
-```text
-Install all rules into ~/dev/my-app, portable across tools.
-```
-
-Agents, commands, and skills are Claude-Code-native — on other tools the installer
-copies the rules and tells you it skipped the rest.
+Rules merge into `CLAUDE.md` with idempotency markers, so re-installing updates in place —
+it never duplicates. `dev-workflow` auto-pulls the `test-runner` and `section-implementer`
+agents it relies on.
 
 **After installing, switch projects.** The config lives in your target path now, not in
-asdlc — the installer reminds you to exit this session and open the target project (or,
-for a global install, just start a new session) for it to take effect.
-
-**How the file gets chosen.** The installer honors a file you name; else appends to an
-existing `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`; avoids framework-owned files (e.g.
-Next.js's gitignored `AGENTS.md`); else maps the agent you named to its file. It writes
-one file and tells you which and why.
-
-**Scopes:** `global` → `~/.claude/`. `project` → the target path you name. Rules merge
-with idempotency markers, so re-installing updates in place — it never duplicates.
+asdlc — the installer reminds you to exit this session and open the target project (or, for
+a global install, just start a new session) for it to take effect.
 
 ## Why this shape
 
 - **Pick what you want.** Not everyone wants your whole global config. Modules +
   scopes mean a teammate can take just the workflow, just for one repo.
-- **No plugin dependency (for your own stuff).** Your rules, agents, and commands
-  ship as plain files — a fresh machine needs no marketplace. (Third-party plugins
-  stay external; see [`extras/`](extras/).)
-- **Portable.** Rules are plain markdown; the installer can target `AGENTS.md`, the
-  standard the other tools read, when that's what the project uses.
+- **No plugin dependency.** Your rules, agents, and commands ship as plain files — a
+  fresh machine needs no marketplace. (Third-party plugins stay external; see
+  [`extras/`](extras/).)
 - **Extensible.** Add a file + one `manifest.json` entry; `node scripts/check.mjs`
   validates it; the installer picks it up. See the bottom of `AGENTS.md`.
 

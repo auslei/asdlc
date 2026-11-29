@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "readme": "Catalog of installable modules. Each entry is one unit a user can install into a scope. See AGENTS.md for how an agent consumes this. Types: 'rule' = markdown instructions, merged into the scope's CLAUDE.md AND AGENTS.md (portable). 'agent'/'command'/'skill' = Claude-Code-native files, copied into the scope's .claude/ tree (no AGENTS.md equivalent).",
+  "readme": "Catalog of installable Claude Code config modules. Each entry is one unit a user can install into a scope. See AGENTS.md for how an agent consumes this. Types: 'rule' = markdown merged into the scope's CLAUDE.md; 'agent'/'command'/'skill' = Claude Code files copied into the scope's .claude/ tree.",
   "modules": [
     {
       "id": "communication-style",
@@ -9,8 +9,7 @@
       "description": "Write plainly: short sentences, plain words, lead with the point, bullets over thick paragraphs. About how you talk, not how you build.",
       "source": "rules/communication-style.md",
       "requires": [],
-      "defaultScope": "global",
-      "portable": true
+      "defaultScope": "global"
     },
     {
       "id": "dev-workflow",
@@ -20,8 +19,7 @@
       "source": "rules/dev-workflow.md",
       "requires": ["models-per-role", "docs-layout"],
       "recommends": ["test-runner", "section-implementer"],
-      "defaultScope": "global",
-      "portable": true
+      "defaultScope": "global"
     },
     {
       "id": "models-per-role",
@@ -30,9 +28,7 @@
       "description": "Which model tier each role uses (Opus orchestrate/dev, Sonnet test, Fable manual escalation). Referenced by dev-workflow.",
       "source": "rules/models-per-role.md",
       "requires": [],
-      "defaultScope": "global",
-      "portable": true,
-      "note": "Claude-specific model names; harmless but inert on non-Claude tools."
+      "defaultScope": "global"
     },
     {
       "id": "production-releases",
@@ -41,8 +37,7 @@
       "description": "SemVer tags + moving 'prod' tag, release-notes format, hotfix flow.",
       "source": "rules/production-releases.md",
       "requires": ["docs-layout"],
-      "defaultScope": "global",
-      "portable": true
+      "defaultScope": "global"
     },
     {
       "id": "docs-layout",
@@ -51,8 +46,7 @@
       "description": "docs/ folder scheme (plans, releases, backlog, research, completed, ops) and lifecycle. Foundation for dev-workflow and production-releases.",
       "source": "rules/docs-layout.md",
       "requires": [],
-      "defaultScope": "global",
-      "portable": true
+      "defaultScope": "global"
     },
     {
       "id": "repo-claude-md-guidance",
@@ -61,9 +55,7 @@
       "description": "Keep repo CLAUDE.md lean; CLAUDE.md vs README split; nested-file information hiding.",
       "source": "rules/repo-claude-md-guidance.md",
       "requires": [],
-      "defaultScope": "global",
-      "portable": true,
-      "note": "Mentions CLAUDE.md by name; the same discipline applies to AGENTS.md on other tools."
+      "defaultScope": "global"
     },
     {
       "id": "simplicity-yagni",
@@ -72,18 +64,16 @@
       "description": "Default to the simplest solution that works; the YAGNI ladder (does it need to exist → stdlib → native → installed dep → one line); what never to simplify away; i18n is exempt.",
       "source": "rules/simplicity-yagni.md",
       "requires": [],
-      "defaultScope": "global",
-      "portable": true
+      "defaultScope": "global"
     },
     {
       "id": "frontend-design",
       "type": "rule",
       "title": "Frontend UI design",
-      "description": "Requirement gathering for UI, design-by-selection, visual validation. Extends dev-workflow step 0.",
+      "description": "Requirement gathering for UI, design-by-selection, visual validation via claude-in-chrome. Extends dev-workflow step 0.",
       "source": "rules/frontend-design.md",
       "requires": ["dev-workflow"],
-      "defaultScope": "global",
-      "portable": true
+      "defaultScope": "global"
     },
 
     {
@@ -93,9 +83,7 @@
       "description": "Runs the suite (+ lint/typecheck), triages failures against the diff, reports back. Pinned to Sonnet. Used by dev-workflow step 5.",
       "source": "agents/test-runner.md",
       "requires": [],
-      "defaultScope": "global",
-      "portable": false,
-      "note": "Claude Code sub-agent; no AGENTS.md equivalent."
+      "defaultScope": "global"
     },
     {
       "id": "section-implementer",
@@ -104,9 +92,7 @@
       "description": "Implements one planned section against an interface contract, writes its tests, reports back. Used by dev-workflow step 3.",
       "source": "agents/section-implementer.md",
       "requires": [],
-      "defaultScope": "global",
-      "portable": false,
-      "note": "Claude Code sub-agent; no AGENTS.md equivalent."
+      "defaultScope": "global"
     }
   ]
 }
