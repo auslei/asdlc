@@ -4,6 +4,10 @@ These rules apply to all projects. Follow them in order — do not skip steps.
 
 **Roles:** *Human* — the user, whose instructions these are. *Orchestrator* — the main Claude Code loop that plans, delegates, and integrates. *Developer* — a sub-agent implementing one planned section. *Tester* — the `test-runner` sub-agent that runs the suite. Default models are in **Models per role**.
 
+**Who writes what:** the Orchestrator is the main session, not a sub-agent file. It owns every durable doc: plans (`docs/plans/`), release notes (`docs/releases/`), backlog/research/completed moves, and `README.md` updates. Sub-agents never write docs. They return a report in their final reply, and the Orchestrator turns what matters into the docs.
+
+**Audit log:** every plan file ends with a `## Log` section. When a sub-agent reports back, the Orchestrator adds a dated entry with the role and section, then the report's decisions, assumptions, tests, blockers, and deviations as short bullets. It also logs its own key decisions: plan changes, which fixes it chose in step 5, and any review findings it skipped and why. The log moves with the plan to `docs/completed/`, so each change keeps one record. Sub-agents don't message each other. If one needs another's output, or finds the agreed interface is wrong, it reports to the Orchestrator, which updates the plan and re-briefs. Claude Code already saves full session records; the log is the short, readable summary.
+
 **If you are a Developer sub-agent (implementing a delegated section):** skip steps 0–3 and 6. Implement your section to the contract you were given, follow step 4, and report back. Do not plan, branch, commit, or ask the Human for confirmation.
 
 **0. Clarify before building.**
@@ -34,4 +38,4 @@ Once all sections report done, the Orchestrator merges any worktrees, then runs 
 **Exit condition:** full suite green AND `/code-review` findings resolved. Only then, if the project has a web UI and the change affects it, visually validate in the browser (claude-in-chrome) before reporting done. Skip the visual check for backend, CLI, or library projects.
 
 **6. Summarise, commit, ask about merge.**
-Report against the plan file: what was planned vs built, any deviations and why, test/review results, and open follow-ups. Commit with a descriptive message. Ask the Human whether to merge to main and push — never do so automatically.
+Report against the plan file: what was planned vs built, any deviations and why, test/review results, and open follow-ups. If the change alters anything user-facing (features, usage, install, config), update `README.md` to match. Mark the plan done (move it to `docs/completed/`) once the work ships. Commit with a descriptive message. Ask the Human whether to merge to main and push — never do so automatically.

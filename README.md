@@ -51,6 +51,36 @@ flowchart TD
     K --> L(["Merge to main"])
 ```
 
+### Where's the Orchestrator?
+
+The workflow has three roles. Only two of them are files in `agents/`:
+
+| Role | What it is | Where its instructions live |
+|------|-----------|-----------------------------|
+| **Orchestrator** | Your main Claude Code session | the `rules/` modules, merged into `CLAUDE.md` |
+| **Developer** | Sub-agent | `agents/section-implementer.md` |
+| **Tester** | Sub-agent | `agents/test-runner.md` |
+
+There's no `orchestrator.md` on purpose:
+
+- **It's the session you're already in.** `CLAUDE.md` loads every time, so no launching is needed.
+- **It can't be a sub-agent.** Sub-agents can't ask you questions or start other sub-agents. The Orchestrator has to do both.
+
+The Orchestrator also owns every doc that sticks around: plans, release notes, and `README.md` updates.
+Sub-agents never write docs. They hand back a report, and the Orchestrator writes it up.
+
+### Tracing what happened
+
+There are two levels of record:
+
+| Record | What it holds | Where |
+|--------|---------------|-------|
+| **Plan log** (asdlc) | A short, readable summary per change: decisions, assumptions, tests, blockers, deviations, per sub-agent | the `## Log` section at the end of each plan, kept in `docs/completed/` |
+| **Session transcripts** (Claude Code, built in) | Every message and tool call, sub-agents included | `~/.claude/projects/<project>/*.jsonl` |
+
+Start with the plan log. Go to the transcripts when you need the exact detail.
+Sub-agents don't message each other. They all report to the Orchestrator, so every decision passes through one place.
+
 ## Install
 
 Clone it, open it in Claude Code, and say what to install — there's no script to run.
@@ -81,6 +111,21 @@ What's available to install?
 Rules merge into `CLAUDE.md` with idempotency markers, so re-installing updates in place —
 it never duplicates. `dev-workflow` auto-pulls the `test-runner` and `section-implementer`
 agents it relies on.
+
+### Installing into a project that already has a `CLAUDE.md`
+
+That's fine. Your file is kept:
+
+- **Your content stays put.** Each rule is added at the end, between `<!-- asdlc:<id> START/END -->` markers.
+- **Re-installing updates only the marked blocks.** Anything outside the markers is never touched.
+- **Uninstalling removes only the marked block.**
+
+Before merging, the installer checks your existing `CLAUDE.md` (and the global one) for clashes:
+
+- **Duplicates:** the same rule already pasted in by hand, without markers. You choose: replace your copy with the managed block, or skip the module.
+- **Contradictions:** your file says one thing and the rule says another (for example "commit straight to main" vs "branch first"). It lists them and asks which one wins. It never edits your own text silently.
+
+Tip: install shared rules **globally** and keep only repo-specific notes in the project `CLAUDE.md`. That way they never duplicate.
 
 **After installing, switch projects.** The config lives in your target path now, not in
 asdlc — the installer reminds you to exit this session and open the target project (or, for

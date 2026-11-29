@@ -53,6 +53,15 @@ Tell the user what you pulled in.
 
 ## 4. Install each module
 
+**Before merging rules, check for clashes.** Read the target `CLAUDE.md`, and also
+`~/.claude/CLAUDE.md` for a project install. Look at content *outside* `asdlc` markers:
+- **Duplicate** — the same rule already there without markers (e.g. hand-pasted). Ask:
+  replace it with the managed block (you delete the old copy only after the Human says
+  yes), or skip the module.
+- **Contradiction** — an existing instruction conflicts with the rule. List each one and
+  ask which wins. Never silently edit the Human's unmanaged text.
+- No clashes → merge without asking.
+
 **Rules (type `rule`)** — merge the module into the target `CLAUDE.md` by running the
 merge helper (don't hand-edit the file — this step is deterministic):
 

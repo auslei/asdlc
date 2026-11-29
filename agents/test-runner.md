@@ -24,4 +24,4 @@ For every failing test, report:
 - Honor the project's test conventions from CLAUDE.md (e.g. where unit vs manual/integration tests live, which are excluded by default).
 
 ## Report format
-Lead with the verdict: `N passed, M failed, K errored` (+ lint/typecheck status). Then one block per failure with the output + classification. End with a one-line recommendation (safe to proceed / fix these first / suite couldn't run).
+Lead with the verdict: `N passed, M failed, K errored` (+ lint/typecheck status). Then one block per failure with the output + classification. Then **Assumptions** and **Blockers** (e.g. which command you picked and why, anything you couldn't run) — "None." if empty. End with a one-line recommendation (safe to proceed / fix these first / suite couldn't run). The Orchestrator copies this report into the plan's `## Log`; don't write log files yourself.

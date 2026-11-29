@@ -21,7 +21,12 @@ Write tests for your section covering:
 Run the tests for your section and make them pass. Do not run or fix the full suite — the Orchestrator does that.
 
 ## Report
-End with a short report:
-- files changed;
-- tests added, and the test command you ran with its pass/fail result;
-- any deviation from the contract, assumption made, or open issue the Orchestrator must handle.
+End with a short report under these fixed headings. The Orchestrator copies it into the plan's `## Log`, so keep each to a few bullets and write "None." when empty:
+- **Files** — files changed.
+- **Decisions** — choices you made that the brief didn't dictate, with a one-line why.
+- **Assumptions** — anything you assumed instead of knowing.
+- **Tests** — tests added, the command you ran, and its pass/fail result.
+- **Blockers** — anything that stopped or limited you.
+- **Deviations** — any departure from the contract, and why.
+
+Don't write log or doc files yourself — the report is your log entry.
