@@ -7,8 +7,10 @@ module that gets copied anywhere — the payload modules live in `rules/`, `agen
 (`~/.claude` or another project). Installing never edits this repo.
 
 **When the user asks you to install** one or more modules, follow the steps below.
-Otherwise, treat this as an ordinary repo you're working on. There is no install
-script — this file + `manifest.json` are the whole installer.
+If they ask **what's available**, list the modules from `manifest.json` grouped by
+type (id — title — description) and stop; don't install. Otherwise, treat this as an
+ordinary repo you're working on. There is no install script — this file +
+`manifest.json` are the whole installer.
 
 ## 1. Figure out what and where
 
@@ -25,9 +27,11 @@ From the user's prompt, determine:
     You are currently *inside the asdlc repo* — that's why this brief auto-loaded — so
     "this project" / the current directory is asdlc, **never** the target. Always
     install to an explicit path. If the user didn't give one, ask for it. **Refuse to
-    install into the asdlc repo itself**; if the resolved path is this repo, stop and
-    ask for the real target.
-  - `global` → the user's home Claude dir (`~/.claude`).
+    install into the asdlc repo itself** — recognize it by a root `manifest.json` plus
+    this installer `AGENTS.md`; if the resolved path is this repo, stop and ask for the
+    real target.
+  - `global` → the target agent's home config dir (Claude Code `~/.claude`, Codex
+    `~/.codex`, Gemini `~/.gemini`; see 3b).
   - If unstated, use each module's `defaultScope` from the manifest and say so.
 - **Target coding agent** — which tool will *use* this config (Claude Code, Codex,
   Cursor, Windsurf, Gemini CLI, Copilot). This is the tool the config is *for*, which
@@ -86,17 +90,25 @@ Write rules to the **one** file you chose. Only write a second (e.g. mirror into
 
 | type | project scope | global scope |
 |------|---------------|--------------|
-| `rule` | `<target>/` + the file chosen in **3a** | `~/.claude/CLAUDE.md` (see note) |
+| `rule` | `<target>/` + the file chosen in **3a** | the agent's global file (see note) |
 | `agent` | `<target>/.claude/agents/<file>` | `~/.claude/agents/<file>` |
 | `command` | `<target>/.claude/commands/<file>` | `~/.claude/commands/<file>` |
 | `skill` | `<target>/.claude/skills/<dir>/` | `~/.claude/skills/<dir>/` |
 
 `<file>` / `<dir>` = the basename of the module's `source`.
-Create parent directories as needed.
+Create parent directories as needed. (`agent`/`command`/`skill` are Claude-Code-only,
+so their global home is always `~/.claude/…` regardless of the target agent.)
 
-**Global scope** writes rules to `~/.claude/CLAUDE.md` (Claude Code's home). Other
-tools' global instruction files differ (Codex uses `~/.codex/AGENTS.md`); if the user
-wants one, name the path and mirror the same blocks there.
+**Global rules honor the target agent too** — don't assume `~/.claude`:
+
+| Target agent | Global rules file |
+|--------------|-------------------|
+| Claude Code | `~/.claude/CLAUDE.md` |
+| Codex (OpenAI) | `~/.codex/AGENTS.md` |
+| Gemini CLI | `~/.gemini/GEMINI.md` |
+| Cursor / Windsurf / Copilot | no standard global instructions file — tell the user, and install `project` scope instead (or write a path they name) |
+
+If you don't know the target agent for a global install, ask.
 
 ## 4. Install each module
 
@@ -104,9 +116,9 @@ wants one, name the path and mirror the same blocks there.
 content in idempotency markers so re-installing updates in place instead of duplicating:
 
 ```
-<!-- claude-config:<id> START -->
+<!-- asdlc:<id> START -->
 <contents of source file>
-<!-- claude-config:<id> END -->
+<!-- asdlc:<id> END -->
 ```
 
 - If a block with the same `<id>` markers already exists in the target, **replace**
@@ -134,8 +146,8 @@ picks it up.
 ## Uninstall
 
 Same resolution, reversed:
-- **rule** → delete the `<!-- claude-config:<id> START -->`…`END` block from each
-  target file.
+- **rule** → re-run 3a to find the file it was installed into, then delete the
+  `<!-- asdlc:<id> START -->`…`END` block from it (leave the rest of the file intact).
 - **agent / command / skill** → delete the copied file or directory.
 
 ## Adding your own module
