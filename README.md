@@ -7,6 +7,18 @@ the pieces you want, where you want them** — a single project, or globally.
 Works with Claude Code natively, and emits a standard `AGENTS.md` that Codex, Cursor,
 Windsurf, Gemini CLI, and Copilot also read.
 
+## Why this exists
+
+Running Claude Code across ~15 repos taught me the model is rarely the bottleneck — how
+you frame the work is. This config encodes three habits that make the difference:
+
+- **Objectives over file lists.** Define the motivation, a measurable goal, and how the
+  user actually uses it. Nail the *what* and *why*; let the model find the files.
+- **Context is the budget.** Keep the main loop light — delegate file-heavy work to
+  sub-agents that spend their own context and report back a summary.
+- **Loop on the objective.** "Done" means tests green *and* review resolved *and* the
+  requirement met — loop until it is. A red state never leaves.
+
 ## What's in it
 
 The config is split into small **modules** you install individually (catalog in
@@ -14,14 +26,33 @@ The config is split into small **modules** you install individually (catalog in
 
 | Type | What it is | Installs to |
 |------|-----------|-------------|
-| `rule` | Markdown instructions (the workflow, release process, simplicity ladder, docs layout, …) | the scope's `CLAUDE.md` **and** `AGENTS.md` |
+| `rule` | Markdown instructions (the workflow, release process, simplicity ladder, docs layout, …) | the project's instruction file (`CLAUDE.md` / `AGENTS.md` / … — the installer picks) |
 | `agent` | Claude Code sub-agents (`test-runner`, `section-implementer`) | `.claude/agents/` |
 | `command` | Slash commands (author's `as-*` service helpers — examples) | `.claude/commands/` |
 | `skill` | Authored skills | `.claude/skills/` |
 
 The flagship is the **development workflow** (`dev-workflow` rule): plan first,
 delegate by section, inner/outer test loops, confirm before merge — plus the
-companion rules it pulls in (`models-per-role`, `docs-layout`).
+companion rules it pulls in (`models-per-role`, `docs-layout`). That's the loop it
+installs:
+
+```mermaid
+flowchart TD
+    A["0 · Clarify<br/>motivation · goal · usability"] --> B{"Non-trivial?<br/>(2+ files / new behaviour)"}
+    B -->|"single-file fix"| E
+    B -->|yes| C["1 · Plan → docs/plans/"]
+    C --> D["2 · Confirm + branch"]
+    D --> E["3 · Execute sections<br/>delegate to Developers · parallel worktrees"]
+    E --> F["4 · Each section writes + passes its own tests"]
+    F --> G["5 · Integrate<br/>full suite (Tester) · /code-review"]
+    G -->|"red or open findings"| H["Fix: inline or back to Developer"]
+    H --> G
+    G -->|"green + resolved"| I{"UI change?"}
+    I -->|yes| J["Visual check · claude-in-chrome"]
+    I -->|no| K
+    J --> K["6 · Summarise + commit · ask to merge"]
+    K --> L(["Merge to main"])
+```
 
 ## Install
 
