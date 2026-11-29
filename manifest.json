@@ -65,11 +65,11 @@
       "note": "Mentions CLAUDE.md by name; the same discipline applies to AGENTS.md on other tools."
     },
     {
-      "id": "simplicity-ponytail",
+      "id": "simplicity-yagni",
       "type": "rule",
-      "title": "Simplicity (Ponytail)",
-      "description": "Default to the simplest solution that fully works; the simplicity ladder; i18n is never a simplification target.",
-      "source": "rules/simplicity-ponytail.md",
+      "title": "Simplicity & YAGNI",
+      "description": "Default to the simplest solution that works; the YAGNI ladder (does it need to exist → stdlib → native → installed dep → one line); what never to simplify away; i18n is exempt.",
+      "source": "rules/simplicity-yagni.md",
       "requires": [],
       "defaultScope": "global",
       "portable": true
