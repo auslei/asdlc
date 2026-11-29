@@ -69,16 +69,48 @@ There's no `orchestrator.md` on purpose:
 The Orchestrator also owns every doc that sticks around: plans, release notes, and `README.md` updates.
 Sub-agents never write docs. They hand back a report, and the Orchestrator writes it up.
 
-### Tracing what happened
+### What it creates in your project
 
-There are two levels of record:
+Everything the workflow produces, and where it lives. The Orchestrator writes all of it. Sub-agents only write code and tests.
 
-| Record | What it holds | Where |
-|--------|---------------|-------|
-| **Plan log** (asdlc) | A short, readable summary per change: decisions, assumptions, tests, blockers, deviations, per sub-agent | the `## Log` section at the end of each plan, kept in `docs/completed/` |
-| **Session transcripts** (Claude Code, built in) | Every message and tool call, sub-agents included | `~/.claude/projects/<project>/*.jsonl` |
+**Installed config** (once, by the installer):
 
-Start with the plan log. Go to the transcripts when you need the exact detail.
+| Artefact | Location |
+|----------|----------|
+| Rules | `CLAUDE.md`, inside `<!-- asdlc:<id> -->` blocks |
+| Sub-agents | `.claude/agents/*.md` |
+| Commands / skills | `.claude/commands/`, `.claude/skills/` |
+
+**Docs** (per change or release, all named `<slug>-<yyyymmdd>.md`):
+
+| Artefact | Location | Created when |
+|----------|----------|--------------|
+| Plan + decisions | `docs/plans/` | Step 1, for any non-trivial change |
+| Audit log | the `## Log` section at the end of the plan | Each time a sub-agent reports, plus the Orchestrator's own decisions |
+| Finished plan (with its log) | `docs/completed/` (renamed with the completion date) | When the work ships |
+| Release notes | `docs/releases/vX.Y.Z-<yyyymmdd>.md` | On each release |
+| Backlog items | `docs/backlog/` | Work that's scoped but not started |
+| Research | `docs/research/` | Findings and surveys, kept permanently |
+| Runbooks / catalogs | `docs/ops/` (plain names, updated in place) | As needed |
+| README updates | `README.md` | Step 6, when user-facing behaviour changes |
+
+**Git** (in the repo history):
+
+| Artefact | Where |
+|----------|-------|
+| Feature branch | one per planned change, e.g. `my-feature` |
+| Commits | on the branch, at step 6 |
+| Temporary worktrees | `.claude/worktrees/`, for parallel sub-agents, cleaned up after merge |
+| Version tags | `vX.Y.Z` (fixed), plus `prod` (moved to what's live) |
+| GitHub release | from the release notes, if the repo has a GitHub remote |
+
+**Outside the repo** (built into Claude Code, not created by asdlc):
+
+| Artefact | Location |
+|----------|----------|
+| Full session transcripts, sub-agents included | `~/.claude/projects/<project>/*.jsonl` |
+
+**Tracing a problem:** start with the plan's `## Log`. It's the short version. Go to the session transcripts when you need the exact detail.
 Sub-agents don't message each other. They all report to the Orchestrator, so every decision passes through one place.
 
 ## Install
