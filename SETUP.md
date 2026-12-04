@@ -1,14 +1,31 @@
 # Setup
 
-asdlc's rules install and run without any of this, but a few steps lean on external
-tools. Set up what you need:
+asdlc ships as plain files and depends on **no third-party plugins**. A few workflow
+steps do invoke tooling that's packaged with Claude Code (its official marketplace or
+built in) — that's fine, since asdlc only targets Claude Code. This page lists what to
+set up, and in what order, before you install.
 
-## Prerequisites
+## Dependencies & install order
 
-- **Node.js** — `scripts/merge.mjs` (the install step) and `scripts/check.mjs` (manifest
-  validation) run on it.
-- **git + `gh` (GitHub CLI, authenticated)** — the `dev-workflow` branch/PR steps and the
-  `production-releases` flow drive git and `gh`. Run `gh auth login` once.
+Set these up **before** installing asdlc, top to bottom:
+
+| Dependency | Kind | Needed for | Install |
+|------------|------|-----------|---------|
+| **Node.js** | host tool | `scripts/merge.mjs` (install) + `scripts/check.mjs` (manifest) | your package manager |
+| **git** | host tool | `dev-workflow` branching, `production-releases` | your package manager |
+| **`gh`** (authenticated) | host tool | release + PR steps | install, then `gh auth login` |
+| **`code-review`** | Claude plugin (official marketplace) | `dev-workflow` step 5 runs `/code-review` | `/plugin install code-review@claude-plugins-official` |
+| **claude-in-chrome** | built into Claude Code, opt-in | UI visual check at step 5 — **UI projects only** | see below |
+
+Order: host tools (Node, git, `gh`) → the `code-review` plugin → install asdlc → opt into
+claude-in-chrome if you do front-end work. Everything else is optional (see **Optional
+plugins**).
+
+**Why these and not more:** asdlc leans on `/code-review` for the step-5 review pass and
+claude-in-chrome for the UI check instead of reinventing them, because both ship with
+Claude Code. Simplicity enforcement is *not* a dependency — the always-on `simplicity-yagni`
+rule covers it in plain markdown, and `/code-review` surfaces simplification findings during
+the review pass. So no simplicity plugin (e.g. ponytail) is needed.
 
 ## Visual validation — claude-in-chrome (opt-in)
 
@@ -32,9 +49,11 @@ automatically.
 **Alternatives** if you can't use it: the `playwright` or `chrome-devtools-mcp` plugins give
 headless browser automation for the same visual check.
 
-## Recommended plugins
+## Optional plugins
 
-Not required — but these pair with the workflow the rules describe. Install:
+Genuinely optional — the workflow runs without them, but these pair with it. The
+`code-review` plugin and claude-in-chrome are **not** here; they're in **Dependencies &
+install order** above because the rules invoke them directly. Install:
 
 ```bash
 /plugin install <name>@<marketplace>          # in a session
@@ -45,18 +64,18 @@ All below are on Anthropic's official marketplace (`claude-plugins-official`):
 
 | Plugin | Why it pairs |
 |--------|--------------|
-| `code-review` | `dev-workflow` step 5 runs `/code-review` |
-| `github` | the branch / PR / release steps drive `gh` |
+| `github` | convenience wrapper over the `gh` branch / PR / release steps |
 | `frontend-design` | matches the `frontend-design` rule |
 | `claude-md-management` | matches the `repo-claude-md-guidance` rule |
 | `context7` | current library docs while implementing |
 | `remember` | session continuity across `/clear` |
 | `hookify` | turn repeated corrections into guardrails |
 | `skill-creator` | author new skills to install via asdlc |
-| `code-simplifier` | simplification passes |
+| `code-simplifier` | ad-hoc simplification sweeps (the `simplicity-yagni` rule + `/code-review` already cover the default flow) |
 
-(`ponytail`, a simplicity plugin, is intentionally not listed — it's folded into the
-`simplicity-yagni` rule, so you don't need it.)
+(A simplicity plugin such as `ponytail` is deliberately **not** used — the always-on
+`simplicity-yagni` rule plus `/code-review` cover simplicity in plain files, with no
+plugin to install.)
 
 Plugins and marketplaces live in `settings.json`:
 

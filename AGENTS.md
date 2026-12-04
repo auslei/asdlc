@@ -58,12 +58,19 @@ Tell the user what you pulled in.
 
 **Before merging rules, check for clashes.** Read the target `CLAUDE.md`, and also
 `~/.claude/CLAUDE.md` for a project install. Look at content *outside* `asdlc` markers:
-- **Duplicate** — the same rule already there without markers (e.g. hand-pasted). Ask:
-  replace it with the managed block (you delete the old copy only after the Human says
-  yes), or skip the module.
-- **Contradiction** — an existing instruction conflicts with the rule. List each one and
-  ask which wins. Never silently edit the Human's unmanaged text.
-- No clashes → merge without asking.
+- **No clash** — the file is empty or holds only unrelated content. Merge without asking;
+  `merge.mjs` appends the marked block and leaves everything else untouched.
+- **Any clash** — unmarked content that duplicates a rule (e.g. hand-pasted), contradicts
+  it, or partially overlaps it (paraphrased, thinner, or extending it). Don't try to merge
+  or reconcile the prose — you can't be sure that's clean. Offer the Human **back up and
+  replace**, or skip the module:
+  - **Back up and replace** — copy the file to `<file>.bak-<timestamp>` (never clobber an
+    existing backup), then write the freshly-merged asdlc file. Tell the Human the backup
+    name and that the replacement contains only the asdlc blocks — any personal content is
+    preserved in the backup for them to re-add.
+  - **Skip** — leave the file as-is and don't install the module.
+
+  Never silently overwrite, and never leave two sections saying overlapping things.
 
 **Rules (type `rule`)** — merge the module into the target `CLAUDE.md` by running the
 merge helper (don't hand-edit the file — this step is deterministic):

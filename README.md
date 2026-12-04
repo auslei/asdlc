@@ -91,8 +91,7 @@ Everything the workflow produces, and where it lives. The Orchestrator writes al
 | Artefact | Location | Created when |
 |----------|----------|--------------|
 | Plan + decisions | `docs/plans/` | Step 1, for any non-trivial change |
-| Audit log | the `## Log` section at the end of the plan | Each time a sub-agent reports, plus the Orchestrator's own decisions |
-| Finished plan (with its log) | `docs/completed/` (renamed with the completion date) | When the work ships |
+| Finished plan | `docs/completed/` (renamed with the completion date) | When the work ships |
 | Release notes | `docs/releases/vX.Y.Z-<yyyymmdd>.md` | On each release |
 | Backlog items | `docs/backlog/` | Work that's scoped but not started |
 | Research | `docs/research/` | Findings and surveys, kept permanently |
@@ -115,7 +114,7 @@ Everything the workflow produces, and where it lives. The Orchestrator writes al
 |----------|----------|
 | Full session transcripts, sub-agents included | `~/.claude/projects/<project>/*.jsonl` |
 
-**Tracing a problem:** start with the plan's `## Log`. It's the short version. Go to the session transcripts when you need the exact detail.
+**Tracing a problem:** start with the plan file for the shape of the change, then the session transcripts (`~/.claude/projects/<project>/*.jsonl`) for the exact detail — Claude Code records every session, sub-agents included, so there's no separate audit log to keep.
 Sub-agents don't message each other. They all report to the Orchestrator, so every decision passes through one place.
 
 ## Install
@@ -123,6 +122,10 @@ Sub-agents don't message each other. They all report to the Orchestrator, so eve
 Clone it, open it in Claude Code, and say what to install — there's no script to run.
 Claude Code auto-loads [`AGENTS.md`](AGENTS.md) (the installer brief); it reads that +
 `manifest.json` and does the copying.
+
+First set up the dependencies — Node, git, `gh`, and the `code-review` plugin — in the
+order given in **[`SETUP.md`](SETUP.md)**. asdlc needs no third-party plugins; the few
+tools the rules invoke all ship with Claude Code.
 
 ```bash
 git clone https://github.com/auslei/asdlc.git && cd asdlc
@@ -151,16 +154,20 @@ gaps, though: the rules refer to each other.
 
 ### Installing into a project that already has a `CLAUDE.md`
 
-That's fine. Your file is kept:
+That's fine. When your content doesn't clash with a rule, it's kept in place:
 
 - **Your content stays put.** Each rule is added at the end, between `<!-- asdlc:<id> START/END -->` markers.
 - **Re-installing updates only the marked blocks.** Anything outside the markers is never touched.
 - **Uninstalling removes only the marked block.**
 
-Before merging, the installer checks your existing `CLAUDE.md` (and the global one) for clashes:
+When it *does* clash, the installer backs up and replaces instead (see below) — so nothing is silently merged or lost.
 
-- **Duplicates:** the same rule already pasted in by hand, without markers. You choose: replace your copy with the managed block, or skip the module.
-- **Contradictions:** your file says one thing and the rule says another (for example "commit straight to main" vs "branch first"). It lists them and asks which one wins. It never edits your own text silently.
+Before merging, the installer checks your existing `CLAUDE.md` (and the global one) for clashes — unmarked content that duplicates a rule (hand-pasted), contradicts it, or partially overlaps it (a paraphrased or thinner version of the same idea). It won't try to merge overlapping prose, because that can't be guaranteed clean. Instead you choose:
+
+- **Back up and replace** — the installer copies your file to `CLAUDE.md.bak-<timestamp>`, then writes the fresh asdlc version. Nothing is lost: your personal content stays in the backup for you to re-add, and the new file is a known-clean set of marked blocks.
+- **Skip** — leave the file untouched and don't install the module.
+
+It never silently overwrites your file or leaves two sections saying overlapping things.
 
 Tip: install shared rules **globally** and keep only repo-specific notes in the project `CLAUDE.md`. That way they never duplicate.
 
@@ -169,8 +176,22 @@ asdlc — the installer reminds you to exit this session and open the target pro
 a global install, just start a new session) for it to take effect.
 
 Some rules lean on external tools (`gh` for releases, `claude-in-chrome` for UI validation)
-and pair with a few plugins. See **[`SETUP.md`](SETUP.md)** for prerequisites, enabling
-claude-in-chrome, and the recommended-plugins list.
+and pair with a few optional plugins. See **[`SETUP.md`](SETUP.md)** for dependencies and
+install order, enabling claude-in-chrome, and the optional-plugins list.
+
+### Uninstall
+
+Open asdlc in Claude Code and say what to remove ("uninstall asdlc from ~/dev/my-app", or
+"uninstall the dev-workflow rule globally"). Removal is the install in reverse:
+
+- **Rules** — the marked `<!-- asdlc:<id> -->` block is stripped from `CLAUDE.md`; everything
+  outside the markers is left exactly as it was.
+- **Agents / commands / skills** — the copied file or directory is deleted.
+
+If you installed via **back up and replace** (the installer did this when your file clashed),
+stripping the blocks leaves the asdlc-free remainder — to get your original pre-asdlc file
+back, restore the `CLAUDE.md.bak-<timestamp>` the installer left beside it. Enabled plugins
+and host tools (`gh`, Node) are yours to remove separately; asdlc never installed them.
 
 ## Why this shape
 
@@ -190,7 +211,7 @@ claude-in-chrome, and the recommended-plugins list.
 asdlc/
 ├── README.md          # this file (human-facing)
 ├── AGENTS.md          # installer brief — auto-loaded; what your agent reads to install
-├── SETUP.md           # prerequisites, claude-in-chrome, recommended plugins
+├── SETUP.md           # dependencies & install order, claude-in-chrome, optional plugins
 ├── manifest.json      # catalog of every installable module
 ├── scripts/           # check.mjs (validates manifest) · merge.mjs (marked-block merge + test)
 │   ── payload (copied OUT to a target scope; never the repo's own instructions) ──
