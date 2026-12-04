@@ -4,6 +4,8 @@ A modular Claude Code config. Instead of copying one giant global `CLAUDE.md` on
 machine, you clone this repo and **ask Claude Code to install the pieces you want, where
 you want them** — a single project, or globally.
 
+> Background and the thinking behind it: [anthonysun.ai/how-i-build](https://anthonysun.ai/how-i-build).
+
 ## Why this exists
 
 Running Claude Code across ~15 repos taught me the model is rarely the bottleneck — how
@@ -220,6 +222,11 @@ asdlc/
 ├── commands/          # slash commands (add your own)
 └── skills/            # authored skills (add your own here)
 ```
+
+## Contributing
+
+Contributions are welcome — new rules, agents, commands or skills, fixes and docs. Most
+changes are one small file plus a `manifest.json` entry. See **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ## License
 
