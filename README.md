@@ -179,6 +179,20 @@ Some rules lean on external tools (`gh` for releases, `claude-in-chrome` for UI 
 and pair with a few optional plugins. See **[`SETUP.md`](SETUP.md)** for dependencies and
 install order, enabling claude-in-chrome, and the optional-plugins list.
 
+### Uninstall
+
+Open asdlc in Claude Code and say what to remove ("uninstall asdlc from ~/dev/my-app", or
+"uninstall the dev-workflow rule globally"). Removal is the install in reverse:
+
+- **Rules** — the marked `<!-- asdlc:<id> -->` block is stripped from `CLAUDE.md`; everything
+  outside the markers is left exactly as it was.
+- **Agents / commands / skills** — the copied file or directory is deleted.
+
+If you installed via **back up and replace** (the installer did this when your file clashed),
+stripping the blocks leaves the asdlc-free remainder — to get your original pre-asdlc file
+back, restore the `CLAUDE.md.bak-<timestamp>` the installer left beside it. Enabled plugins
+and host tools (`gh`, Node) are yours to remove separately; asdlc never installed them.
+
 ## Why this shape
 
 - **One set, any scope.** The workflow only works as a whole, so it installs as a whole.
