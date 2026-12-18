@@ -1,5 +1,7 @@
 From: Human request (2026-12-18) — "the workflow diagram looks fugly". Human picked "hero image + styled Mermaid" from three mockups.
 
+Outcome: shipped 2026-12-18 — merged to main; checked on the live GitHub page.
+
 # Prettier workflow diagrams
 
 ## Motivation
