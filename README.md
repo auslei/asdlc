@@ -4,6 +4,10 @@ A modular Claude Code config. Instead of copying one giant global `CLAUDE.md` on
 machine, you clone this repo and **ask Claude Code to install the pieces you want, where
 you want them** — a single project, or globally.
 
+<p align="center">
+  <img src="assets/workflow.svg" alt="The asdlc workflow: Brainstorm and Stack once per project, then for every feature Scope, Tests first, Build, Verify, Ship, and back to the next feature from the backlog." width="100%">
+</p>
+
 > Background and the thinking behind it: [anthonysun.ai/how-i-build](https://anthonysun.ai/how-i-build).
 
 ## Results at a glance
@@ -80,37 +84,48 @@ delegate by section, inner/outer test loops, confirm before merge — plus the
 companion rules it pulls in (`models-per-role`, `docs-layout`).
 
 It works at two levels. The **project level** runs only when needed — a clear feature on
-a project that already has a stack goes straight to the feature loop:
+a project that already has a stack goes straight to the **feature loop**, which every
+feature goes through:
 
 ```mermaid
 flowchart TD
-    P0{"Idea fuzzy,<br/>or you ask for ideas?"} -->|yes| P1["Brainstorm<br/>any time · → docs/research/"]
-    P0 -->|no| P2
-    P1 --> P2{"Tech stack<br/>chosen?"}
-    P2 -->|no| P3["Stack research<br/>2–3 options · you pick"]
-    P2 -->|yes| P4
-    P3 --> P4[("docs/backlog/<br/>features, in order")]
-    P4 -->|"next feature"| P5(["Feature loop ↓"])
-```
+    subgraph PROJECT["Project level · once, only if needed"]
+        direction LR
+        P1["💡 Brainstorm<br/>if the idea is fuzzy"] --> P2["🔍 Stack<br/>2–3 options · you pick"] --> P3[("📋 Backlog")]
+    end
 
-The **feature loop** runs once per feature:
+    subgraph LOOP["Feature loop · every feature"]
+        direction TB
+        A["0 · Clarify<br/>motivation · goal · usage"] --> B{"Needs a plan?"}
+        B -->|"fix / tweak"| E
+        B -->|yes| C["1 · Plan<br/>+ acceptance criteria"]
+        C --> D["2 · Confirm · branch<br/>acceptance tests, failing"]
+        D --> E["3–4 · Build by section<br/>sub-agents · own tests"]
+        E --> G["5 · Verify<br/>full suite · code review"]
+        G -->|"red / findings<br/>≤ 2 review rounds"| H["Fix"]
+        H --> G
+        G -->|green| I{"UI change?"}
+        I -->|"yes · web"| J["Browser check"]
+        I -->|no| K
+        J --> K["6 · Commit · you merge<br/>then the next feature"]
+    end
 
-```mermaid
-flowchart TD
-    A["0 · Clarify<br/>motivation · goal · usability"] --> B{"Non-trivial?<br/>(new behaviour / API change / design choice)"}
-    B -->|"fix or mechanical edit"| E
-    B -->|yes| C["1 · Plan → docs/plans/<br/>incl. acceptance criteria"]
-    C --> D["2 · Confirm + branch<br/>write acceptance tests · see them fail"]
-    D --> E["3 · Execute sections<br/>delegate to Developers · parallel worktrees"]
-    E --> F["4 · Each section writes + passes its own tests"]
-    F --> G["5 · Integrate<br/>full suite incl. acceptance tests (Tester) · /code-review"]
-    G -->|"red or open findings<br/>(review capped at 2 rounds)"| H["Fix: inline or back to Developer"]
-    H --> G
-    G -->|"green + resolved"| I{"UI change?"}
-    I -->|yes| J["Visual check · claude-in-chrome<br/>(web; other UIs: flag + recommend)"]
-    I -->|no| K
-    J --> K["6 · Summarise + commit · ask to merge"]
-    K --> L(["Merge to main → next feature from the backlog"])
+    PROJECT -->|"next feature"| LOOP
+
+    classDef project fill:#6d28d9,stroke:#6d28d9,color:#fff
+    classDef plan fill:#1d4ed8,stroke:#1d4ed8,color:#fff
+    classDef build fill:#15803d,stroke:#15803d,color:#fff
+    classDef verify fill:#b45309,stroke:#b45309,color:#fff
+    classDef ship fill:#be185d,stroke:#be185d,color:#fff
+    classDef decision fill:#475569,stroke:#475569,color:#fff
+    class P1,P2,P3 project
+    class A,C,D plan
+    class E build
+    class G,H,J verify
+    class K ship
+    class B,I decision
+    style PROJECT fill:transparent,stroke:#768390,stroke-dasharray:4 4,color:#768390
+    style LOOP fill:transparent,stroke:#768390,stroke-dasharray:4 4,color:#768390
 ```
 
 Around that loop, the Orchestrator keeps scope clean:
@@ -362,6 +377,7 @@ asdlc/
 ├── SETUP.md           # dependencies & install order, claude-in-chrome, optional plugins
 ├── manifest.json      # catalog of every installable module
 ├── scripts/           # check.mjs (validates manifest) · merge.mjs (marked-block merge + test)
+├── assets/            # README images (workflow diagram)
 ├── bench/             # A/B benchmark: fixture project, tasks + hidden tests, run.mjs
 ├── docs/              # this repo's own plans, backlog, research (the workflow, dogfooded)
 │   ── payload (copied OUT to a target scope; never the repo's own instructions) ──

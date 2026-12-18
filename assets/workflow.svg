@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 276" width="1000" height="276" role="img" aria-labelledby="t d">
+  <title id="t">The asdlc workflow</title>
+  <desc id="d">Project level, once and only if needed: 1 Brainstorm, 2 Stack. Then the feature loop, for every feature: 3 Scope with acceptance criteria, 4 Tests first, 5 Build, 6 Verify with the full suite and code review, 7 Ship. After shipping, the next feature comes from the backlog.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#768390"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .group { font-size: 19px; font-weight: 700; fill: #768390; letter-spacing: .04em; }
+    .bracket { stroke: #768390; stroke-width: 2; fill: none; stroke-linecap: round; }
+    .num { font-size: 13px; font-weight: 700; fill: #fff; text-anchor: middle; }
+    .title { font-size: 17px; font-weight: 700; fill: #fff; text-anchor: middle; }
+    .sub { font-size: 12.5px; fill: #fff; text-anchor: middle; }
+    .flow { stroke: #768390; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+  </style>
+
+  <!-- group labels -->
+  <text class="group" x="149" y="26" text-anchor="middle">PROJECT · ONCE</text>
+  <path class="bracket" d="M24,38 v-4 h250 v4"/>
+  <text class="group" x="639" y="26" text-anchor="middle">FEATURE LOOP · EVERY FEATURE</text>
+  <path class="bracket" d="M304,38 v-4 h670 v4"/>
+
+  <!-- cards: x = 20 + i*140, y = 52 -->
+  <g>
+    <rect x="20" y="52" width="118" height="120" rx="14" fill="#6d28d9"/>
+    <circle cx="42" cy="75" r="12" fill="#fff" fill-opacity=".22"/><text class="num" x="42" y="80">1</text>
+    <text class="title" x="79" y="116">Brainstorm</text>
+    <text class="sub" x="79" y="139">if the idea</text><text class="sub" x="79" y="155">is fuzzy</text>
+  </g>
+  <g>
+    <rect x="160" y="52" width="118" height="120" rx="14" fill="#6d28d9"/>
+    <circle cx="182" cy="75" r="12" fill="#fff" fill-opacity=".22"/><text class="num" x="182" y="80">2</text>
+    <text class="title" x="219" y="116">Stack</text>
+    <text class="sub" x="219" y="139">2–3 options,</text><text class="sub" x="219" y="155">you pick</text>
+  </g>
+  <g>
+    <rect x="300" y="52" width="118" height="120" rx="14" fill="#1d4ed8"/>
+    <circle cx="322" cy="75" r="12" fill="#fff" fill-opacity=".22"/><text class="num" x="322" y="80">3</text>
+    <text class="title" x="359" y="116">Scope</text>
+    <text class="sub" x="359" y="139">acceptance</text><text class="sub" x="359" y="155">criteria</text>
+  </g>
+  <g>
+    <rect x="440" y="52" width="118" height="120" rx="14" fill="#1d4ed8"/>
+    <circle cx="462" cy="75" r="12" fill="#fff" fill-opacity=".22"/><text class="num" x="462" y="80">4</text>
+    <text class="title" x="499" y="116">Tests first</text>
+    <text class="sub" x="499" y="139">written to fail</text><text class="sub" x="499" y="155">before code</text>
+  </g>
+  <g>
+    <rect x="580" y="52" width="118" height="120" rx="14" fill="#15803d"/>
+    <circle cx="602" cy="75" r="12" fill="#fff" fill-opacity=".22"/><text class="num" x="602" y="80">5</text>
+    <text class="title" x="639" y="116">Build</text>
+    <text class="sub" x="639" y="139">by section,</text><text class="sub" x="639" y="155">sub-agents</text>
+  </g>
+  <g>
+    <rect x="720" y="52" width="118" height="120" rx="14" fill="#b45309"/>
+    <circle cx="742" cy="75" r="12" fill="#fff" fill-opacity=".22"/><text class="num" x="742" y="80">6</text>
+    <text class="title" x="779" y="116">Verify</text>
+    <text class="sub" x="779" y="139">full suite +</text><text class="sub" x="779" y="155">code review</text>
+  </g>
+  <g>
+    <rect x="860" y="52" width="118" height="120" rx="14" fill="#be185d"/>
+    <circle cx="882" cy="75" r="12" fill="#fff" fill-opacity=".22"/><text class="num" x="882" y="80">7</text>
+    <text class="title" x="919" y="116">Ship</text>
+    <text class="sub" x="919" y="139">merge, tag,</text><text class="sub" x="919" y="155">deploy</text>
+  </g>
+
+  <!-- arrows between cards -->
+  <path class="flow" d="M141,112 h15"/>
+  <path class="flow" d="M281,112 h15"/>
+  <path class="flow" d="M421,112 h15"/>
+  <path class="flow" d="M561,112 h15"/>
+  <path class="flow" d="M701,112 h15"/>
+  <path class="flow" d="M841,112 h15"/>
+
+  <!-- loop back: Ship → next feature -->
+  <path class="flow" d="M919,176 v30 q0,12 -12,12 h-536 q-12,0 -12,-12 v-26"/>
+  <text class="group" x="639" y="256" text-anchor="middle">↺ NEXT FEATURE FROM THE BACKLOG</text>
+</svg>
