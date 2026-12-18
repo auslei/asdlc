@@ -267,7 +267,7 @@ Pilot (3 tasks, 1 run each, Opus) — full write-up in
 [`docs/research/benchmark-pilot-20261218.md`](docs/research/benchmark-pilot-20261218.md):
 
 - **Correctness: a tie.** Both passed every hidden test.
-- **Code size: about the same.** asdlc doesn't make the code smaller.
+- **Code size: about the same** for changes to an existing project.
 - **asdlc wrote ~1.5–2× more tests** and kept work organised: one change per branch,
   plans written down, a bug found mid-feature parked in the backlog instead of mixed in.
 - **asdlc is slower:** 2.5–5× the time. For a one-line fix, plain Claude Code is enough.
