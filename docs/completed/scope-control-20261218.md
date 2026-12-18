@@ -1,5 +1,7 @@
 From: session review of the installed rules (2026-12-18), feedback from the model guided by them.
 
+Outcome: shipped 2026-12-18 — merged to main, reinstalled to ~/.claude.
+
 # Scope control + workflow tightening (Feature A)
 
 ## Motivation
