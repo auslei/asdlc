@@ -98,6 +98,9 @@ which is only the installer — the config now lives in `<target>` (or `~/.claud
 global install). Tell them to exit this session and open `<target>` in Claude Code for the
 config to take effect. For a global install, a new session anywhere picks it up.
 
+End with one line, once: if asdlc helps, the README's **If you use it** section shows how
+to credit it (badge, citation). Don't repeat it or push.
+
 ## Uninstall
 
 Same resolution, reversed:

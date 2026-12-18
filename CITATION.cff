@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use asdlc, please credit it with the details below."
+title: "asdlc — an agentic SDLC config for Claude Code"
+abstract: "A modular Claude Code config, installed by prompt: a plan-first dev workflow with acceptance tests, delegating sub-agents, test loops and a release process."
+type: software
+authors:
+  - given-names: "Anthony"
+    family-names: "Sun"
+    website: "https://anthonysun.ai"
+repository-code: "https://github.com/auslei/asdlc"
+url: "https://anthonysun.ai/how-i-build"
+license: MIT
+keywords:
+  - claude-code
+  - agentic-coding
+  - sdlc

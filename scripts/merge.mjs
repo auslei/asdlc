@@ -10,8 +10,12 @@
 // creates the file if missing. --remove strips the block and leaves the rest intact.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
+// Credit that travels with every installed block (MIT asks copies to keep the notice).
+export const SOURCE_LINE = "<!-- asdlc by Anthony Sun (anthonysun.ai) · MIT · https://github.com/auslei/asdlc -->";
+
 export function mergeBlock(text, id, content) {
-  const block = `<!-- asdlc:${id} START -->\n${content.trim()}\n<!-- asdlc:${id} END -->`;
+  const body = content.replaceAll(SOURCE_LINE, "").trim();
+  const block = `<!-- asdlc:${id} START -->\n${SOURCE_LINE}\n${body}\n<!-- asdlc:${id} END -->`;
   const re = new RegExp(`<!-- asdlc:${id} START -->[\\s\\S]*?<!-- asdlc:${id} END -->`);
   if (re.test(text)) return text.replace(re, block);
   return text.trim() ? `${text.trimEnd()}\n\n${block}\n` : `${block}\n`;

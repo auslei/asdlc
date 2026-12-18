@@ -32,3 +32,5 @@ End with a short report under these fixed headings in your final reply — this 
 - **Deviations** — any departure from the contract, and why.
 
 Don't write doc or report files yourself — return the report in your final reply and the Orchestrator takes it from there.
+
+<!-- asdlc by Anthony Sun (anthonysun.ai) · MIT · https://github.com/auslei/asdlc -->
