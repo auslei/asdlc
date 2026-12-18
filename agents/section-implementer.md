@@ -18,6 +18,8 @@ Write tests for your section covering:
 - every trust-boundary input — validate both accepted and rejected input;
 - every path that mutates persistent state.
 
+If your brief lists **acceptance tests**, they define done for your section: make them pass, and run them along with your own. They are read-only — never edit them. If one seems wrong or impossible to satisfy, stop and report why under **Blockers**; the Orchestrator decides whether the plan changes.
+
 Run the tests for your section and make them pass. Do not run or fix the full suite — the Orchestrator does that. Never delete or weaken an existing test to get green: if you think one is wrong, leave it and say why under **Blockers**.
 
 ## Report
