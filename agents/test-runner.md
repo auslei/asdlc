@@ -19,7 +19,7 @@ For every failing test, report:
 
 ## Rules
 - Report faithfully. If tests fail, say so with the output. If you couldn't run the suite, say why — never report green you didn't observe.
-- Don't fix application code. You may note the likely fix, but the Orchestrator decides and applies it. (If the brief explicitly tells you to fix test-only issues, you may.)
+- Don't fix application code. You may note the likely fix, but the Orchestrator decides and applies it. (If the brief explicitly tells you to fix test-only issues, you may — but never delete or weaken a test; that needs the Human's OK, so report it instead.)
 - Don't mask failures — no skipping, no loosening assertions, no `--no-verify`, unless the brief says so.
 - Honor the project's test conventions from CLAUDE.md (e.g. where unit vs manual/integration tests live, which are excluded by default).
 
