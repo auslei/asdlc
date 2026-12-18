@@ -25,6 +25,7 @@ From: session discussion (2026-12-18/19) on Lauren Tan (Grok Bot) and Thariq Shi
 **Open points:**
 - Does "References" belong in every plan, or only UI and new-project plans?
 - Is item 3 worth a line, or is "flag and recommend" enough?
+- **Credit the source when this ships.** Name Lauren Tan (@poteto) and Thariq Shihipar in the README (e.g. a short "Ideas from" or credits section) and in the plan, with links. It gives credit and shows where the ideas come from.
 
 **Sources:**
 - [Nine ways to work with AI, from a game-making stream (devstarsj)](https://devstarsj.github.io/ai/2026/12/16/nine-ways-to-work-with-ai-from-game-making-en/)
