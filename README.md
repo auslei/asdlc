@@ -38,8 +38,23 @@ Inside this repo the set is kept as small files ("modules", listed in
 
 The flagship is the **development workflow** (`dev-workflow` rule): plan first,
 delegate by section, inner/outer test loops, confirm before merge — plus the
-companion rules it pulls in (`models-per-role`, `docs-layout`). That's the loop it
-installs:
+companion rules it pulls in (`models-per-role`, `docs-layout`).
+
+It works at two levels. The **project level** runs only when needed — a clear feature on
+a project that already has a stack goes straight to the feature loop:
+
+```mermaid
+flowchart TD
+    P0{"Idea fuzzy,<br/>or you ask for ideas?"} -->|yes| P1["Brainstorm<br/>any time · → docs/research/"]
+    P0 -->|no| P2
+    P1 --> P2{"Tech stack<br/>chosen?"}
+    P2 -->|no| P3["Stack research<br/>2–3 options · you pick"]
+    P2 -->|yes| P4
+    P3 --> P4[("docs/backlog/<br/>features, in order")]
+    P4 -->|"next feature"| P5(["Feature loop ↓"])
+```
+
+The **feature loop** runs once per feature:
 
 ```mermaid
 flowchart TD
@@ -56,11 +71,15 @@ flowchart TD
     I -->|yes| J["Visual check · claude-in-chrome<br/>(web; other UIs: flag + recommend)"]
     I -->|no| K
     J --> K["6 · Summarise + commit · ask to merge"]
-    K --> L(["Merge to main"])
+    K --> L(["Merge to main → next feature from the backlog"])
 ```
 
 Around that loop, the Orchestrator keeps scope clean:
 
+- **Brainstorm widens, step 0 narrows.** Brainstorming turns a fuzzy idea into backlog
+  items; step 0 sharpens one of them. A clear request skips brainstorming.
+- **Stack is chosen once.** A new project gets a short research doc and your pick; after
+  that the stack isn't reopened unless you ask.
 - **One feature at a time.** A large request is split into features that ship
   separately. The first gets a plan; the rest wait in `docs/backlog/`.
 - **Merge between features.** It recommends merging each one before the next starts.
@@ -110,7 +129,7 @@ Everything the workflow produces, and where it lives. The Orchestrator writes al
 | Finished plan | `docs/completed/` (renamed with the completion date) | When the work ships |
 | Release notes | `docs/releases/vX.Y.Z-<yyyymmdd>.md` | On each release |
 | Backlog items | `docs/backlog/` | Work that's scoped but not started — incl. later features of a split request, and asks parked mid-feature |
-| Research | `docs/research/` | Findings and surveys, kept permanently |
+| Research | `docs/research/` | Findings, surveys, brainstorm outcomes, stack choices — kept permanently |
 | Runbooks / catalogs | `docs/ops/` (plain names, updated in place) | As needed |
 | README updates | `README.md` | Step 6, when user-facing behaviour changes |
 

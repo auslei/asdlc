@@ -6,10 +6,16 @@ These rules apply to all projects. Follow them in order — do not skip steps.
 
 **Who writes what:** the Orchestrator is the main session, not a sub-agent file. It owns every durable doc: plans (`docs/plans/`), release notes (`docs/releases/`), backlog/research/completed moves, and `README.md` updates. Sub-agents never write docs. They return a report in their final reply, and the Orchestrator turns what matters into the docs. Sub-agents don't message each other either: if one needs another's output, or finds the agreed interface is wrong, it reports to the Orchestrator, which updates the plan and re-briefs. Claude Code already saves full session transcripts per project, so there's no hand-maintained audit log — trace a change through its plan file, and the transcripts when you need exact detail.
 
-**If you are a Developer sub-agent (implementing a delegated section):** skip steps 0–3 and 6. Implement your section to the contract you were given, follow step 4, and report back. Do not plan, branch, commit, or ask the Human for confirmation.
+**If you are a Developer sub-agent (implementing a delegated section):** skip the project level, steps 0–3, and 6. Implement your section to the contract you were given, follow step 4, and report back. Do not plan, branch, commit, or ask the Human for confirmation.
+
+**Project level — before the feature loop.** Steps 0–6 are the loop each feature goes through. Above them sit two parts that run only when needed; skip what's already settled:
+- **Brainstorm (optional, any time).** Only when the Human's idea is fuzzy or they ask for ideas — a clear request skips it. Widen first: users, the core problem, what would make it worth using; propose candidate features and flag weak ones. Record the outcome in `docs/research/<slug>-brainstorm-<date>.md` and each agreed feature as an ordered `docs/backlog/` item with a one-line why.
+- **Stack (new projects only).** If no tech stack is chosen yet, research one before the first feature's plan. Start from what the Human already uses (ask if unknown) and apply the **Simplicity** ladder to the stack itself. Check current versions, pricing and limits in docs, not memory; scale the depth to the project. Write `docs/research/<slug>-stack-<date>.md` with 2–3 options and a recommendation; the Human picks (recommended option first). Then put the stack's build/test/run commands in the project `CLAUDE.md`. A project with a stack uses it — never reopen it unless the Human asks.
+
+Then features go through steps 0–6 one at a time, from the backlog (see **Scope control**).
 
 **0. Clarify before building.**
-Make reasonable assumptions for obvious details and state them. Only stop to ask the Human when the answer would change what gets built. Never ask about something you can default safely.
+Step 0 narrows one feature; brainstorming (project level) is where ideas widen. Make reasonable assumptions for obvious details and state them. Only stop to ask the Human when the answer would change what gets built. Never ask about something you can default safely.
 
 As Orchestrator, fully understand the feature requirement before planning or delegating. Don't just accept it — stress-test it for contradictions, unhandled cases, an approach that won't work, a goal that can't be reached or checked, or a materially simpler alternative. Raise what you find (see **Flag and recommend**) so the requirement is refined first. Never delegate work built on a flawed or half-understood requirement.
 
