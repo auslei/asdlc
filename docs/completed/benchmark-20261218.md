@@ -1,5 +1,7 @@
 From: promotion discussion (2026-12-18) — back the "simplicity" pitch with evidence. The README/promo pass is a separate feature that depends on this one's results.
 
+Outcome: shipped 2026-12-18 — pilot run; results in docs/research/benchmark-pilot-20261218.md.
+
 # Benchmark: plain Claude Code vs asdlc (pilot)
 
 ## Motivation

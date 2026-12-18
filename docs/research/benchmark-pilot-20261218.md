@@ -1,4 +1,4 @@
-From: docs/plans/benchmark-20261218.md
+From: docs/completed/benchmark-20261218.md
 
 # Benchmark pilot: plain Claude Code vs asdlc (2026-12-18)
 
