@@ -72,7 +72,8 @@ const allTestNames = (dir) => testFiles(dir).flatMap((f) => testNames(readFileSy
 function runOne(task, arm, n) {
   const name = `${task}-${arm}-${n}`;
   const dir = join(outDir, name);
-  cpSync(join(bench, "fixture"), dir, { recursive: true });
+  const own = join(bench, "tasks", task, "fixture"); // a task may bring its own starting folder
+  cpSync(existsSync(own) ? own : join(bench, "fixture"), dir, { recursive: true });
   if (arm === "B") installAsdlc(dir);
   const git = (...a) => sh("git", ["-c", "user.name=bench", "-c", "user.email=bench@example.invalid", ...a], dir);
   git("init", "-q", "-b", "main");

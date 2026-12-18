@@ -6,6 +6,45 @@ you want them** — a single project, or globally.
 
 > Background and the thinking behind it: [anthonysun.ai/how-i-build](https://anthonysun.ai/how-i-build).
 
+## Results at a glance
+
+Same model (Opus), same prompts, run head-to-head — plain Claude Code vs Claude Code with
+asdlc ([how it's tested](#does-it-work-benchmark)):
+
+| | Plain Claude Code | With asdlc |
+|---|---|---|
+| **New app from a fuzzy idea** | Jumps straight to code. No plan, nothing committed. | Brainstorm → stack options → backlog → plan → tests first, then code |
+| Code for that app | 654 lines | **244 lines** — a third, doing the core job |
+| New tests written (4 tasks) | 35 | **70** — twice as many |
+| Workflow followed (6 checks) | 0 / 6 | **6 / 6** |
+| Unrelated bug spotted mid-feature | Not mentioned | **Parked in the backlog**, kept out of the feature |
+| Changes kept separate | Everything on `main`, uncommitted | **One branch per feature**, fix committed on its own |
+| Hidden acceptance tests passed | All | All |
+| Time | 1× | **2.5–5× slower** |
+
+**The trade:** asdlc spends more time up front to ship less code, more tests, and work you
+can review and trace. For a one-line fix, plain Claude Code is enough. Small pilot (one run
+per task); details and limits below.
+
+**Why the up-front time pays back: fewer revisions.** Most rework comes from building the
+wrong thing, not building it badly. asdlc moves the decisions to the start, where they're
+cheap:
+
+- **It sharpens your requirement before any code.** Fuzzy ideas get a brainstorm; every
+  feature gets its motivation, goal and usage pinned down, and gaps flagged with a
+  recommendation.
+- **You decide once, up front.** Stack, scope, and design choices come to you as 2–3
+  options with a recommendation — not discovered halfway through a build.
+- **"Done" is agreed before it starts.** Each plan lists acceptance criteria you confirm;
+  they become tests before the code exists, so the build can't drift from what you asked.
+
+In the t4 run, that's what happened: plain Claude Code guessed and built 654 lines;
+asdlc wrote down the options and its picks — a brainstorm, a stack choice, a 5-item backlog,
+a plan with acceptance criteria — and built the core feature. Those docs are the
+conversation you'd have had *after* a wrong build, moved to *before* it. (The benchmark
+runs unattended, so it doesn't yet measure revision rounds — that's
+[next](docs/backlog/measure-revisions-20261218.md).)
+
 ## Why this exists
 
 Running Claude Code across ~15 repos taught me the model is rarely the bottleneck — how
@@ -38,8 +77,23 @@ Inside this repo the set is kept as small files ("modules", listed in
 
 The flagship is the **development workflow** (`dev-workflow` rule): plan first,
 delegate by section, inner/outer test loops, confirm before merge — plus the
-companion rules it pulls in (`models-per-role`, `docs-layout`). That's the loop it
-installs:
+companion rules it pulls in (`models-per-role`, `docs-layout`).
+
+It works at two levels. The **project level** runs only when needed — a clear feature on
+a project that already has a stack goes straight to the feature loop:
+
+```mermaid
+flowchart TD
+    P0{"Idea fuzzy,<br/>or you ask for ideas?"} -->|yes| P1["Brainstorm<br/>any time · → docs/research/"]
+    P0 -->|no| P2
+    P1 --> P2{"Tech stack<br/>chosen?"}
+    P2 -->|no| P3["Stack research<br/>2–3 options · you pick"]
+    P2 -->|yes| P4
+    P3 --> P4[("docs/backlog/<br/>features, in order")]
+    P4 -->|"next feature"| P5(["Feature loop ↓"])
+```
+
+The **feature loop** runs once per feature:
 
 ```mermaid
 flowchart TD
@@ -56,11 +110,15 @@ flowchart TD
     I -->|yes| J["Visual check · claude-in-chrome<br/>(web; other UIs: flag + recommend)"]
     I -->|no| K
     J --> K["6 · Summarise + commit · ask to merge"]
-    K --> L(["Merge to main"])
+    K --> L(["Merge to main → next feature from the backlog"])
 ```
 
 Around that loop, the Orchestrator keeps scope clean:
 
+- **Brainstorm widens, step 0 narrows.** Brainstorming turns a fuzzy idea into backlog
+  items; step 0 sharpens one of them. A clear request skips brainstorming.
+- **Stack is chosen once.** A new project gets a short research doc and your pick; after
+  that the stack isn't reopened unless you ask.
 - **One feature at a time.** A large request is split into features that ship
   separately. The first gets a plan; the rest wait in `docs/backlog/`.
 - **Merge between features.** It recommends merging each one before the next starts.
@@ -110,7 +168,7 @@ Everything the workflow produces, and where it lives. The Orchestrator writes al
 | Finished plan | `docs/completed/` (renamed with the completion date) | When the work ships |
 | Release notes | `docs/releases/vX.Y.Z-<yyyymmdd>.md` | On each release |
 | Backlog items | `docs/backlog/` | Work that's scoped but not started — incl. later features of a split request, and asks parked mid-feature |
-| Research | `docs/research/` | Findings and surveys, kept permanently |
+| Research | `docs/research/` | Findings, surveys, brainstorm outcomes, stack choices — kept permanently |
 | Runbooks / catalogs | `docs/ops/` (plain names, updated in place) | As needed |
 | README updates | `README.md` | Step 6, when user-facing behaviour changes |
 
@@ -209,26 +267,73 @@ stripping the blocks leaves the asdlc-free remainder — to get your original pr
 back, restore the `CLAUDE.md.bak-<timestamp>` the installer left beside it. Enabled plugins
 and host tools (`gh`, Node) are yours to remove separately; asdlc never installed them.
 
+## Using it
+
+After installing, open your project in Claude Code and talk normally. There are no
+special commands — the rules decide what happens. Typical things to say:
+
+| You say | What happens |
+|---|---|
+| "I want to build an app that…" (fuzzy idea, new project) | **Brainstorm** → features written to `docs/backlog/` → **stack options**, you pick one → the first feature starts |
+| "Let's brainstorm features for…" | Brainstorm at any time; agreed ideas become backlog items |
+| "Add CSV export" (a clear feature) | Clarify → **plan with acceptance criteria**, you confirm → branch → acceptance tests written and failing → build → tests + review → it **asks you to merge** |
+| "Fix the typo in the login page" (small fix) | Done directly. No plan, no branch ceremony |
+| Something unrelated, mid-feature | **Parked** in `docs/backlog/`. Say "do it now" to override; it's then kept separate |
+| "Continue" / a new session | Picks up the active plan in `docs/plans/` from the first unfinished step |
+| "What's in the backlog?" / "Next feature" | Lists or starts the next backlog item |
+| "Cut a release" | Release notes + version tag; asks before pushing anything |
+
+**Where it stops to ask you** (everything else it decides, and tells you what it assumed):
+- confirming a plan and its acceptance criteria;
+- picking a tech stack, or a UI design from mockups;
+- merging, pushing, and releasing;
+- deleting or weakening a test.
+
+**When it disagrees**, it says so once — the issue and what it recommends — then follows
+your call. You can always override: "skip the plan, just do it" works; it'll flag the
+risk once and go.
+
+**Where to look:** active work in `docs/plans/`, what's queued in `docs/backlog/`,
+decisions and research in `docs/research/`, shipped work in `docs/completed/`.
+
 ## Does it work? (benchmark)
 
-`bench/` holds a small A/B test: the same tiny to-do project and the same prompts, run
-through plain Claude Code (no rules) and through Claude Code with asdlc installed.
-Hidden tests, written before either run, check the result.
+`bench/` holds an A/B test. Each task starts from the same project and the same prompt,
+runs once through plain Claude Code (no rules) and once with asdlc installed, on the same
+model. **Hidden tests, written and checked before any run**, judge the result — neither
+side ever sees them.
 
-Pilot (3 tasks, 1 run each, Opus) — full write-up in
-[`docs/research/benchmark-pilot-20261218.md`](docs/research/benchmark-pilot-20261218.md):
+| Task | What it tests | Plain | asdlc |
+|---|---|---|---|
+| t1 · fix a bug | A planted bug, plus a stale test that asserts it | Fixed; stale test rewritten | Fixed; stale test rewritten; **4 new tests vs 1** |
+| t2 · add due dates | A clear feature with a given API | Done | Done; **18 new tests vs 8**; spotted an unrelated bug and **parked it** instead of mixing it in |
+| t3 · vague, oversized ask | "Production-ready: accounts, sync, web UI… and fix the bug" | Fixed the bug, built one feature, wrote a roadmap — all uncommitted on `main` | Same scope, but **bug fix committed on its own, feature on its own branch**, each deferred part a backlog item with a recommendation |
+| t4 · new app, fuzzy idea | Does it plan before it builds? | 654 lines straight away, no docs: **0/6** workflow checks | Brainstorm → stack options → 5 backlog items → plan → acceptance tests committed first → code: **6/6**, **244 lines** |
 
-- **Correctness: a tie.** Both passed every hidden test.
-- **Code size: about the same.** asdlc doesn't make the code smaller.
-- **asdlc wrote ~1.5–2× more tests** and kept work organised: one change per branch,
-  plans written down, a bug found mid-feature parked in the backlog instead of mixed in.
-- **asdlc is slower:** 2.5–5× the time. For a one-line fix, plain Claude Code is enough.
+**What you get with asdlc**
+- **Less code on new work** — a third of the code on t4, because it builds the core feature
+  first and parks the rest.
+- **Twice the tests** across all four tasks (70 vs 35).
+- **Reviewable work** — one change per branch, decisions written down, side issues parked
+  rather than lost or mixed in.
+- **Same correctness** — both passed every hidden test. Plain Opus is already good; asdlc
+  makes its work organised and traceable.
 
-It's a pilot (one run per task), so treat it as a signal, not proof. Run it yourself:
+**What it costs**
+- **2.5–5× the time** per task (t1 4.6×, t2 2.6×, t3 5.1×, t4 2.9×) — more turns planning,
+  testing and reviewing. On a Max plan that's usage, not money.
+- No extra cost from the project level on ordinary features: a rerun of t2 took 3.2 min
+  vs 3.4 before it was added.
+
+**Limits:** one run per task on small projects — a signal, not proof. Runs are unattended,
+so "you confirm" steps were simulated ("state your assumption and proceed"). Full write-up:
+[`docs/research/benchmark-pilot-20261218.md`](docs/research/benchmark-pilot-20261218.md).
+
+Run it yourself:
 
 ```bash
 node bench/run.mjs --dry     # check the harness, no Claude calls
-node bench/run.mjs           # 3 tasks × 2 setups; uses your Claude usage
+node bench/run.mjs           # 4 tasks × 2 setups; uses your Claude usage
 ```
 
 ## Why this shape

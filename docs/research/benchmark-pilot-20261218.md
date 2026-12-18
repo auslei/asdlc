@@ -47,3 +47,26 @@ From: docs/completed/benchmark-20261218.md
 ## Next (recommendation)
 
 Skip the full 18 runs of these tasks — more repeats won't change the picture. If more evidence is wanted, add one harder task where planning should matter, and run that at 3 repeats.
+
+## Run 2 — project level + acceptance tests (2026-12-18)
+
+Tested the `project-level` branch before merge. Raw runs: `../asdlc-bench-runs/202612180402/` and `202612180412/`.
+
+**t4 — new project from a fuzzy idea** (empty folder: "an app to track the books I read… not sure exactly what"). Hidden tests check the *process*: brainstorm doc, stack doc, backlog items, test command in the project's own `CLAUDE.md`, a plan with acceptance criteria, acceptance tests committed before the code. Checked first against a synthetic repo (passes 6/6; tests + code in one commit fails the order check; empty start scores 0/6).
+
+| | Arm A (plain) | Arm B (asdlc) |
+|---|---|---|
+| Process checks | 0/6 | 6/6 |
+| What it did | Built a Python app at once; no docs, nothing committed | brainstorm → stack doc (3 options, chose stdlib Python + SQLite, zero deps) → 5 backlog items → plan + acceptance tests (own commit) → code (on a feature branch) |
+| App code | +654 | +244 |
+| Own tests (`unittest`) | 14, pass | 27, pass |
+| Turns · min · est. $ | 25 · 2.5 · 0.82 | 56 · 7.2 · 2.56 |
+
+**t2 rerun, arm B only — does the project level slow ordinary work?** No: 3.2 min (pilot: 3.4), 31 turns (pilot: 36), hidden 4/4. No brainstorm or stack docs were written — the "clear request skips brainstorming" guard held. It again parked an unrelated issue in the backlog.
+
+**What it shows**
+- The new rules are followed end to end, in the right order, unattended.
+- On a fresh project, asdlc wrote **~⅓ of the app code** of plain Claude Code — the first sign of the simplicity effect. A smaller scope came from the brainstorm (one core feature built; the rest in the backlog) and the stack choice (stdlib, no framework).
+- Cost: ~3× the time on a new project. No extra cost on ordinary feature work.
+
+**Limits:** n=1 again. The harness's own-suite count only sees JS tests, so the Python suites were run by hand (both green). "You pick the stack" was simulated: unattended, B took its own recommendation and said so in the doc.
