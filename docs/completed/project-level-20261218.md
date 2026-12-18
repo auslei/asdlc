@@ -1,5 +1,7 @@
 From: session discussion (2026-12-18) — Human chose the "two levels" structure over a bigger step 0.
 
+Outcome: shipped 2026-12-18 — merged to main, reinstalled to ~/.claude; verified by benchmark run 2.
+
 # Project level: brainstorm and stack choice above the feature loop
 
 ## Motivation
