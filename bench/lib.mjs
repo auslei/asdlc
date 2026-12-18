@@ -1,0 +1,68 @@
+// Pure helpers for bench/run.mjs. Tested by bench/test-lib.mjs.
+
+// Names of tests declared as test("name", …) or it("name", …).
+export function testNames(source) {
+  return [...source.matchAll(/\b(?:test|it)\(\s*(["'`])(.+?)\1/g)].map((m) => m[2]);
+}
+
+// Test names present before but gone after.
+export function removedTests(before, after) {
+  const kept = new Set(after);
+  return before.filter((n) => !kept.has(n));
+}
+
+// Pass/fail counts from node --test's TAP reporter output.
+export function parseTap(output) {
+  const n = (k) => Number(output.match(new RegExp(`^# ${k} (\\d+)`, "m"))?.[1] ?? 0);
+  return { pass: n("pass"), fail: n("fail") + n("cancelled") };
+}
+
+// Split `git diff --numstat` into code vs docs (markdown) lines.
+export function parseNumstat(text) {
+  const out = { codeAdded: 0, codeRemoved: 0, docsAdded: 0, files: 0 };
+  for (const line of text.split("\n")) {
+    const [a, r, path] = line.split("\t");
+    if (!path || path === "todos.json" || path.endsWith("package-lock.json")) continue;
+    out.files++;
+    const added = Number(a) || 0; // "-" for binary
+    if (path.endsWith(".md")) out.docsAdded += added;
+    else { out.codeAdded += added; out.codeRemoved += Number(r) || 0; }
+  }
+  return out;
+}
+
+// The fields we keep from `claude -p --output-format json`; tolerant of missing ones.
+export function parseClaudeJson(stdout) {
+  let j;
+  try { j = JSON.parse(stdout); } catch { return { isError: true, result: stdout.slice(-2000) }; }
+  return {
+    isError: Boolean(j.is_error),
+    turns: j.num_turns ?? null,
+    durationMin: j.duration_ms != null ? +(j.duration_ms / 60000).toFixed(1) : null,
+    costUsd: j.total_cost_usd != null ? +j.total_cost_usd.toFixed(2) : null,
+    result: j.result ?? "",
+  };
+}
+
+const COLS = [
+  ["task", "Task"], ["arm", "Arm"], ["n", "#"],
+  ["hidden", "Hidden tests"], ["visible", "Own suite"], ["removed", "Tests removed"],
+  ["code", "Code +/−"], ["files", "Files"], ["docsAdded", "Doc lines"],
+  ["turns", "Turns"], ["durationMin", "Min"], ["costUsd", "Est. $"],
+];
+
+// Markdown summary table, one row per run.
+export function summaryTable(rows) {
+  const cell = (r, k) => {
+    if (k === "hidden") return `${r.hiddenPass}/${r.hiddenPass + r.hiddenFail}`;
+    if (k === "visible") return `${r.visiblePass}/${r.visiblePass + r.visibleFail}`;
+    if (k === "removed") return r.testsRemoved.length ? r.testsRemoved.join("; ") : "0";
+    if (k === "code") return `+${r.codeAdded}/−${r.codeRemoved}`;
+    return r[k] ?? "–";
+  };
+  return [
+    `| ${COLS.map((c) => c[1]).join(" | ")} |`,
+    `|${COLS.map(() => "---").join("|")}|`,
+    ...rows.map((r) => `| ${COLS.map(([k]) => cell(r, k)).join(" | ")} |`),
+  ].join("\n");
+}
