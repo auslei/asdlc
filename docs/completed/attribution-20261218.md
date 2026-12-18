@@ -1,5 +1,7 @@
 From: docs/backlog/attribution-promotion-20261218.md
 
+Outcome: shipped 2026-12-18 — merged to main, reinstalled to ~/.claude; Cite button and badge checked on GitHub.
+
 # Attribution: credit travels with every install, and users have easy ways to share
 
 ## Motivation
