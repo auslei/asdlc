@@ -1,5 +1,7 @@
 From: session discussion (2026-12-18), after the benchmark pilot (docs/research/benchmark-pilot-20261218.md) — its hidden tests, written before any code, judged both arms fairly.
 
+Outcome: shipped 2026-12-18 — merged to main, reinstalled to ~/.claude.
+
 # Plan-time acceptance tests
 
 ## Motivation
