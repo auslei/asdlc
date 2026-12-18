@@ -25,3 +25,5 @@ For every failing test, report:
 
 ## Report format
 Lead with the verdict: `N passed, M failed, K errored` (+ lint/typecheck status). Then one block per failure with the output + classification. Then **Assumptions** and **Blockers** (e.g. which command you picked and why, anything you couldn't run) — "None." if empty. End with a one-line recommendation (safe to proceed / fix these first / suite couldn't run). Return this in your final reply; don't write log or report files yourself.
+
+<!-- asdlc by Anthony Sun (anthonysun.ai) · MIT · https://github.com/auslei/asdlc -->

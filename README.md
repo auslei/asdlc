@@ -1,5 +1,7 @@
 # asdlc — an agentic SDLC config for Claude Code, installed by prompt
 
+[![Built with asdlc](https://img.shields.io/badge/built%20with-asdlc-6d28d9)](https://github.com/auslei/asdlc)
+
 A modular Claude Code config. Instead of copying one giant global `CLAUDE.md` onto every
 machine, you clone this repo and **ask Claude Code to install the pieces you want, where
 you want them** — a single project, or globally.
@@ -376,7 +378,8 @@ asdlc/
 ├── AGENTS.md          # installer brief — auto-loaded; what your agent reads to install
 ├── SETUP.md           # dependencies & install order, claude-in-chrome, optional plugins
 ├── manifest.json      # catalog of every installable module
-├── scripts/           # check.mjs (validates manifest) · merge.mjs (marked-block merge + test)
+├── CITATION.cff       # how to cite asdlc (GitHub's "Cite this repository")
+├── scripts/           # check.mjs (validates manifest) · merge.mjs (marked-block merge) + tests
 ├── assets/            # README images (workflow diagram)
 ├── bench/             # A/B benchmark: fixture project, tasks + hidden tests, run.mjs
 ├── docs/              # this repo's own plans, backlog, research (the workflow, dogfooded)
@@ -386,6 +389,25 @@ asdlc/
 ├── commands/          # slash commands (add your own)
 └── skills/            # authored skills (add your own here)
 ```
+
+## If you use it
+
+asdlc is free under the MIT licence. If it helps you, a little credit goes a long way:
+
+- **Star the repo**, so others can find it.
+- **Add the badge** to your project's README:
+
+  ```markdown
+  [![Built with asdlc](https://img.shields.io/badge/built%20with-asdlc-6d28d9)](https://github.com/auslei/asdlc)
+  ```
+
+- **Keep the source lines.** Installed rules and agents carry a hidden
+  `<!-- asdlc by Anthony Sun (anthonysun.ai) · MIT · … -->` comment. Please leave it in —
+  it's how the MIT notice travels with your copy.
+- **Cite it.** GitHub's "Cite this repository" button (from [`CITATION.cff`](CITATION.cff))
+  gives you a ready-made citation.
+- **Share what you build.** A post or a mention linking back to this repo or
+  [anthonysun.ai](https://anthonysun.ai) is the best thanks.
 
 ## Contributing
 

@@ -32,17 +32,20 @@ asdlc is free (MIT) and the Human wants people to use it — and, when they do, 
 - A visible (rendered) credit line in users' `CLAUDE.md` — clutter in someone else's file.
 
 ## Acceptance criteria
-- [ ] `mergeBlock` output contains the source line exactly once, on first install and after re-install (test).
-- [ ] `removeBlock` still strips the whole block, source line included (test).
-- [ ] Both agent files end with the source line; `check.mjs` still passes.
+- [x] `mergeBlock` output contains the source line exactly once, on first install and after re-install (test).
+- [x] `removeBlock` still strips the whole block, source line included (test).
+- [x] Both agent files end with the source line; `check.mjs` still passes.
 - [ ] `CITATION.cff` parses and has `cff-version`, `message`, `title`, `authors`; GitHub shows "Cite this repository" after push.
-- [ ] README has "If you use it" with a badge snippet that renders, and the badge appears near the top of asdlc's own README.
-- [ ] AGENTS.md step 5 mentions "If you use it" in one line.
-- [ ] README + CONTRIBUTING swept (layout lists `CITATION.cff`).
+- [x] README has "If you use it" with a badge snippet that renders, and the badge appears near the top of asdlc's own README.
+- [x] AGENTS.md step 5 mentions "If you use it" in one line.
+- [x] README + CONTRIBUTING swept (layout lists `CITATION.cff`).
 
 ## Sections
-1. [ ] `scripts/merge.mjs` + `scripts/test-merge.mjs` — source line, tests first.
-2. [ ] Agent files — source line.
-3. [ ] `CITATION.cff`.
-4. [ ] README "If you use it" + badge; AGENTS.md line; sweep.
+1. [x] `scripts/merge.mjs` + `scripts/test-merge.mjs` — source line, tests first.
+2. [x] Agent files — source line.
+3. [x] `CITATION.cff`.
+4. [x] README "If you use it" + badge; AGENTS.md line; sweep.
 5. [ ] Checks; after merge, reinstall to `~/.claude` and check on GitHub.
+
+## Verification
+- Acceptance tests (`scripts/test-attribution.mjs`) committed first and failing; now pass. Remaining after merge: GitHub shows "Cite this repository", badge renders, global reinstall carries the source line.
