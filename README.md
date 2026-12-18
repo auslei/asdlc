@@ -23,8 +23,27 @@ asdlc ([how it's tested](#does-it-work-benchmark)):
 | Time | 1× | **2.5–5× slower** |
 
 **The trade:** asdlc spends more time up front to ship less code, more tests, and work you
-can review and trace. That's worth it for real features — for a one-line fix, plain Claude
-Code is enough. Small pilot (one run per task); details and limits below.
+can review and trace. For a one-line fix, plain Claude Code is enough. Small pilot (one run
+per task); details and limits below.
+
+**Why the up-front time pays back: fewer revisions.** Most rework comes from building the
+wrong thing, not building it badly. asdlc moves the decisions to the start, where they're
+cheap:
+
+- **It sharpens your requirement before any code.** Fuzzy ideas get a brainstorm; every
+  feature gets its motivation, goal and usage pinned down, and gaps flagged with a
+  recommendation.
+- **You decide once, up front.** Stack, scope, and design choices come to you as 2–3
+  options with a recommendation — not discovered halfway through a build.
+- **"Done" is agreed before it starts.** Each plan lists acceptance criteria you confirm;
+  they become tests before the code exists, so the build can't drift from what you asked.
+
+In the t4 run, that's what happened: plain Claude Code guessed and built 654 lines;
+asdlc wrote down the options and its picks — a brainstorm, a stack choice, a 5-item backlog,
+a plan with acceptance criteria — and built the core feature. Those docs are the
+conversation you'd have had *after* a wrong build, moved to *before* it. (The benchmark
+runs unattended, so it doesn't yet measure revision rounds — that's
+[next](docs/backlog/measure-revisions-20261218.md).)
 
 ## Why this exists
 
