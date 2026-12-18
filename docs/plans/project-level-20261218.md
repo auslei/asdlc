@@ -41,3 +41,6 @@ The Human says "let's brainstorm" or brings a fuzzy idea → brainstorm. Starts 
 3. [x] README sweep: two-level diagram, scope note, docs table. CONTRIBUTING sweep.
 4. [x] Repo checks; acceptance criteria checked by hand.
    - Addition (Human's request): README "Using it" section — what to say, what happens, where it stops to ask.
+
+## Verification (step 5)
+Benchmarked before merge (results: docs/research/benchmark-pilot-20261218.md, "Run 2"): new task t4 — asdlc 6/6 process checks vs plain 0/6; t2 rerun showed no slowdown (3.2 vs 3.4 min) and no project-level docs. Harness gained per-task fixtures and t4's process checks.

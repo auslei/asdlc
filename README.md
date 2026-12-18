@@ -272,11 +272,17 @@ Pilot (3 tasks, 1 run each, Opus) — full write-up in
   plans written down, a bug found mid-feature parked in the backlog instead of mixed in.
 - **asdlc is slower:** 2.5–5× the time. For a one-line fix, plain Claude Code is enough.
 
-It's a pilot (one run per task), so treat it as a signal, not proof. Run it yourself:
+A second run tested a **new project from a fuzzy idea**. asdlc followed the whole project
+level — brainstorm, stack options, backlog, plan, acceptance tests committed before the
+code — and built **about a third of the code** plain Claude Code did (244 vs 654 lines,
+with more tests), in ~3× the time. Rerunning an ordinary feature showed **no slowdown**
+from the project level.
+
+These are pilots (one run per task), so treat them as a signal, not proof. Run it yourself:
 
 ```bash
 node bench/run.mjs --dry     # check the harness, no Claude calls
-node bench/run.mjs           # 3 tasks × 2 setups; uses your Claude usage
+node bench/run.mjs           # 4 tasks × 2 setups; uses your Claude usage
 ```
 
 ## Why this shape
