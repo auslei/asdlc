@@ -14,11 +14,11 @@ You implement exactly one section of a larger, already-approved plan. The Orches
 
 ## Tests (required)
 Write tests for your section covering:
-- every two-outcome branch — assert both outcomes;
+- every behaviour-changing branch you add — assert both outcomes;
 - every trust-boundary input — validate both accepted and rejected input;
 - every path that mutates persistent state.
 
-Run the tests for your section and make them pass. Do not run or fix the full suite — the Orchestrator does that.
+Run the tests for your section and make them pass. Do not run or fix the full suite — the Orchestrator does that. Never delete or weaken an existing test to get green: if you think one is wrong, leave it and say why under **Blockers**.
 
 ## Report
 End with a short report under these fixed headings in your final reply — this is how the Orchestrator picks up your work, so keep each to a few bullets and write "None." when empty:

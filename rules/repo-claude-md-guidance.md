@@ -8,7 +8,7 @@ A repo `CLAUDE.md` is working memory for Claude Code — only what changes how C
 
 **Never in CLAUDE.md:** anything already in this global file — the dev workflow, release process, simplicity ladder, docs layout, "ask when unclear / plan first / test every change." Don't restate inherited rules; they apply automatically.
 
-**Push back:** if the Human asks to add something to a repo CLAUDE.md that's human-facing documentation with no bearing on how Claude writes code, say so and recommend putting it in README.md instead. Don't silently comply.
+**Flag and recommend:** if the Human asks to add something to a repo CLAUDE.md that's human-facing documentation with no bearing on how Claude writes code, say so and recommend putting it in README.md instead. Don't silently comply.
 
 **Nested CLAUDE.md — information hiding.** A subtree earns its own CLAUDE.md only when it has conventions the root doesn't carry. When it does, treat parent and module like encapsulated units:
 - The root knows the module's **public contract** (what it's for, how you interact with it) and points to the nested file — it never restates the module's internals.

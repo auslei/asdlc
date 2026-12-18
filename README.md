@@ -42,14 +42,14 @@ installs:
 
 ```mermaid
 flowchart TD
-    A["0 · Clarify<br/>motivation · goal · usability"] --> B{"Non-trivial?<br/>(2+ files / new behaviour)"}
-    B -->|"single-file fix"| E
+    A["0 · Clarify<br/>motivation · goal · usability"] --> B{"Non-trivial?<br/>(new behaviour / API change / design choice)"}
+    B -->|"fix or mechanical edit"| E
     B -->|yes| C["1 · Plan → docs/plans/"]
     C --> D["2 · Confirm + branch"]
     D --> E["3 · Execute sections<br/>delegate to Developers · parallel worktrees"]
     E --> F["4 · Each section writes + passes its own tests"]
     F --> G["5 · Integrate<br/>full suite (Tester) · /code-review"]
-    G -->|"red or open findings"| H["Fix: inline or back to Developer"]
+    G -->|"red or open findings<br/>(review capped at 2 rounds)"| H["Fix: inline or back to Developer"]
     H --> G
     G -->|"green + resolved"| I{"UI change?"}
     I -->|yes| J["Visual check · claude-in-chrome"]
@@ -57,6 +57,16 @@ flowchart TD
     J --> K["6 · Summarise + commit · ask to merge"]
     K --> L(["Merge to main"])
 ```
+
+Around that loop, the Orchestrator keeps scope clean:
+
+- **One feature at a time.** A large request is split into features that ship
+  separately. The first gets a plan; the rest wait in `docs/backlog/`.
+- **Merge between features.** It recommends merging each one before the next starts.
+- **Unrelated asks are parked** in the backlog, unless you say "do it now".
+- **No overlapping plans.** If a new plan would overlap an unfinished one, it says so.
+- **Flag and recommend.** Concerns come as "here's the issue, here's what I'd do". It
+  raises each one once, then follows your call.
 
 ### Where's the Orchestrator?
 
