@@ -296,6 +296,11 @@ risk once and go.
 **Where to look:** active work in `docs/plans/`, what's queued in `docs/backlog/`,
 decisions and research in `docs/research/`, shipped work in `docs/completed/`.
 
+**See a real one:** this repo is built with its own workflow. For example,
+[`docs/completed/project-level-20261218.md`](docs/completed/project-level-20261218.md)
+is the plan behind the brainstorm and stack-choice feature — motivation, decisions,
+rejected options, acceptance criteria, and how it was verified.
+
 ## Does it work? (benchmark)
 
 `bench/` holds an A/B test. Each task starts from the same project and the same prompt,
