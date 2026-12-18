@@ -16,7 +16,8 @@ you frame the work is. This config encodes three habits that make the difference
 - **Context is the budget.** Keep the main loop light — delegate file-heavy work to
   sub-agents that spend their own context and report back a summary.
 - **Loop on the objective.** "Done" means tests green *and* review resolved *and* the
-  requirement met — loop until it is. A red state never leaves.
+  requirement met — loop until it is. A red state never leaves. But the loop has a cap:
+  a goal that can't be reached gets flagged early, not chased.
 
 ## What's in it
 
@@ -42,14 +43,14 @@ installs:
 
 ```mermaid
 flowchart TD
-    A["0 · Clarify<br/>motivation · goal · usability"] --> B{"Non-trivial?<br/>(2+ files / new behaviour)"}
-    B -->|"single-file fix"| E
+    A["0 · Clarify<br/>motivation · goal · usability"] --> B{"Non-trivial?<br/>(new behaviour / API change / design choice)"}
+    B -->|"fix or mechanical edit"| E
     B -->|yes| C["1 · Plan → docs/plans/"]
     C --> D["2 · Confirm + branch"]
     D --> E["3 · Execute sections<br/>delegate to Developers · parallel worktrees"]
     E --> F["4 · Each section writes + passes its own tests"]
     F --> G["5 · Integrate<br/>full suite (Tester) · /code-review"]
-    G -->|"red or open findings"| H["Fix: inline or back to Developer"]
+    G -->|"red or open findings<br/>(review capped at 2 rounds)"| H["Fix: inline or back to Developer"]
     H --> G
     G -->|"green + resolved"| I{"UI change?"}
     I -->|yes| J["Visual check · claude-in-chrome"]
@@ -57,6 +58,16 @@ flowchart TD
     J --> K["6 · Summarise + commit · ask to merge"]
     K --> L(["Merge to main"])
 ```
+
+Around that loop, the Orchestrator keeps scope clean:
+
+- **One feature at a time.** A large request is split into features that ship
+  separately. The first gets a plan; the rest wait in `docs/backlog/`.
+- **Merge between features.** It recommends merging each one before the next starts.
+- **Unrelated asks are parked** in the backlog, unless you say "do it now".
+- **No overlapping plans.** If a new plan would overlap an unfinished one, it says so.
+- **Flag and recommend.** Concerns come as "here's the issue, here's what I'd do". It
+  raises each one once, then follows your call.
 
 ### Where's the Orchestrator?
 
@@ -95,7 +106,7 @@ Everything the workflow produces, and where it lives. The Orchestrator writes al
 | Plan + decisions | `docs/plans/` | Step 1, for any non-trivial change |
 | Finished plan | `docs/completed/` (renamed with the completion date) | When the work ships |
 | Release notes | `docs/releases/vX.Y.Z-<yyyymmdd>.md` | On each release |
-| Backlog items | `docs/backlog/` | Work that's scoped but not started |
+| Backlog items | `docs/backlog/` | Work that's scoped but not started — incl. later features of a split request, and asks parked mid-feature |
 | Research | `docs/research/` | Findings and surveys, kept permanently |
 | Runbooks / catalogs | `docs/ops/` (plain names, updated in place) | As needed |
 | README updates | `README.md` | Step 6, when user-facing behaviour changes |
@@ -104,7 +115,7 @@ Everything the workflow produces, and where it lives. The Orchestrator writes al
 
 | Artefact | Where |
 |----------|-------|
-| Feature branch | one per planned change, e.g. `my-feature` |
+| Feature branch | one per feature, e.g. `my-feature` — merged before the next starts |
 | Commits | on the branch, at step 6 |
 | Temporary worktrees | `.claude/worktrees/`, for parallel sub-agents, cleaned up after merge |
 | Version tags | `vX.Y.Z` (fixed), plus `prod` (moved to what's live) |
