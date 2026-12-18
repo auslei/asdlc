@@ -53,7 +53,7 @@ flowchart TD
     G -->|"red or open findings<br/>(review capped at 2 rounds)"| H["Fix: inline or back to Developer"]
     H --> G
     G -->|"green + resolved"| I{"UI change?"}
-    I -->|yes| J["Visual check · claude-in-chrome"]
+    I -->|yes| J["Visual check · claude-in-chrome<br/>(web; other UIs: flag + recommend)"]
     I -->|no| K
     J --> K["6 · Summarise + commit · ask to merge"]
     K --> L(["Merge to main"])
@@ -209,6 +209,28 @@ stripping the blocks leaves the asdlc-free remainder — to get your original pr
 back, restore the `CLAUDE.md.bak-<timestamp>` the installer left beside it. Enabled plugins
 and host tools (`gh`, Node) are yours to remove separately; asdlc never installed them.
 
+## Does it work? (benchmark)
+
+`bench/` holds a small A/B test: the same tiny to-do project and the same prompts, run
+through plain Claude Code (no rules) and through Claude Code with asdlc installed.
+Hidden tests, written before either run, check the result.
+
+Pilot (3 tasks, 1 run each, Opus) — full write-up in
+[`docs/research/benchmark-pilot-20261218.md`](docs/research/benchmark-pilot-20261218.md):
+
+- **Correctness: a tie.** Both passed every hidden test.
+- **Code size: about the same.** asdlc doesn't make the code smaller.
+- **asdlc wrote ~1.5–2× more tests** and kept work organised: one change per branch,
+  plans written down, a bug found mid-feature parked in the backlog instead of mixed in.
+- **asdlc is slower:** 2.5–5× the time. For a one-line fix, plain Claude Code is enough.
+
+It's a pilot (one run per task), so treat it as a signal, not proof. Run it yourself:
+
+```bash
+node bench/run.mjs --dry     # check the harness, no Claude calls
+node bench/run.mjs           # 3 tasks × 2 setups; uses your Claude usage
+```
+
 ## Why this shape
 
 - **One set, any scope.** The workflow only works as a whole, so it installs as a whole.
@@ -230,6 +252,8 @@ asdlc/
 ├── SETUP.md           # dependencies & install order, claude-in-chrome, optional plugins
 ├── manifest.json      # catalog of every installable module
 ├── scripts/           # check.mjs (validates manifest) · merge.mjs (marked-block merge + test)
+├── bench/             # A/B benchmark: fixture project, tasks + hidden tests, run.mjs
+├── docs/              # this repo's own plans, backlog, research (the workflow, dogfooded)
 │   ── payload (copied OUT to a target scope; never the repo's own instructions) ──
 ├── rules/             # the workflow, split into installable rule modules
 ├── agents/            # sub-agent definitions
