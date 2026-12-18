@@ -45,11 +45,11 @@ installs:
 flowchart TD
     A["0 · Clarify<br/>motivation · goal · usability"] --> B{"Non-trivial?<br/>(new behaviour / API change / design choice)"}
     B -->|"fix or mechanical edit"| E
-    B -->|yes| C["1 · Plan → docs/plans/"]
-    C --> D["2 · Confirm + branch"]
+    B -->|yes| C["1 · Plan → docs/plans/<br/>incl. acceptance criteria"]
+    C --> D["2 · Confirm + branch<br/>write acceptance tests · see them fail"]
     D --> E["3 · Execute sections<br/>delegate to Developers · parallel worktrees"]
     E --> F["4 · Each section writes + passes its own tests"]
-    F --> G["5 · Integrate<br/>full suite (Tester) · /code-review"]
+    F --> G["5 · Integrate<br/>full suite incl. acceptance tests (Tester) · /code-review"]
     G -->|"red or open findings<br/>(review capped at 2 rounds)"| H["Fix: inline or back to Developer"]
     H --> G
     G -->|"green + resolved"| I{"UI change?"}
@@ -66,6 +66,9 @@ Around that loop, the Orchestrator keeps scope clean:
 - **Merge between features.** It recommends merging each one before the next starts.
 - **Unrelated asks are parked** in the backlog, unless you say "do it now".
 - **No overlapping plans.** If a new plan would overlap an unfinished one, it says so.
+- **The plan is testable.** Each plan lists acceptance criteria. Before any code is
+  written, they become tests that fail. Developers can't edit them, so the build can't
+  quietly drift from the plan.
 - **Flag and recommend.** Concerns come as "here's the issue, here's what I'd do". It
   raises each one once, then follows your call.
 
@@ -103,7 +106,7 @@ Everything the workflow produces, and where it lives. The Orchestrator writes al
 
 | Artefact | Location | Created when |
 |----------|----------|--------------|
-| Plan + decisions | `docs/plans/` | Step 1, for any non-trivial change |
+| Plan + decisions + acceptance criteria | `docs/plans/` | Step 1, for any non-trivial change |
 | Finished plan | `docs/completed/` (renamed with the completion date) | When the work ships |
 | Release notes | `docs/releases/vX.Y.Z-<yyyymmdd>.md` | On each release |
 | Backlog items | `docs/backlog/` | Work that's scoped but not started — incl. later features of a split request, and asks parked mid-feature |
@@ -116,7 +119,7 @@ Everything the workflow produces, and where it lives. The Orchestrator writes al
 | Artefact | Where |
 |----------|-------|
 | Feature branch | one per feature, e.g. `my-feature` — merged before the next starts |
-| Commits | on the branch, at step 6 |
+| Commits | on the branch: acceptance tests at step 2, the work at step 6 |
 | Temporary worktrees | `.claude/worktrees/`, for parallel sub-agents, cleaned up after merge |
 | Version tags | `vX.Y.Z` (fixed), plus `prod` (moved to what's live) |
 | GitHub release | from the release notes, if the repo has a GitHub remote |
