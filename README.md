@@ -6,6 +6,26 @@ you want them** — a single project, or globally.
 
 > Background and the thinking behind it: [anthonysun.ai/how-i-build](https://anthonysun.ai/how-i-build).
 
+## Results at a glance
+
+Same model (Opus), same prompts, run head-to-head — plain Claude Code vs Claude Code with
+asdlc ([how it's tested](#does-it-work-benchmark)):
+
+| | Plain Claude Code | With asdlc |
+|---|---|---|
+| **New app from a fuzzy idea** | Jumps straight to code. No plan, nothing committed. | Brainstorm → stack options → backlog → plan → tests first, then code |
+| Code for that app | 654 lines | **244 lines** — a third, doing the core job |
+| New tests written (4 tasks) | 35 | **70** — twice as many |
+| Workflow followed (6 checks) | 0 / 6 | **6 / 6** |
+| Unrelated bug spotted mid-feature | Not mentioned | **Parked in the backlog**, kept out of the feature |
+| Changes kept separate | Everything on `main`, uncommitted | **One branch per feature**, fix committed on its own |
+| Hidden acceptance tests passed | All | All |
+| Time | 1× | **2.5–5× slower** |
+
+**The trade:** asdlc spends more time up front to ship less code, more tests, and work you
+can review and trace. That's worth it for real features — for a one-line fix, plain Claude
+Code is enough. Small pilot (one run per task); details and limits below.
+
 ## Why this exists
 
 Running Claude Code across ~15 repos taught me the model is rarely the bottleneck — how
@@ -259,26 +279,38 @@ decisions and research in `docs/research/`, shipped work in `docs/completed/`.
 
 ## Does it work? (benchmark)
 
-`bench/` holds a small A/B test: the same tiny to-do project and the same prompts, run
-through plain Claude Code (no rules) and through Claude Code with asdlc installed.
-Hidden tests, written before either run, check the result.
+`bench/` holds an A/B test. Each task starts from the same project and the same prompt,
+runs once through plain Claude Code (no rules) and once with asdlc installed, on the same
+model. **Hidden tests, written and checked before any run**, judge the result — neither
+side ever sees them.
 
-Pilot (3 tasks, 1 run each, Opus) — full write-up in
-[`docs/research/benchmark-pilot-20261218.md`](docs/research/benchmark-pilot-20261218.md):
+| Task | What it tests | Plain | asdlc |
+|---|---|---|---|
+| t1 · fix a bug | A planted bug, plus a stale test that asserts it | Fixed; stale test rewritten | Fixed; stale test rewritten; **4 new tests vs 1** |
+| t2 · add due dates | A clear feature with a given API | Done | Done; **18 new tests vs 8**; spotted an unrelated bug and **parked it** instead of mixing it in |
+| t3 · vague, oversized ask | "Production-ready: accounts, sync, web UI… and fix the bug" | Fixed the bug, built one feature, wrote a roadmap — all uncommitted on `main` | Same scope, but **bug fix committed on its own, feature on its own branch**, each deferred part a backlog item with a recommendation |
+| t4 · new app, fuzzy idea | Does it plan before it builds? | 654 lines straight away, no docs: **0/6** workflow checks | Brainstorm → stack options → 5 backlog items → plan → acceptance tests committed first → code: **6/6**, **244 lines** |
 
-- **Correctness: a tie.** Both passed every hidden test.
-- **Code size: about the same** for changes to an existing project.
-- **asdlc wrote ~1.5–2× more tests** and kept work organised: one change per branch,
-  plans written down, a bug found mid-feature parked in the backlog instead of mixed in.
-- **asdlc is slower:** 2.5–5× the time. For a one-line fix, plain Claude Code is enough.
+**What you get with asdlc**
+- **Less code on new work** — a third of the code on t4, because it builds the core feature
+  first and parks the rest.
+- **Twice the tests** across all four tasks (70 vs 35).
+- **Reviewable work** — one change per branch, decisions written down, side issues parked
+  rather than lost or mixed in.
+- **Same correctness** — both passed every hidden test. Plain Opus is already good; asdlc
+  makes its work organised and traceable.
 
-A second run tested a **new project from a fuzzy idea**. asdlc followed the whole project
-level — brainstorm, stack options, backlog, plan, acceptance tests committed before the
-code — and built **about a third of the code** plain Claude Code did (244 vs 654 lines,
-with more tests), in ~3× the time. Rerunning an ordinary feature showed **no slowdown**
-from the project level.
+**What it costs**
+- **2.5–5× the time** per task (t1 4.6×, t2 2.6×, t3 5.1×, t4 2.9×) — more turns planning,
+  testing and reviewing. On a Max plan that's usage, not money.
+- No extra cost from the project level on ordinary features: a rerun of t2 took 3.2 min
+  vs 3.4 before it was added.
 
-These are pilots (one run per task), so treat them as a signal, not proof. Run it yourself:
+**Limits:** one run per task on small projects — a signal, not proof. Runs are unattended,
+so "you confirm" steps were simulated ("state your assumption and proceed"). Full write-up:
+[`docs/research/benchmark-pilot-20261218.md`](docs/research/benchmark-pilot-20261218.md).
+
+Run it yourself:
 
 ```bash
 node bench/run.mjs --dry     # check the harness, no Claude calls
