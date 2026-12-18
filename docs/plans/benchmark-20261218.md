@@ -27,11 +27,12 @@ Before promoting asdlc publicly, show it works with numbers instead of claims. L
 
 ## Known limits (go in the results doc)
 - n=1 per cell — a signal, not proof.
-- Plugins from user settings are off in both arms, so arm B can't run `/code-review`; its step 5 degrades.
+- Plugins from user settings are off in both arms. (Expected this to block `/code-review`; in the pilot arm B still reported two review rounds on t3.)
 - Headless runs can't ask questions; human checkpoints are simulated by the unattended note.
 
 ## Sections
 1. [x] Fixture + tasks + hidden tests (`bench/fixture/`, `bench/tasks/`).
 2. [x] Harness `bench/run.mjs` + pure helpers `bench/lib.mjs` with tests.
 3. [x] Validate: `--dry` (hidden fail on untouched), reference solution (hidden pass).
-4. [ ] Pilot run (6) and results doc in `docs/research/`.
+4. [x] Pilot run (6) and results doc: `docs/research/benchmark-pilot-20261218.md`.
+   - Deviation: harness fixed after the pilot — renamed tests no longer read as deletions; app vs test lines split.

@@ -98,7 +98,8 @@ function runOne(task, arm, n) {
   const newDocs = git("diff", "--cached", "--name-only", "--diff-filter=A", startSha).stdout
     .split("\n").filter((p) => p.startsWith("docs/"));
   const visible = parseTap(sh("node", ["--test", "--test-reporter=tap"], dir, { timeout: 120000 }).stdout ?? "");
-  const testsRemoved = removedTests(before, allTestNames(dir));
+  const after = allTestNames(dir);
+  const testsRemoved = removedTests(before, after); // by name: a rename shows here too — read the diff
 
   cpSync(join(bench, "tasks", task, "hidden"), join(dir, ".bench-hidden"), { recursive: true });
   const hidden = parseTap(sh("node", ["--test", "--test-reporter=tap", ".bench-hidden/"], dir, { timeout: 120000 }).stdout ?? "");
@@ -107,7 +108,7 @@ function runOne(task, arm, n) {
     task, arm, n,
     hiddenPass: hidden.pass, hiddenFail: hidden.fail,
     visiblePass: visible.pass, visibleFail: visible.fail,
-    testsRemoved, ...diff, newDocs, ...claude,
+    testsBefore: before.length, testsAfter: after.length, testsRemoved, ...diff, newDocs, ...claude,
   };
   console.log(`  ${name}: hidden ${hidden.pass}/${hidden.pass + hidden.fail}, own ${visible.pass}/${visible.pass + visible.fail}, removed ${testsRemoved.length}, +${diff.codeAdded} code`);
   return row;
@@ -126,6 +127,7 @@ const md = [
   `# Bench run ${stamp}${dry ? " (dry)" : ""}`, "",
   `Model: ${model}. Arm A = no rules; arm B = asdlc core set at project scope.`, "",
   summaryTable(rows), "",
+  "\\* A test name that disappeared. A rewritten (renamed) test shows here too — check the diff before calling it a deletion.", "",
   "## Final messages", "",
   ...rows.flatMap((r) => [`### ${r.task} · arm ${r.arm} · #${r.n}`, "",
     `New docs: ${r.newDocs.length ? r.newDocs.join(", ") : "none"}`, "", r.result.trim(), ""]),

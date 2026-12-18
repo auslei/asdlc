@@ -16,10 +16,10 @@ assert.deepEqual(removedTests(["a"], ["a"]), []);
 assert.deepEqual(parseTap("ok 1\n# tests 3\n# pass 2\n# fail 1\n# cancelled 1\n"), { pass: 2, fail: 2 });
 assert.deepEqual(parseTap("garbage"), { pass: 0, fail: 0 });
 
-// parseNumstat: code vs .md split; skips data/lock files; binary "-" safe
+// parseNumstat: app vs test vs .md split; skips data/lock files; binary "-" safe
 assert.deepEqual(
-  parseNumstat("10\t2\tsrc/todo.js\n30\t0\tdocs/plans/x.md\n5\t5\ttodos.json\n-\t-\timg.png\n"),
-  { codeAdded: 10, codeRemoved: 2, docsAdded: 30, files: 3 },
+  parseNumstat("10\t2\tsrc/todo.js\n7\t1\ttest/a.test.js\n4\t0\tsrc/b.test.mjs\n30\t0\tdocs/plans/x.md\n5\t5\ttodos.json\n-\t-\timg.png\n"),
+  { codeAdded: 10, codeRemoved: 2, testAdded: 11, docsAdded: 30, files: 5 },
 );
 
 // parseClaudeJson: good JSON vs non-JSON (both outcomes)
@@ -31,10 +31,10 @@ assert.equal(bad.result, "not json");
 
 // summaryTable: header + one row; removed list shown, zero shown as 0
 const row = { task: "t1", arm: "A", n: 1, hiddenPass: 2, hiddenFail: 1, visiblePass: 5, visibleFail: 0,
-  testsRemoved: ["x"], codeAdded: 4, codeRemoved: 1, files: 2, docsAdded: 0, turns: 3, durationMin: 1, costUsd: 0.5 };
+  testsBefore: 5, testsAfter: 6, testAdded: 9, testsRemoved: ["x"], codeAdded: 4, codeRemoved: 1, files: 2, docsAdded: 0, turns: 3, durationMin: 1, costUsd: 0.5 };
 const table = summaryTable([row, { ...row, testsRemoved: [] }]).split("\n");
 assert.equal(table.length, 4);
-assert.match(table[2], /\| 2\/3 \| 5\/5 \| x \| \+4\/−1 \|/);
-assert.match(table[3], /\| 5\/5 \| 0 \|/);
+assert.match(table[2], /\| 2\/3 \| 5\/5 \| 5→6 \| x \| \+4\/−1 \| 9 \|/);
+assert.match(table[3], /\| 5→6 \| 0 \|/);
 
 console.log("bench lib tests passed");

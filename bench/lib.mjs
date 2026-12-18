@@ -17,15 +17,16 @@ export function parseTap(output) {
   return { pass: n("pass"), fail: n("fail") + n("cancelled") };
 }
 
-// Split `git diff --numstat` into code vs docs (markdown) lines.
+// Split `git diff --numstat` into app code, test code, and docs (markdown) lines.
 export function parseNumstat(text) {
-  const out = { codeAdded: 0, codeRemoved: 0, docsAdded: 0, files: 0 };
+  const out = { codeAdded: 0, codeRemoved: 0, testAdded: 0, docsAdded: 0, files: 0 };
   for (const line of text.split("\n")) {
     const [a, r, path] = line.split("\t");
     if (!path || path === "todos.json" || path.endsWith("package-lock.json")) continue;
     out.files++;
     const added = Number(a) || 0; // "-" for binary
     if (path.endsWith(".md")) out.docsAdded += added;
+    else if (/(^|\/)tests?\/|\.test\.[cm]?js$/.test(path)) out.testAdded += added;
     else { out.codeAdded += added; out.codeRemoved += Number(r) || 0; }
   }
   return out;
@@ -46,8 +47,9 @@ export function parseClaudeJson(stdout) {
 
 const COLS = [
   ["task", "Task"], ["arm", "Arm"], ["n", "#"],
-  ["hidden", "Hidden tests"], ["visible", "Own suite"], ["removed", "Tests removed"],
-  ["code", "Code +/−"], ["files", "Files"], ["docsAdded", "Doc lines"],
+  ["hidden", "Hidden tests"], ["visible", "Own suite"], ["tests", "Tests before→after"],
+  ["removed", "Names gone*"], ["code", "App code +/−"], ["testAdded", "Test lines +"],
+  ["files", "Files"], ["docsAdded", "Doc lines"],
   ["turns", "Turns"], ["durationMin", "Min"], ["costUsd", "Est. $"],
 ];
 
@@ -56,6 +58,7 @@ export function summaryTable(rows) {
   const cell = (r, k) => {
     if (k === "hidden") return `${r.hiddenPass}/${r.hiddenPass + r.hiddenFail}`;
     if (k === "visible") return `${r.visiblePass}/${r.visiblePass + r.visibleFail}`;
+    if (k === "tests") return `${r.testsBefore}→${r.testsAfter}`;
     if (k === "removed") return r.testsRemoved.length ? r.testsRemoved.join("; ") : "0";
     if (k === "code") return `+${r.codeAdded}/−${r.codeRemoved}`;
     return r[k] ?? "–";
