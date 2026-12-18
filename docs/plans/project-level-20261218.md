@@ -40,3 +40,4 @@ The Human says "let's brainstorm" or brings a fuzzy idea → brainstorm. Starts 
 2. [x] `rules/docs-layout.md` — research row.
 3. [x] README sweep: two-level diagram, scope note, docs table. CONTRIBUTING sweep.
 4. [x] Repo checks; acceptance criteria checked by hand.
+   - Addition (Human's request): README "Using it" section — what to say, what happens, where it stops to ask.

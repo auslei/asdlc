@@ -228,6 +228,35 @@ stripping the blocks leaves the asdlc-free remainder — to get your original pr
 back, restore the `CLAUDE.md.bak-<timestamp>` the installer left beside it. Enabled plugins
 and host tools (`gh`, Node) are yours to remove separately; asdlc never installed them.
 
+## Using it
+
+After installing, open your project in Claude Code and talk normally. There are no
+special commands — the rules decide what happens. Typical things to say:
+
+| You say | What happens |
+|---|---|
+| "I want to build an app that…" (fuzzy idea, new project) | **Brainstorm** → features written to `docs/backlog/` → **stack options**, you pick one → the first feature starts |
+| "Let's brainstorm features for…" | Brainstorm at any time; agreed ideas become backlog items |
+| "Add CSV export" (a clear feature) | Clarify → **plan with acceptance criteria**, you confirm → branch → acceptance tests written and failing → build → tests + review → it **asks you to merge** |
+| "Fix the typo in the login page" (small fix) | Done directly. No plan, no branch ceremony |
+| Something unrelated, mid-feature | **Parked** in `docs/backlog/`. Say "do it now" to override; it's then kept separate |
+| "Continue" / a new session | Picks up the active plan in `docs/plans/` from the first unfinished step |
+| "What's in the backlog?" / "Next feature" | Lists or starts the next backlog item |
+| "Cut a release" | Release notes + version tag; asks before pushing anything |
+
+**Where it stops to ask you** (everything else it decides, and tells you what it assumed):
+- confirming a plan and its acceptance criteria;
+- picking a tech stack, or a UI design from mockups;
+- merging, pushing, and releasing;
+- deleting or weakening a test.
+
+**When it disagrees**, it says so once — the issue and what it recommends — then follows
+your call. You can always override: "skip the plan, just do it" works; it'll flag the
+risk once and go.
+
+**Where to look:** active work in `docs/plans/`, what's queued in `docs/backlog/`,
+decisions and research in `docs/research/`, shipped work in `docs/completed/`.
+
 ## Does it work? (benchmark)
 
 `bench/` holds a small A/B test: the same tiny to-do project and the same prompts, run
