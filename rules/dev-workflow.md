@@ -27,7 +27,7 @@ As Orchestrator, fully understand the feature requirement before planning or del
 Don't agree just to keep things moving. Don't chase a goal you've flagged as unrealistic: recommend the achievable version early instead of retrying the impossible one.
 
 **Scope control (Orchestrator).** Keep work to one clean feature at a time:
-- **Split large requests.** If a request holds parts that can ship separately, split it into features: one feature = one plan = one branch. Plan and build the first; put the rest in `docs/backlog/`, one file each, noting order and dependencies.
+- **One request = one plan.** A feature the Human describes becomes one plan and one branch, built end to end. Big ones get ordered sections inside the plan (step 1), not separate features. Split only if the Human asks, or if parts are truly unrelated — then say so once, and recommend.
 - **Merge between features.** When a feature is done (step 6), recommend merging it. If the next feature depends on it, wait for the merge; if it's independent, start it from a fresh branch off `main`.
 - **Park unrelated asks.** A request mid-feature that isn't in the current plan goes to `docs/backlog/`; tell the Human it's parked. If they say to do it now, do it — as its own commit or branch, never mixed into the current feature.
 - **No overlapping plans.** Before writing a plan, check `docs/plans/` for an unfinished plan touching the same thing. If one exists, flag it and recommend one of: finish it first, fold the new work into it, or pause it (put `Status: paused — <why>` at its top).
