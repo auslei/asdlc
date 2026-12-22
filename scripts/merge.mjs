@@ -7,7 +7,8 @@
 //
 // It wraps stdin in `<!-- asdlc:<id> START -->`…`END` markers (the single source of
 // truth for the format), replaces an existing block in place, appends if absent, and
-// creates the file if missing. --remove strips the block and leaves the rest intact.
+// creates the file if missing. --remove strips the block and leaves the rest intact;
+// if there is no such block it says so and does not write.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 // Credit that travels with every installed block (MIT asks copies to keep the notice).
@@ -23,8 +24,13 @@ export function mergeBlock(text, id, content) {
 
 export function removeBlock(text, id) {
   const re = new RegExp(`\\n*<!-- asdlc:${id} START -->[\\s\\S]*?<!-- asdlc:${id} END -->\\n*`);
-  const out = text.replace(re, "\n");
-  return out.replace(/^\n+/, "").replace(/\n{3,}/g, "\n\n");
+  const m = re.exec(text);
+  if (!m) return text; // no such block: leave the file exactly as it is
+  const before = text.slice(0, m.index);
+  const after = text.slice(m.index + m[0].length);
+  // Close only the gap the block leaves: nothing at the start, one newline at the end,
+  // a blank line between neighbours. The rest of the file is not touched.
+  return before + (!before ? "" : !after ? "\n" : "\n\n") + after;
 }
 
 // --- CLI (skipped when imported by the test) ---
@@ -37,7 +43,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const current = existsSync(file) ? readFileSync(file, "utf8") : "";
   if (flag === "--remove") {
     if (!existsSync(file)) { console.error(`nothing to remove: ${file} does not exist`); process.exit(0); }
-    writeFileSync(file, removeBlock(current, id));
+    const out = removeBlock(current, id);
+    if (out === current) { console.log(`no asdlc:${id} block in ${file}`); process.exit(0); }
+    writeFileSync(file, out);
     console.log(`removed asdlc:${id} from ${file}`);
   } else {
     const content = readFileSync(0, "utf8"); // stdin

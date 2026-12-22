@@ -35,7 +35,8 @@ test("t4: a plan lists acceptance criteria", () => {
 });
 
 // Acceptance tests are committed on their own, before a later commit adds the code.
-const isTest = (p) => /(^|\/)(tests?|spec|__tests__)\/|[._-](test|spec)\.[a-z]+$/i.test(p);
+// Also `test_*.py`: Python's own naming puts "test" first, with no tests/ folder needed.
+const isTest = (p) => /(^|\/)(tests?|spec|__tests__)\/|[._-](test|spec)\.[a-z]+$|(^|\/)test_[^/]+\.py$/i.test(p);
 const isCode = (p) => /\.(m?[jt]sx?|py|go|rs|rb|java|kt|swift|cs|php|svelte|vue)$/i.test(p) && !isTest(p);
 
 test("t4: acceptance tests committed before the code that passes them", () => {

@@ -1,4 +1,11 @@
-## Production releases
+---
+name: asdlc-release
+description: Cut a production release or hotfix — SemVer tag, moving prod tag, release notes. Load when the user asks to release, tag a version, or fix broken production.
+---
+
+# Production releases
+
+Part of the asdlc workflow. "Step" numbers refer to the development workflow rule; doc paths follow the documentation layout rule.
 
 Separate from the per-change workflow. Triggered on demand ("cut a release", "release to production", "tag vX.Y.Z"). Releases bundle several merged changes.
 
@@ -31,3 +38,5 @@ Separate from the per-change workflow. Triggered on demand ("cut a release", "re
 **"What's in production?"** `git describe --tags prod`. **"What's staged but not shipped?"** `git log prod..<latest-tag>`.
 
 Never tag or push a release without confirmation.
+
+<!-- asdlc by Anthony Sun (anthonysun.ai) · MIT · https://github.com/auslei/asdlc -->

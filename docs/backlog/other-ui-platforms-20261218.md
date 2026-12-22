@@ -1,4 +1,4 @@
-From: session discussion (2026-12-18). Independent of other items; fits with docs/backlog/on-demand-skills-20261218.md if frontend-design becomes a skill.
+From: session discussion (2026-12-18). Independent of other items. The frontend rule becomes the `asdlc-ui` skill in docs/plans/workflow-sizing-20261222.md.
 
 # Visual checks for non-web UIs
 
@@ -14,4 +14,4 @@ From: session discussion (2026-12-18). Independent of other items; fits with doc
 
 **Open points:**
 - Which tools to depend on (Xcode simulator, Android emulator, computer-use) and how SETUP.md installs them.
-- Whether this lives in the rule or a `frontend-design` skill (see the on-demand skills item).
+- This belongs in the `asdlc-ui` skill once that exists.

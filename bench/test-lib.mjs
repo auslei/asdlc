@@ -24,7 +24,12 @@ assert.deepEqual(
 
 // parseClaudeJson: good JSON vs non-JSON (both outcomes)
 const ok = parseClaudeJson(JSON.stringify({ is_error: false, num_turns: 7, duration_ms: 90000, total_cost_usd: 1.234, result: "done" }));
-assert.deepEqual(ok, { isError: false, turns: 7, durationMin: 1.5, costUsd: 1.23, result: "done" });
+assert.deepEqual(ok, { isError: false, turns: 7, durationMin: 1.5, costUsd: 1.23, tokensK: null, subAgents: null, result: "done" });
+// token total sums every model's input, cached and output tokens; sub-agent count is read
+const used = parseClaudeJson(JSON.stringify({ subagent_stats: { spawned: 2 }, modelUsage: {
+  a: { inputTokens: 100, outputTokens: 400, cacheReadInputTokens: 9000, cacheCreationInputTokens: 500 }, b: { outputTokens: 2400 } } }));
+assert.equal(used.tokensK, 12);
+assert.equal(used.subAgents, 2);
 const bad = parseClaudeJson("not json");
 assert.equal(bad.isError, true);
 assert.equal(bad.result, "not json");
@@ -34,7 +39,8 @@ const row = { task: "t1", arm: "A", n: 1, hiddenPass: 2, hiddenFail: 1, visibleP
   testsBefore: 5, testsAfter: 6, testAdded: 9, testsRemoved: ["x"], codeAdded: 4, codeRemoved: 1, files: 2, docsAdded: 0, turns: 3, durationMin: 1, costUsd: 0.5 };
 const table = summaryTable([row, { ...row, testsRemoved: [] }]).split("\n");
 assert.equal(table.length, 4);
-assert.match(table[2], /\| 2\/3 \| 5\/5 \| 5→6 \| x \| \+4\/−1 \| 9 \|/);
+assert.match(table[2], /\| 2\/3 \| – \| 5\/5 \| 5→6 \| x \| \+4\/−1 \| 9 \|/);
+assert.match(summaryTable([{ ...row, processPass: 5, processFail: 2 }]).split("\n")[2], /\| 2\/3 \| 5\/7 \| 5\/5 \|/);
 assert.match(table[3], /\| 5→6 \| 0 \|/);
 
 console.log("bench lib tests passed");

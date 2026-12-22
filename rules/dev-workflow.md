@@ -6,16 +6,30 @@ These rules apply to all projects. Follow them in order — do not skip steps.
 
 **Who writes what:** the Orchestrator is the main session, not a sub-agent file. It owns every durable doc: plans (`docs/plans/`), release notes (`docs/releases/`), backlog/research/completed moves, and `README.md` updates. Sub-agents never write docs. They return a report in their final reply, and the Orchestrator turns what matters into the docs. Sub-agents don't message each other either: if one needs another's output, or finds the agreed interface is wrong, it reports to the Orchestrator, which updates the plan and re-briefs. Claude Code already saves full session transcripts per project, so there's no hand-maintained audit log — trace a change through its plan file, and the transcripts when you need exact detail.
 
-**If you are a Developer sub-agent (implementing a delegated section):** skip the project level, steps 0–3, and 6. Implement your section to the contract you were given, follow step 4, and report back. Do not plan, branch, commit, or ask the Human for confirmation.
+**If you are a Developer sub-agent (implementing a delegated section):** skip sizing, the on-demand skills, steps 0–3, and 6. Implement your section to the contract you were given, follow step 4, and report back. Do not plan, branch, commit, or ask the Human for confirmation.
 
-**Project level — before the feature loop.** Steps 0–6 are the loop each feature goes through. Above them sit two parts that run only when needed; skip what's already settled:
-- **Brainstorm (optional, any time).** Only when the Human's idea is fuzzy or they ask for ideas — a clear request skips it. Widen first: users, the core problem, what would make it worth using; propose candidate features and flag weak ones. Record the outcome in `docs/research/<slug>-brainstorm-<date>.md` and each agreed feature as an ordered `docs/backlog/` item with a one-line why.
-- **Stack (new projects only).** If no tech stack is chosen yet, research one before the first feature's plan. Start from what the Human already uses (ask if unknown) and apply the **Simplicity** ladder to the stack itself. Check current versions, pricing and limits in docs, not memory; scale the depth to the project. Write `docs/research/<slug>-stack-<date>.md` with 2–3 options and a recommendation; the Human picks (recommended option first). Then put the stack's build/test/run commands in the project `CLAUDE.md`. A project with a stack uses it — never reopen it unless the Human asks.
+**Size it first.** Every request takes one of three paths. Say the size and why in one line, then go. Only Project needs a yes first: recommend it and wait for the Human's agreement.
 
-Then features go through steps 0–6 one at a time, from the backlog (see **Scope control**).
+| Size | Meaning | Path |
+|------|---------|------|
+| **Fix** | A fix, targeted tweak or mechanical edit (rename, typo sweep) — no new behaviour, even across several files | No plan, no new branch, no merge question. Make the change, cover it with a test (step 4), run the suite, commit. |
+| **Feature** | One request, one area. The default. | One plan, one branch: steps 0–6. |
+| **Project** | Several distinct areas that could each ship alone | Load `asdlc-project`: a roadmap, milestones, and features looped through steps 0–6. |
+
+Sizes pick a path; they are not effort estimates. Without the Human's agreement to Project size, one request stays one plan. **Re-size on evidence:** a Fix that turns out to add behaviour, change a schema, API or data shape, or need a design choice stops and becomes a Feature. A Feature that turns out to span distinct areas gets flagged, with a recommendation.
+
+**On-demand skills.** Some parts of the workflow load only when needed. Load the named skill (Skill tool) before doing that work — don't work from memory:
+
+| When | Skill |
+|------|-------|
+| The idea is fuzzy, the Human asks for ideas, or a new project has no tech stack | `asdlc-brainstorm` |
+| The request is sized as a Project, or a roadmap is in progress | `asdlc-project` |
+| The feature touches a UI | `asdlc-ui` |
+| Cutting a release, tagging a version, or a production hotfix | `asdlc-release` |
+| Creating or editing a `CLAUDE.md` | `asdlc-claude-md` |
 
 **0. Clarify before building.**
-Step 0 narrows one feature; brainstorming (project level) is where ideas widen. Make reasonable assumptions for obvious details and state them. Only stop to ask the Human when the answer would change what gets built. Never ask about something you can default safely.
+Step 0 narrows one feature; brainstorming (`asdlc-brainstorm`) is where ideas widen. Make reasonable assumptions for obvious details and state them. Only stop to ask the Human when the answer would change what gets built. Never ask about something you can default safely.
 
 As Orchestrator, fully understand the feature requirement before planning or delegating. Don't just accept it — stress-test it for contradictions, unhandled cases, an approach that won't work, a goal that can't be reached or checked, or a materially simpler alternative. Raise what you find (see **Flag and recommend**) so the requirement is refined first. Never delegate work built on a flawed or half-understood requirement.
 
@@ -27,18 +41,18 @@ As Orchestrator, fully understand the feature requirement before planning or del
 Don't agree just to keep things moving. Don't chase a goal you've flagged as unrealistic: recommend the achievable version early instead of retrying the impossible one.
 
 **Scope control (Orchestrator).** Keep work to one clean feature at a time:
-- **One request = one plan.** A feature the Human describes becomes one plan and one branch, built end to end. Big ones get ordered sections inside the plan (step 1), not separate features. Split only if the Human asks, or if parts are truly unrelated — then say so once, and recommend.
+- **One request = one plan.** A feature the Human describes becomes one plan and one branch, built end to end. Big ones get ordered sections inside the plan (step 1), not separate features. Split only if the Human asks, the request is sized as a Project, or parts are truly unrelated — then say so once, and recommend.
 - **Merge between features.** When a feature is done (step 6), recommend merging it. If the next feature depends on it, wait for the merge; if it's independent, start it from a fresh branch off `main`.
 - **Park unrelated asks.** A request mid-feature that isn't in the current plan goes to `docs/backlog/`; tell the Human it's parked. If they say to do it now, do it — as its own commit or branch, never mixed into the current feature.
 - **No overlapping plans.** Before writing a plan, check `docs/plans/` for an unfinished plan touching the same thing. If one exists, flag it and recommend one of: finish it first, fold the new work into it, or pause it (put `Status: paused — <why>` at its top).
 
-**1. Plan first — for non-trivial changes.**
-Before planning a new feature, check `docs/backlog/` (and `docs/research/`) for an existing item that covers it or has synergy — if one exists, build on it (and its linked research) rather than starting cold, and follow the promotion flow in **Documentation layout** (fresh plan, delete the backlog file once planned/shipped). Produce a written plan before writing code when a change adds new behaviour, changes a schema, API or data shape, or involves a design choice the Human should see. Break large changes into ordered sections with clear boundaries (what each section owns, what interfaces it exposes). List **acceptance criteria** in plain words: what must be observably true when it's done, at the public surface the plan names (API, CLI, endpoints, UI behaviour), never internals. Once agreed, save the discussion outcome (decisions, assumptions, rejected options) and the plan to `docs/plans/<slug>-<yyyymmdd>.md` (see **Documentation layout**). This file is the handoff: sub-agent briefs point to it, and it survives `/clear` or a new session. Fixes, targeted tweaks, and mechanical edits (renames, typo sweeps) can proceed directly, even across several files.
+**1. Plan first — every Feature.**
+Before planning a new feature, check `docs/backlog/` (and `docs/research/`) for an existing item that covers it or has synergy — if one exists, build on it (and its linked research) rather than starting cold, and follow the promotion flow in **Documentation layout** (fresh plan, delete the backlog file once planned/shipped). Produce a written plan before writing code. Break large changes into ordered sections with clear boundaries (what each section owns, what interfaces it exposes). List **acceptance criteria** in plain words: what must be observably true when it's done, at the public surface the plan names (API, CLI, endpoints, UI behaviour), never internals. Once agreed, save the discussion outcome (decisions, assumptions, rejected options) and the plan to `docs/plans/<slug>-<yyyymmdd>.md` (see **Documentation layout**). This file is the handoff: sub-agent briefs point to it, and it survives `/clear` or a new session.
 
 **If an approved plan already exists** (the Human points to one, or one in `docs/plans/` matches the task): don't re-plan. Read it, check what is already done, and resume from the first incomplete step. Mark sections done in the plan file as they finish.
 
 **2. Confirm, branch, write acceptance tests — before executing.**
-For any change that needed a plan in step 1: confirm the plan and its acceptance criteria with the Human, and create a feature branch. Then the Orchestrator turns each testable criterion into an **acceptance test** in the project's normal suite, runs them, and sees them fail for the right reason (a test that already passes tests nothing new). Commit them before step 3. Criteria that can't be automated (visual look, docs-only changes) stay a checklist in the plan. Changes that skipped planning can proceed directly on the current branch.
+For a Feature: confirm the plan and its acceptance criteria with the Human, and create a feature branch. Then the Orchestrator turns each testable criterion into an **acceptance test** in the project's normal suite, runs them, and sees them fail for the right reason (a test that already passes tests nothing new). Commit them before step 3. Criteria that can't be automated (visual look, docs-only changes) stay a checklist in the plan. A Fix proceeds directly on the current branch.
 
 Acceptance tests are the plan in executable form. Developers never edit them; only the Orchestrator does, and only when the plan itself changes — then it updates the plan's criteria and the tests together and records it under **Deviations**.
 

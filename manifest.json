@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "readme": "Catalog of installable Claude Code config modules. Each entry is one unit a user can install into a scope. See AGENTS.md for how an agent consumes this. The default install is every module except those marked \"optional\": true. Types: 'rule' = markdown merged into the scope's CLAUDE.md; 'agent'/'command'/'skill' = Claude Code files copied into the scope's .claude/ tree.",
+  "readme": "Catalog of installable Claude Code config modules. Each entry is one unit a user can install into a scope. See AGENTS.md for how an agent consumes this. The default install is every module except those marked \"optional\": true. Types: 'rule' = markdown merged into the scope's CLAUDE.md; 'agent'/'command'/'skill' = Claude Code files copied into the scope's .claude/ tree. 'retired' lists rule ids that no longer exist (they became skills); the installer strips their old blocks from a target CLAUDE.md.",
   "modules": [
     {
       "id": "communication-style",
@@ -16,10 +16,10 @@
       "id": "dev-workflow",
       "type": "rule",
       "title": "Development workflow",
-      "description": "Plan-first, delegate-by-section, inner/outer test loops, confirm-before-merge. The backbone workflow.",
+      "description": "Size the request (fix, feature, project), plan first, delegate by section, inner/outer test loops, confirm before merge. The backbone workflow; names the on-demand skills to load.",
       "source": "rules/dev-workflow.md",
-      "requires": ["models-per-role", "docs-layout"],
-      "recommends": ["test-runner", "section-implementer"],
+      "requires": ["models-per-role", "docs-layout", "asdlc-brainstorm", "asdlc-project", "asdlc-ui"],
+      "recommends": ["test-runner", "section-implementer", "asdlc-release", "asdlc-claude-md"],
       "defaultScope": "global"
     },
     {
@@ -32,29 +32,11 @@
       "defaultScope": "global"
     },
     {
-      "id": "production-releases",
-      "type": "rule",
-      "title": "Production releases",
-      "description": "SemVer tags + moving 'prod' tag, release-notes format, hotfix flow.",
-      "source": "rules/production-releases.md",
-      "requires": ["docs-layout"],
-      "defaultScope": "global"
-    },
-    {
       "id": "docs-layout",
       "type": "rule",
       "title": "Documentation layout",
-      "description": "docs/ folder scheme (plans, releases, backlog, research, completed, ops) and lifecycle. Foundation for dev-workflow and production-releases.",
+      "description": "docs/ folder scheme (plans, releases, backlog, research, completed, ops) and lifecycle. Foundation for dev-workflow and the asdlc-release skill.",
       "source": "rules/docs-layout.md",
-      "requires": [],
-      "defaultScope": "global"
-    },
-    {
-      "id": "repo-claude-md-guidance",
-      "type": "rule",
-      "title": "What belongs in a repo CLAUDE.md",
-      "description": "Keep repo CLAUDE.md lean; CLAUDE.md vs README split; nested-file information hiding.",
-      "source": "rules/repo-claude-md-guidance.md",
       "requires": [],
       "defaultScope": "global"
     },
@@ -67,16 +49,6 @@
       "requires": [],
       "defaultScope": "global"
     },
-    {
-      "id": "frontend-design",
-      "type": "rule",
-      "title": "Frontend UI design",
-      "description": "Requirement gathering for UI, design-by-selection, visual validation via claude-in-chrome. Extends dev-workflow step 0.",
-      "source": "rules/frontend-design.md",
-      "requires": ["dev-workflow"],
-      "defaultScope": "global"
-    },
-
     {
       "id": "test-runner",
       "type": "agent",
@@ -95,7 +67,6 @@
       "requires": [],
       "defaultScope": "global"
     },
-
     {
       "id": "plugin-diet",
       "type": "skill",
@@ -104,6 +75,52 @@
       "source": "skills/plugin-diet",
       "requires": [],
       "defaultScope": "global"
+    },
+    {
+      "id": "asdlc-brainstorm",
+      "type": "skill",
+      "title": "Brainstorm and stack choice",
+      "description": "Project-level work before the feature loop: brainstorm a fuzzy idea into backlog items; choose a tech stack for a new project. Loaded on demand by dev-workflow.",
+      "source": "skills/asdlc-brainstorm",
+      "requires": ["docs-layout"],
+      "defaultScope": "global"
+    },
+    {
+      "id": "asdlc-project",
+      "type": "skill",
+      "title": "Project loop",
+      "description": "Multi-feature projects: one roadmap approved once, features looped onto a project branch, hand-over at each milestone, clear stop conditions. Loaded when a request is sized as a Project.",
+      "source": "skills/asdlc-project",
+      "requires": ["dev-workflow", "docs-layout"],
+      "defaultScope": "global"
+    },
+    {
+      "id": "asdlc-ui",
+      "type": "skill",
+      "title": "Frontend UI design",
+      "description": "Requirement gathering for UI, design-by-selection, visual validation via claude-in-chrome. Extends dev-workflow step 0; loaded when a feature touches a UI.",
+      "source": "skills/asdlc-ui",
+      "requires": ["dev-workflow"],
+      "defaultScope": "global"
+    },
+    {
+      "id": "asdlc-release",
+      "type": "skill",
+      "title": "Production releases",
+      "description": "SemVer tags + moving 'prod' tag, release-notes format, hotfix flow. Loaded when cutting a release.",
+      "source": "skills/asdlc-release",
+      "requires": ["docs-layout"],
+      "defaultScope": "global"
+    },
+    {
+      "id": "asdlc-claude-md",
+      "type": "skill",
+      "title": "What belongs in a repo CLAUDE.md",
+      "description": "Keep repo CLAUDE.md lean; CLAUDE.md vs README split; nested-file information hiding. Loaded before editing a CLAUDE.md.",
+      "source": "skills/asdlc-claude-md",
+      "requires": [],
+      "defaultScope": "global"
     }
-  ]
+  ],
+  "retired": ["production-releases", "repo-claude-md-guidance", "frontend-design"]
 }
