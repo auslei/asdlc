@@ -1,4 +1,4 @@
-From: docs/plans/epic-run-20261223.md (criterion 10). Earlier run of the same task: docs/research/project-loop-pilot-20261222.md.
+From: docs/completed/epic-run-20261223.md (criterion 10). Earlier run of the same task: docs/research/project-loop-pilot-20261222.md.
 
 # Epic run — benchmark check (2026-12-23)
 

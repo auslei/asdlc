@@ -381,6 +381,11 @@ side ever sees them.
   testing and reviewing. On a Max plan that's usage, not money.
 - No extra cost from the project level on ordinary features: a rerun of t2 took 3.2 min
   vs 3.4 before it was added.
+- **An Epic saves your attention, not tokens.** On a three-feature task it cost about
+  what the three features would cost one by one, plus a little (16.8 min, est. $6.28),
+  and about 2.6× doing the same task as one plan. If one plan can hold the work, use a
+  Feature. Write-up:
+  [`docs/research/epic-run-benchmark-20261223.md`](docs/research/epic-run-benchmark-20261223.md).
 
 **Limits:** one run per task on small projects — a signal, not proof. Runs are unattended,
 so "you confirm" steps were simulated ("state your assumption and proceed"). Full write-up:

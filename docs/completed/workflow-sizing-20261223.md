@@ -1,6 +1,6 @@
 From: session discussion 2026-12-22, and the backlog item `on-demand-skills-20261218.md` (folded in as section 2; deleted on approval).
 
-Outcome (2026-12-23): sizing and the on-demand skills shipped. The project loop worked in the benchmark pilot but had gaps and cost 1.6× the previous version; it is replaced by the Epic run in docs/plans/epic-run-20261223.md, which also takes over the open pilot.
+Outcome (2026-12-23): sizing and the on-demand skills shipped. The project loop worked in the benchmark pilot but had gaps and cost 1.6× the previous version; it is replaced by the Epic run in docs/completed/epic-run-20261223.md, which also takes over the open pilot.
 
 # Workflow sizing, on-demand skills, and the project loop
 

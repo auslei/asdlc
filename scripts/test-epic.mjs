@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Acceptance tests for the Epic size (docs/plans/epic-run-20261223.md). Run: node scripts/test-epic.mjs
+// Acceptance tests for the Epic size (docs/completed/epic-run-20261223.md). Run: node scripts/test-epic.mjs
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

@@ -113,6 +113,6 @@ try {
   rmSync(tmp, { recursive: true, force: true });
 }
 
-// 6. The project loop became the Epic run — see scripts/test-epic.mjs (docs/plans/epic-run-20261223.md).
+// 6. The project loop became the Epic run — see scripts/test-epic.mjs (docs/completed/epic-run-20261223.md).
 
 console.log("workflow-sizing tests OK");
