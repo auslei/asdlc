@@ -102,14 +102,16 @@ Sections 1–3 touch different files and can run in parallel; 4 follows 2 and 3;
 - **Skills carry the source line** like rules and agents; the attribution test now covers them.
 - **`check.mjs` takes an optional manifest path**, so its retired-id check can be tested.
 - **Benchmark:** `bench/run.mjs` installs skills and allows the Skill tool. The t4 hidden check now recognises Python's `test_*.py` names — it had counted a tests-only commit as code. This edits a hidden test after a run; flagged to the Human.
+- **Benchmark gained** a previous-version arm (`--arms P --prev-ref <ref>`), a project-sized task (`t5-project`), process checks, and token and sub-agent columns. It also now excludes the machine's global `CLAUDE.md` from every arm, which `--setting-sources project,local` did not do.
 - `assets/workflow.svg` was left as is; the README flowchart and text carry the change.
 
 ## Verification
 - Criteria 1–6: `node scripts/test-workflow-sizing.mjs`, plus `check.mjs`, `test-merge.mjs`, `test-attribution.mjs`, `test-plugin-diet.mjs`, `bench/test-lib.mjs`. Rules total 16.4k characters (was 23.2k).
-- Criterion 7 (benchmark, arm B, Opus, one run each, 2026-12-22): t1 fix — no plan, hidden 3/3; t2 feature — one plan, hidden 4/4; t4 new project — brainstorm and stack docs, 4 backlog items, plan, tests committed before code; 6/6 with the corrected check (5/6 before it). No Skill call was refused.
-- Criterion 8 (pilot): not done.
+- Criterion 7 (benchmark, arm B, Opus, one run each, 2026-12-22, after the isolation fix): t1 fix — no plan, hidden 3/3; t2 feature — one plan, hidden 4/4; t4 new project — brainstorm and stack docs, 3 backlog items, plan, tests committed before code, 6/6. No Skill call was refused. An earlier run the same day gave the same picture but had the global rules stacked on top, so it does not count.
+- Criterion 8 (pilot): done as a three-arm benchmark, not on a real project — see `docs/research/project-loop-pilot-20261222.md`. The loop works (7/7 process checks, 14/14 hidden tests) but cost 1.6× the previous version on that task, with no gain in correctness. A real-project pilot is still open.
 
 ## Follow-ups
-- **Pilot the project loop** on a real multi-feature project and record cost and problems in `docs/research/`. Until then the loop is checked by tests on its text, not by a run.
+- **Pilot the project loop on a real multi-feature project.** The benchmark pilot shows it works, not that it pays.
+- `docs/backlog/project-loop-delegation-20261222.md` — the loop carried twice the tokens; delegate each feature.
 - `docs/backlog/bench-stack-test-runner-20261222.md` — the benchmark can't run a non-Node stack's tests.
 - A roadmap lives only on the project branch until the first milestone merges, so `main` shows no sign of a project in progress.
