@@ -37,3 +37,5 @@ If no tech stack is chosen yet, research one before the first feature's plan.
 - Then put the stack's build/test/run commands in the project `CLAUDE.md`.
 
 A project with a stack uses it — never reopen it unless the Human asks.
+
+<!-- asdlc by Anthony Sun (anthonysun.ai) · MIT · https://github.com/auslei/asdlc -->

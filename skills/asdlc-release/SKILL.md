@@ -38,3 +38,5 @@ Separate from the per-change workflow. Triggered on demand ("cut a release", "re
 **"What's in production?"** `git describe --tags prod`. **"What's staged but not shipped?"** `git log prod..<latest-tag>`.
 
 Never tag or push a release without confirmation.
+
+<!-- asdlc by Anthony Sun (anthonysun.ai) · MIT · https://github.com/auslei/asdlc -->

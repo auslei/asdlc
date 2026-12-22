@@ -48,7 +48,8 @@ Never pick up a `blocked` feature on your own — see section 4. For each:
 1. Mark it `in progress` in the roadmap.
 2. Create `feature/<slug>-<feature>` from the project branch. Don't nest it under
    `project/<slug>/` — git can't hold a branch inside another branch's name.
-3. Write its plan just in time: `docs/plans/<slug>-<yyyymmdd>.md`, first line
+3. Write its plan just in time: `docs/plans/<slug>-<feature>-<yyyymmdd>.md` (one file per
+   feature, named like its branch), first line
    `From:` the roadmap. Copy the approved criteria; add sections and decisions. Don't stop
    for confirmation.
 4. Run steps 2–5, minus the two things already done: the Human's confirmation (the
@@ -92,12 +93,13 @@ When every feature in a milestone is `done`, stop and report:
 - open findings and follow-ups;
 - for a web UI, the visual check in the browser, done now.
 
-Update `README.md` if anything user-facing changed. Then ask whether to merge the project
-branch into `main`. After the Human's answer, carry on with the next milestone from the
-same project branch.
+Update `README.md` if anything user-facing changed. At the **last** milestone, also move
+the roadmap to `docs/completed/` with a one-line outcome and commit that on the project
+branch, so the merge carries it and `main` is never left with a finished roadmap in
+`docs/plans/`.
 
-When the last milestone is merged, move the roadmap to `docs/completed/` with a one-line
-outcome.
+Then ask whether to merge the project branch into `main`. After the Human's answer, carry
+on with the next milestone from the same project branch.
 
 ## Resuming
 
@@ -105,3 +107,5 @@ The roadmap is the state. In a new session, or after `/clear`, read it and resum
 first feature that isn't `done`. A feature left `in progress` has a plan in `docs/plans/`
 — pick that up at its first unfinished section. If that feature is `blocked`, don't build:
 report the block again, with your recommendation, and wait for the Human's decision.
+
+<!-- asdlc by Anthony Sun (anthonysun.ai) · MIT · https://github.com/auslei/asdlc -->

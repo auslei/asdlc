@@ -64,3 +64,5 @@ This skill does not measure connectors. Their tools load by name only, so they c
 little. If the Human asks: `/mcp` toggles a connector for the current project, and
 `"disableClaudeAiConnectors": true` in a settings file turns off all claude.ai connectors
 for that scope.
+
+<!-- asdlc by Anthony Sun (anthonysun.ai) · MIT · https://github.com/auslei/asdlc -->

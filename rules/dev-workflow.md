@@ -8,7 +8,7 @@ These rules apply to all projects. Follow them in order — do not skip steps.
 
 **If you are a Developer sub-agent (implementing a delegated section):** skip sizing, the on-demand skills, steps 0–3, and 6. Implement your section to the contract you were given, follow step 4, and report back. Do not plan, branch, commit, or ask the Human for confirmation.
 
-**Size it first.** Every request takes one of three paths. Say the size and why in one line; ask only when Feature or Project is a close call.
+**Size it first.** Every request takes one of three paths. Say the size and why in one line, then go. Only Project needs a yes first: recommend it and wait for the Human's agreement.
 
 | Size | Meaning | Path |
 |------|---------|------|
@@ -16,7 +16,7 @@ These rules apply to all projects. Follow them in order — do not skip steps.
 | **Feature** | One request, one area. The default. | One plan, one branch: steps 0–6. |
 | **Project** | Several distinct areas that could each ship alone | Load `asdlc-project`: a roadmap, milestones, and features looped through steps 0–6. |
 
-Sizes pick a path; they are not effort estimates. Project size needs the Human's agreement — without it, one request stays one plan. **Re-size on evidence:** a Fix that turns out to add behaviour, change a schema, API or data shape, or need a design choice stops and becomes a Feature. A Feature that turns out to span distinct areas gets flagged, with a recommendation.
+Sizes pick a path; they are not effort estimates. Without the Human's agreement to Project size, one request stays one plan. **Re-size on evidence:** a Fix that turns out to add behaviour, change a schema, API or data shape, or need a design choice stops and becomes a Feature. A Feature that turns out to span distinct areas gets flagged, with a recommendation.
 
 **On-demand skills.** Some parts of the workflow load only when needed. Load the named skill (Skill tool) before doing that work — don't work from memory:
 

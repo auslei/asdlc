@@ -102,6 +102,11 @@ file is then left untouched). Tell the user only about the ones it removed. The 
 skill is in the core set; if the user chose specific ids and left it out, say which skill
 now carries that guidance.
 
+For a **project** install, also look in `~/.claude/CLAUDE.md` (you already read it for
+clashes). If it holds retired blocks, don't strip them unasked — that file is outside the
+scope the user chose. Tell the user which blocks are there, that they still load in every
+session and duplicate the new skills, and offer to remove them.
+
 ## 5. Report, then send them to the target project
 
 List what you installed: each module id, its type, and the exact path(s) it landed in.

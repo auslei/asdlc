@@ -26,9 +26,13 @@ t = removeBlock(t, "a");
 assert.equal(count(t, SOURCE), 1, "removing a block removes its source line");
 assert.ok(t.startsWith("# My project"), "user content untouched");
 
-// 3. Agent files end with the source line.
-for (const a of ["agents/test-runner.md", "agents/section-implementer.md"])
-  assert.ok(read(a).trimEnd().endsWith(SOURCE), `${a} ends with the source line`);
+// 3. Agent and skill files end with the source line (they are copied as is, not merged).
+const copied = JSON.parse(read("manifest.json")).modules.filter((m) => m.type === "agent" || m.type === "skill");
+assert.ok(copied.some((m) => m.type === "agent") && copied.some((m) => m.type === "skill"), "manifest has agents and skills");
+for (const m of copied) {
+  const file = m.type === "skill" ? `${m.source}/SKILL.md` : m.source;
+  assert.ok(read(file).trimEnd().endsWith(SOURCE), `${file} ends with the source line`);
+}
 
 // 4. CITATION.cff has the keys GitHub needs, crediting Anthony Sun.
 const cff = read("CITATION.cff");

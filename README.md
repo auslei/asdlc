@@ -431,7 +431,7 @@ asdlc is free under the MIT licence. If it helps you, a little credit goes a lon
   [![Built with asdlc](https://img.shields.io/badge/built%20with-asdlc-6d28d9)](https://github.com/auslei/asdlc)
   ```
 
-- **Keep the source lines.** Installed rules and agents carry a hidden
+- **Keep the source lines.** Installed rules, agents and skills carry a hidden
   `<!-- asdlc by Anthony Sun (anthonysun.ai) · MIT · … -->` comment. Please leave it in —
   it's how the MIT notice travels with your copy.
 - **Cite it.** GitHub's "Cite this repository" button (from [`CITATION.cff`](CITATION.cff))

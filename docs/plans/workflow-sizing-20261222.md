@@ -1,6 +1,6 @@
 From: session discussion 2026-12-22, and the backlog item `on-demand-skills-20261218.md` (folded in as section 2; deleted on approval).
 
-Status: approved 2026-12-22 — in progress on `feature/workflow-sizing`.
+Status: built 2026-12-22 on `feature/workflow-sizing`, plan still open for the pilot. Tests green, benchmark checked, two review rounds, all findings fixed. The pilot (criterion 8) is still open — see Follow-ups.
 
 # Workflow sizing, on-demand skills, and the project loop
 
@@ -84,14 +84,32 @@ Existing installs hold the retired rule blocks in `CLAUDE.md`. `manifest.json` g
 8. *(hand-checked, pilot)* One real multi-feature project runs through the loop: roadmap approved once, features merged into the project branch without a stop, a hand-over at the milestone. Record what it cost and what went wrong in `docs/research/`.
 
 ## Sections
-1. [ ] **Sizing** — `rules/dev-workflow.md`: sizing step in step 0, re-size rule, pointers to skills; trim the plan-trigger wording in step 1 that sizing now covers.
-2. [ ] **On-demand skills** — create `skills/asdlc-release`, `asdlc-claude-md`, `asdlc-ui`, `asdlc-brainstorm`; remove the three rules and the Brainstorm/Stack text; fix cross-references in `dev-workflow` and `docs-layout`.
-3. [ ] **Project loop** — `skills/asdlc-project/SKILL.md`; one line in `rules/docs-layout.md` for roadmap files.
-4. [ ] **Installer** — `manifest.json` (`retired`, new modules, `requires`/`recommends`), `AGENTS.md` migration line, `scripts/check.mjs` retired-id check, `bench/run.mjs` installs skills too (it copies only rules and agents today), tests in `scripts/`.
-5. [ ] **Docs** — `README.md` (sizes, project loop, flowchart, "Using it" table), `assets/workflow.svg` if the flowchart changes.
-6. [ ] **Benchmark and pilot** — criteria 7 and 8.
+1. [x] **Sizing** — `rules/dev-workflow.md`: sizing step in step 0, re-size rule, pointers to skills; trim the plan-trigger wording in step 1 that sizing now covers.
+2. [x] **On-demand skills** — create `skills/asdlc-release`, `asdlc-claude-md`, `asdlc-ui`, `asdlc-brainstorm`; remove the three rules and the Brainstorm/Stack text; fix cross-references in `dev-workflow` and `docs-layout`.
+3. [x] **Project loop** — `skills/asdlc-project/SKILL.md`; one line in `rules/docs-layout.md` for roadmap files.
+4. [x] **Installer** — `manifest.json` (`retired`, new modules, `requires`/`recommends`), `AGENTS.md` migration line, `scripts/check.mjs` retired-id check, `bench/run.mjs` installs skills too (it copies only rules and agents today), tests in `scripts/`.
+5. [x] **Docs** — `README.md` (sizes, project loop, flowchart, "Using it" table), `assets/workflow.svg` if the flowchart changes.
+6. [ ] **Benchmark and pilot** — benchmark done; pilot open — criteria 7 and 8.
 
 Sections 1–3 touch different files and can run in parallel; 4 follows 2 and 3; 5 and 6 come last.
 
 ## Deviations
-None yet.
+- **A Fix is lighter than first written.** The first wording sent a Fix through steps 4–6, which meant a full review and a merge question for a typo. It is now: make the change, cover it with a test, run the suite, commit. In the benchmark that took the fix task from 2 min / $1.33 to 0.5 min / $0.50 (one run each).
+- **Only Project size asks first.** Fix and Feature are stated and started; Project is recommended and waits for a yes.
+- **`merge.mjs --remove` changed.** With no such block it now leaves the file byte-for-byte alone and says so; with one, it closes only the gap the block leaves. The old code re-flowed blank lines across the whole file, which the upgrade path would have run on every install.
+- **Retired blocks are stripped on every install**, not only when a rule is merged. For a project install, retired blocks in `~/.claude/CLAUDE.md` are reported and removal is offered, not done unasked.
+- **Project loop details added in review:** a `blocked` feature is never resumed without the Human's decision; feature branches are `feature/<slug>-<feature>` and plans `<slug>-<feature>-<date>.md`; backlog files stay until their feature is planned; the roadmap moves to `docs/completed/` in the last milestone's commit, before the merge question.
+- **Skills carry the source line** like rules and agents; the attribution test now covers them.
+- **`check.mjs` takes an optional manifest path**, so its retired-id check can be tested.
+- **Benchmark:** `bench/run.mjs` installs skills and allows the Skill tool. The t4 hidden check now recognises Python's `test_*.py` names — it had counted a tests-only commit as code. This edits a hidden test after a run; flagged to the Human.
+- `assets/workflow.svg` was left as is; the README flowchart and text carry the change.
+
+## Verification
+- Criteria 1–6: `node scripts/test-workflow-sizing.mjs`, plus `check.mjs`, `test-merge.mjs`, `test-attribution.mjs`, `test-plugin-diet.mjs`, `bench/test-lib.mjs`. Rules total 16.4k characters (was 23.2k).
+- Criterion 7 (benchmark, arm B, Opus, one run each, 2026-12-22): t1 fix — no plan, hidden 3/3; t2 feature — one plan, hidden 4/4; t4 new project — brainstorm and stack docs, 4 backlog items, plan, tests committed before code; 6/6 with the corrected check (5/6 before it). No Skill call was refused.
+- Criterion 8 (pilot): not done.
+
+## Follow-ups
+- **Pilot the project loop** on a real multi-feature project and record cost and problems in `docs/research/`. Until then the loop is checked by tests on its text, not by a run.
+- `docs/backlog/bench-stack-test-runner-20261222.md` — the benchmark can't run a non-Node stack's tests.
+- A roadmap lives only on the project branch until the first milestone merges, so `main` shows no sign of a project in progress.
