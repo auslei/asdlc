@@ -1,6 +1,6 @@
 From: session discussion 2026-12-22 (context cost before coding starts). Independent of `docs/plans/workflow-sizing-20261222.md`; ships first.
 
-Status: approved 2026-12-22 — in progress on `feature/plugin-diet`.
+Outcome: built 2026-12-22 on `feature/plugin-diet`; tests green, two review rounds, all findings fixed. Awaiting merge.
 
 # Plugin diet
 
@@ -12,8 +12,8 @@ Measured on the author's machine (2026-12-22, `claude plugin details`):
 | Plugin | Always-on cost (projected) | Times used |
 |---|---|---|
 | `social-media-skills@synced` | ~35,500 tokens | 0 |
-| `stripe@synced` | ~2,400 | 0 |
-| `runpod@synced` | ~1,400 | 0 |
+| `stripe@synced` | ~2,400 | not tracked |
+| `runpod@synced` | ~1,400 | not tracked |
 | `ui-ux-pro-max` | ~1,100 | 0 |
 | `engineering@synced` | ~900 | 0 |
 | All asdlc rules, for comparison | ~6,000 | every session |
@@ -33,7 +33,7 @@ A user runs one command and sees which plugins cost context but are never used, 
 - **Core module**, not optional — it is a utility, not a personal preference.
 
 ## Assumptions
-- `claude plugin disable <name>@synced` works for account-synced plugins. The docs say `"<name>@synced": false` in `enabledPlugins` does; if the CLI refuses, the skill writes that key instead. To be confirmed in section 2.
+- `claude plugin disable <name>@synced` works for account-synced plugins. **Confirmed 2026-12-22**: `--scope local` in a scratch project wrote `"frontend-design@synced": false` to its `.claude/settings.local.json` and left user settings untouched.
 - "Unused" means zero recorded uses. Plugins under ~50 tokens always-on (the built-ins) are left out of the report as noise.
 
 ## Rejected
@@ -52,9 +52,22 @@ A user runs one command and sees which plugins cost context but are never used, 
 8. *(hand-checked)* The skill does not appear in the model's skill listing.
 
 ## Sections
-1. [ ] `skills/plugin-diet/diet.mjs` — pure `rank(plugins, costs, usage)` function plus a thin CLI wrapper that calls `claude`. Tests in `scripts/test-plugin-diet.mjs` feed fixtures to `rank`, so they need no `claude` binary.
-2. [ ] `skills/plugin-diet/SKILL.md` — run the script, present the table, recommend, apply on confirmation, remind about `/reload-plugins` and `/context`.
-3. [ ] `manifest.json` entry, `skills/README.md` note that a skill dir may hold a helper script, `README.md` "What's in it" row.
+1. [x] `skills/plugin-diet/diet.mjs` — pure `rank(plugins, costs, usage)` function plus a thin CLI wrapper that calls `claude`. Tests in `scripts/test-plugin-diet.mjs` feed fixtures to `rank`, so they need no `claude` binary.
+2. [x] `skills/plugin-diet/SKILL.md` — run the script, present the table, recommend, apply on confirmation, remind about `/reload-plugins` and `/context`.
+3. [x] `manifest.json` entry, `skills/README.md` note that a skill dir may hold a helper script, `README.md` "What's in it" row.
 
 ## Deviations
-None yet.
+- **"Zero uses" is trusted only for skills-only plugins** (review round 1). The counters don't see agents or MCP tools, so a plugin with hooks, agents, MCP or LSP servers shows usage as "unknown" unless it has a non-zero count, and is never marked. Criterion 2 holds for skills-only plugins.
+- **MCP plugins stay in the table** even under the noise floor, flagged `+ MCP tools, not counted`, because `claude plugin details` leaves tool schemas out of its figure. The footer says "projections", not "upper bounds".
+- **If every `details` call fails, the script exits non-zero** with one line (extends criterion 4).
+- Also from review: runs through a symlinked install; 60s timeout per `claude` call; duplicate ids collapse to one row; same-named plugins don't share skill counters; bad timestamps can't crash it; `anthropic-skills:<name>` counts for `<name>@synced`; the skill re-checks `claude plugin list` after disabling.
+- **Windows:** `shell: true` on win32 so the npm `.cmd` shim resolves. Not tested — no Windows machine.
+
+## Verification
+- Criteria 1–6: `node scripts/test-plugin-diet.mjs` (fake `claude` CLI, fake home) and `node scripts/check.mjs`.
+- Criterion 7: `claude -p "/plugin-diet"` in a scratch project showed the report and changed nothing. `claude plugin disable frontend-design@synced --scope local` there was reflected by `claude plugin list --json`. `/reload-plugins` itself is interactive and was not exercised.
+- Criterion 8: a headless session with the skill installed answered that no skill named `plugin-diet` was in its listing.
+
+## Follow-ups
+- The counters turned out to move for some hooks too (`stripe@synced` went from untracked to 6 during testing). If Claude Code documents them, tighten the rules.
+- A Windows check.
