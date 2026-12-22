@@ -11,7 +11,7 @@ const md = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith
 const docs = [...md("docs/plans"), ...md("docs/completed")];
 const git = (...a) => execFileSync("git", a, { encoding: "utf8" }).trim();
 const branches = git("branch", "--format=%(refname:short)").split("\n").filter(Boolean);
-const epics = docs.filter((p) => /-epic-/i.test(p));
+const epics = docs.filter((p) => /-epic-\d{8}\.md$/i.test(p));
 const text = (p) => readFileSync(p, "utf8");
 
 test("t5 process: an epic file was written", () => {

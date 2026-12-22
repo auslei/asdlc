@@ -43,7 +43,11 @@ for (const m of manifest.modules) {
 
 // Retired rule ids: the installer strips their old blocks, so none may still be a module.
 if ("retired" in manifest && !Array.isArray(manifest.retired)) errors.push(`"retired" must be a list of ids`);
-else for (const id of manifest.retired ?? []) if (ids.has(id)) errors.push(`retired id is still a live module: ${id}`);
+else for (const id of manifest.retired ?? []) {
+  // The installer puts each id into a shell command, so it must be a plain name.
+  if (typeof id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(id)) errors.push(`retired id is not a plain name: ${JSON.stringify(id)}`);
+  else if (ids.has(id)) errors.push(`retired id is still a live module: ${id}`);
+}
 // Retired skill ids: the installer deletes their old directory, so none may still be a module.
 if ("retiredSkills" in manifest && !Array.isArray(manifest.retiredSkills)) errors.push(`"retiredSkills" must be a list of ids`);
 else for (const id of manifest.retiredSkills ?? []) {

@@ -108,8 +108,9 @@ list, delete `skills/<id>/` from the scope's `.claude` directory if it exists (p
 `<target>/.claude/skills/<id>/`; global: `~/.claude/skills/<id>/`). Tell the user which
 ones you deleted and which skill replaced them (`asdlc-project` → `asdlc-epic`). For a
 **project** install, also check `~/.claude/skills/<id>/`: if it is there, don't delete it
-unasked — say it still loads in every session and contradicts its replacement, and offer
-to delete it.
+unasked — say it still loads in every session and contradicts its replacement, and
+recommend a **global re-install** (the old global rule still names the retired skill, so
+deleting the directory alone leaves that rule pointing at nothing).
 
 For a **project** install, also look in `~/.claude/CLAUDE.md` (you already read it for
 clashes). If it holds retired blocks, don't strip them unasked — that file is outside the

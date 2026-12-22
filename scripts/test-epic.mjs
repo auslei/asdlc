@@ -66,10 +66,14 @@ assert.match(epic, /commit (that|it) on the epic branch[^.]*\.\s*Then create `fe
 // 6. Resume starts from epic branches.
 assert.match(epic, /## Resuming[\s\S]*`epic\/\*`/, "resume looks for an epic branch");
 // Review round 1: gaps found in the run's own logic.
-assert.match(epic, /mark the feature `done`[^.]*commit\. Then merge the feature branch/i, "done is committed before the merge, so a crash can't lose it");
+assert.match(epic, /mark the feature `done` and commit\. Then merge the feature branch/i, "done is committed before the merge, so a crash can't lose it");
+assert.match(epic, /off the pending list and run them[\s\S]*Once they pass[^.]*mark the feature `done`/i, "a feature's anchors must pass before it is done");
 assert.match(epic, /Findings left at the cap park the feature/i, "the review cap parks, it is not an exit");
 assert.match(epic, /only the Human can check[^.]*waits for the hand-over/i, "hand-checked criteria wait for the hand-over");
-assert.match(epic, /pending until the last feature it needs is `done`/i, "an anchor spanning features stays pending until its last one");
+assert.match(epic, /pending until every feature it needs is `done`/i, "an anchor spanning features stays pending until all of them are done");
+assert.match(epic, /unblock: merge the epic branch into its feature branch first/i, "unblocking reconciles the epic file first");
+assert.match(epic, /only the merge is open: ask the Human/i, "a built but unmerged Epic asks about the merge again");
+assert.match(epic, /unmerged epic branch exists/, "the skill's own description uses the same trigger as the rule");
 assert.match(epic, /copy the decision-log lines/i, "a parked feature's decisions reach the epic branch");
 assert.match(epic, /delete the epic branch/i, "a merged epic branch is deleted");
 
@@ -93,9 +97,11 @@ try {
   assert.match(r.stderr, /retired/, "and says why");
   writeFileSync(bad, JSON.stringify({ ...manifest, retiredSkills: "nope" }));
   assert.notEqual(check(bad).status, 0, "check.mjs fails when retiredSkills is not a list");
-  for (const id of ["../agents", "", "a/b", 7]) {
-    writeFileSync(bad, JSON.stringify({ ...manifest, retiredSkills: [id] }));
-    assert.notEqual(check(bad).status, 0, `check.mjs rejects retired skill id ${JSON.stringify(id)}`);
+  for (const id of ["../agents", "", "a/b", 7, "x; rm -rf ~"]) {
+    for (const key of ["retiredSkills", "retired"]) {
+      writeFileSync(bad, JSON.stringify({ ...manifest, [key]: [id] }));
+      assert.notEqual(check(bad).status, 0, `check.mjs rejects ${key} id ${JSON.stringify(id)}`);
+    }
   }
 } finally {
   rmSync(tmp, { recursive: true, force: true });
