@@ -10,7 +10,7 @@
 // --dry skips Claude: it measures the untouched fixture (hidden tests should fail).
 // Runs live outside the repo and outside /tmp — see the plan for why.
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, existsSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -93,6 +93,12 @@ function runOne(task, arm, n) {
   const dir = join(outDir, name);
   const own = join(bench, "tasks", task, "fixture"); // a task may bring its own starting folder
   cpSync(existsSync(own) ? own : join(bench, "fixture"), dir, { recursive: true });
+  // Keep the machine's own global rules out of every arm. `--setting-sources project,local`
+  // does not: ~/.claude/CLAUDE.md still loads, so a global asdlc install would leak into
+  // arm A and sit on top of arms B and P. (Checked 2026-12-22 with a probe run.)
+  mkdirSync(join(dir, ".claude"), { recursive: true });
+  writeFileSync(join(dir, ".claude", "settings.local.json"),
+    JSON.stringify({ claudeMdExcludes: [join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "CLAUDE.md")] }, null, 2) + "\n");
   if (arm === "B") installAsdlc(dir, root);
   if (arm === "P") installAsdlc(dir, prevRoot().dir);
   const git = (...a) => sh("git", ["-c", "user.name=bench", "-c", "user.email=bench@example.invalid", ...a], dir);
