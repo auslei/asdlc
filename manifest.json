@@ -94,6 +94,16 @@
       "source": "agents/section-implementer.md",
       "requires": [],
       "defaultScope": "global"
+    },
+
+    {
+      "id": "plugin-diet",
+      "type": "skill",
+      "title": "Plugin diet",
+      "description": "/plugin-diet — lists enabled plugins by always-on context cost, marks the ones never used, and disables only the ones you name. Hidden from the model, so it costs no context itself.",
+      "source": "skills/plugin-diet",
+      "requires": [],
+      "defaultScope": "global"
     }
   ]
 }

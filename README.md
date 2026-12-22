@@ -79,7 +79,13 @@ Inside this repo the set is kept as small files ("modules", listed in
 | `rule` | Markdown instructions (the workflow, release process, simplicity ladder, docs layout, …) | the scope's `CLAUDE.md` (merged block) |
 | `agent` | Claude Code sub-agents (`test-runner`, `section-implementer`) | `.claude/agents/` |
 | `command` | Slash commands (add your own) | `.claude/commands/` |
-| `skill` | Authored skills | `.claude/skills/` |
+| `skill` | Authored skills (`plugin-diet`) | `.claude/skills/` |
+
+**`/plugin-diet`** is a utility, separate from the workflow. Every enabled plugin adds
+text to every session, whether you use it or not. Type `/plugin-diet` and it lists your
+plugins by context cost, marks the ones you have never used, and turns off only the ones
+you name (disable, not uninstall — it's reversible). It is hidden from the model, so it
+costs no context itself.
 
 The flagship is the **development workflow** (`dev-workflow` rule): plan first,
 delegate by section, inner/outer test loops, confirm before merge — plus the
@@ -387,7 +393,7 @@ asdlc/
 ├── rules/             # the workflow, split into installable rule modules
 ├── agents/            # sub-agent definitions
 ├── commands/          # slash commands (add your own)
-└── skills/            # authored skills (add your own here)
+└── skills/            # authored skills: plugin-diet (add your own here)
 ```
 
 ## If you use it
