@@ -15,12 +15,12 @@ const rules = manifest.modules.filter((m) => m.type === "rule");
 const skills = manifest.modules.filter((m) => m.type === "skill");
 const workflow = read("rules/dev-workflow.md");
 
-const SKILLS = ["asdlc-project", "asdlc-brainstorm", "asdlc-ui", "asdlc-release", "asdlc-claude-md"];
+const SKILLS = ["asdlc-epic", "asdlc-brainstorm", "asdlc-ui", "asdlc-release", "asdlc-claude-md"];
 const RETIRED = ["production-releases", "repo-claude-md-guidance", "frontend-design"];
 
 // 1. dev-workflow defines exactly three sizes, each with a path, and names the skill for each on-demand part.
 const sizes = [...workflow.matchAll(/^\| \*\*(\w+)\*\* \|.*\|.*\|$/gm)].map((m) => m[1]);
-assert.deepEqual(sizes, ["Fix", "Feature", "Project"], "the sizing table has exactly Fix, Feature, Project");
+assert.deepEqual(sizes, ["Fix", "Feature", "Epic"], "the sizing table has exactly Fix, Feature, Epic");
 for (const s of SKILLS) assert.ok(workflow.includes(`\`${s}\``), `dev-workflow names the ${s} skill`);
 assert.match(workflow, /re-?siz/i, "dev-workflow says a size can be changed on evidence");
 
@@ -113,21 +113,6 @@ try {
   rmSync(tmp, { recursive: true, force: true });
 }
 
-// 6. The project skill states the loop's rules.
-const project = skill("asdlc-project");
-assert.match(project, /docs\/plans\/<slug>-roadmap-<yyyymmdd>\.md/, "roadmap location");
-for (const part of [/acceptance criteria/i, /milestone/i, /order/i, /status/i]) assert.match(project, part, `roadmap holds ${part}`);
-assert.match(project, /approv\w+ (it )?once|one approval/i, "one up-front approval");
-assert.match(project, /`project\/<slug>`/, "project branch");
-assert.match(project, /never (merge|merges|merged)[^.\n]*`main`|`main`[^.\n]*never automatic/i, "never merges to main automatically");
-for (const [label, re] of [
-  ["criterion can't be met", /criterion[^.\n]*(cannot|can't) be met/i],
-  ["review cap", /review cap|2 (review )?rounds/i],
-  ["flawed requirement", /flawed/i],
-  ["weakening a test", /deleting or weakening/i],
-  ["data loss or security", /data-loss or security/i],
-]) assert.match(project, re, `stop condition: ${label}`);
-assert.match(project, /hand[- ]over|hands? over/i, "hand-over at each milestone");
-assert.match(project, /resume/i, "resumes from the roadmap");
+// 6. The project loop became the Epic run — see scripts/test-epic.mjs (docs/plans/epic-run-20261223.md).
 
 console.log("workflow-sizing tests OK");
