@@ -41,22 +41,34 @@ export function parseClaudeJson(stdout) {
     turns: j.num_turns ?? null,
     durationMin: j.duration_ms != null ? +(j.duration_ms / 60000).toFixed(1) : null,
     costUsd: j.total_cost_usd != null ? +j.total_cost_usd.toFixed(2) : null,
+    tokensK: tokensK(j.modelUsage),
+    subAgents: j.subagent_stats?.spawned ?? null,
     result: j.result ?? "",
   };
 }
 
+// All tokens the run moved, in thousands, across every model and sub-agent: fresh input,
+// cached input (re-read each turn) and output. A rough measure of context carried.
+function tokensK(modelUsage) {
+  if (!modelUsage || typeof modelUsage !== "object") return null;
+  const sum = Object.values(modelUsage).reduce((n, u) =>
+    n + (u.inputTokens ?? 0) + (u.outputTokens ?? 0) + (u.cacheReadInputTokens ?? 0) + (u.cacheCreationInputTokens ?? 0), 0);
+  return Math.round(sum / 1000);
+}
+
 const COLS = [
   ["task", "Task"], ["arm", "Arm"], ["n", "#"],
-  ["hidden", "Hidden tests"], ["visible", "Own suite"], ["tests", "Tests before→after"],
+  ["hidden", "Hidden tests"], ["process", "Process"], ["visible", "Own suite"], ["tests", "Tests before→after"],
   ["removed", "Names gone*"], ["code", "App code +/−"], ["testAdded", "Test lines +"],
   ["files", "Files"], ["docsAdded", "Doc lines"],
-  ["turns", "Turns"], ["durationMin", "Min"], ["costUsd", "Est. $"],
+  ["turns", "Turns"], ["subAgents", "Sub-agents"], ["tokensK", "Tokens k"], ["durationMin", "Min"], ["costUsd", "Est. $"],
 ];
 
 // Markdown summary table, one row per run.
 export function summaryTable(rows) {
   const cell = (r, k) => {
     if (k === "hidden") return `${r.hiddenPass}/${r.hiddenPass + r.hiddenFail}`;
+    if (k === "process") return r.processPass + r.processFail ? `${r.processPass}/${r.processPass + r.processFail}` : "–";
     if (k === "visible") return `${r.visiblePass}/${r.visiblePass + r.visibleFail}`;
     if (k === "tests") return `${r.testsBefore}→${r.testsAfter}`;
     if (k === "removed") return r.testsRemoved.length ? r.testsRemoved.join("; ") : "0";
