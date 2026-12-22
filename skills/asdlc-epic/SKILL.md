@@ -40,8 +40,8 @@ plan of record for all of them. It holds:
   needs ordered sections lists them under its row.
 - **Acceptance criteria per feature** — plain words, at the public surface, as in step 1.
 - **Shared shapes** — any data shape or interface that more than one feature touches.
-- **Anchors** — which criteria are anchored, the test files that hold them, and which are
-  still pending.
+- **Anchors** — which criteria are anchored, the test files that hold them, the last
+  feature each one needs, and which are still pending.
 - **Decision log** — every choice made during the run without the Human, one line each.
 - **Decisions, assumptions, rejected options** from the pre-flight.
 
@@ -64,16 +64,20 @@ For each:
    per section. Brief it with the epic file, the feature's row and criteria, the shared
    shapes, and its acceptance tests. Keep the epic file and the reports in your own
    context, not the code reading.
-4. Run step 5 as usual: full suite, code review, the 2-round cap. Skip the visual browser
-   check — it happens at the hand-over.
-5. When step 5's exit condition holds: merge the feature branch into the epic branch,
-   mark the feature `done` and its anchors no longer pending, commit, and go straight to
-   the next feature. No report and no merge question here.
+4. Run step 5 as usual: full suite, code review, the 2-round cap. Two things differ.
+   Findings left at the cap park the feature (section 4) — "reported" is not an exit
+   here. And anything only the Human can check (the visual browser check, a hand-checked
+   criterion) waits for the hand-over: list it in the epic file as unverified.
+5. When the suite is green and every review finding is resolved: on the feature branch,
+   mark the feature `done`, take the anchors it completes off the pending list, and
+   commit. Then merge the feature branch into the epic branch and go straight to the
+   next feature. No report and no merge question here.
 
 Rules for the whole run:
 
-- **Pending anchors.** Anchors of features not built yet fail by design. During the run,
-  "suite green" means everything passes except the pending anchors the epic file lists.
+- **Pending anchors.** An anchor stays pending until the last feature it needs is
+  `done`; until then it fails by design. During the run, "suite green" means everything
+  passes except the pending anchors the epic file lists.
 - **The run never edits an anchor.** If one looks wrong, park the feature.
 - **Decide and log.** A design detail, a name, a safe default: decide it, add a line to
   the decision log, keep going. Unrelated ideas go to `docs/backlog/`.
@@ -91,7 +95,8 @@ weakened; or the requirement turns out to be flawed.
 - Write `docs/backlog/<slug>-<feature>-<yyyymmdd>.md` on the epic branch. First line:
   `From:` the epic file. It holds why it stopped, the branch name, what is done, and your
   recommendation.
-- Mark the feature `parked → <that file>` and commit.
+- Mark the feature `parked → <that file>`, copy the decision-log lines made on its
+  branch into the epic file, and commit — all on the epic branch.
 - Carry on with the features that don't depend on it. Features that depend on it are parked
   too, each with a one-line backlog file pointing at the first.
 
@@ -105,8 +110,9 @@ When no feature is left to build, stop and prepare one hand-over:
 1. If `main` has moved, merge it into the epic branch and run the suite.
 2. For a web UI, do the visual check in the browser now.
 3. Update `README.md` if anything user-facing changed.
-4. Report: each feature's criteria and how each was verified; parked features and their
-   backlog files; the decision log; open findings.
+4. Report: each feature's criteria and how each was verified, with anything still
+   unverified marked for the Human to check; parked features and their backlog files; the
+   decision log; open findings.
 
 Then the Human decides:
 
@@ -118,13 +124,17 @@ Then the Human decides:
 
 When they are satisfied, move the epic file to `docs/completed/` with a one-line outcome
 ("4 of 5 shipped; export parked → backlog"), commit, and ask whether to merge
-`epic/<slug>` into `main`.
+`epic/<slug>` into `main`. Once it is merged, delete the epic branch and its merged
+feature branches, so no later session mistakes it for an Epic in progress.
 
 ## Resuming
 
 The epic file is the state, and it lives on the epic branch. In a new session, or after
-`/clear`: look for an `epic/*` branch, switch to it, and read the epic file. Resume from
-the first feature that isn't `done` or parked. If it is `in progress` and an unmerged
-`feature/<slug>-<feature>` branch exists, continue there instead of starting over.
+`/clear`: look for an `epic/*` branch not yet merged into `main` (if there are several,
+ask which one), and read the epic file on it. If that file is no longer in `docs/plans/`,
+the Epic is finished — there is nothing to resume. Otherwise switch to the branch and
+resume from the first feature that isn't `done` or parked. If it is `in progress`:
+continue on its `feature/<slug>-<feature>` branch when that exists and is unmerged; if the
+branch says `done` but was never merged, merge it and move on.
 
 <!-- asdlc by Anthony Sun (anthonysun.ai) · MIT · https://github.com/auslei/asdlc -->

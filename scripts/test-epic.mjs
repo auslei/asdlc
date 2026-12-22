@@ -21,7 +21,7 @@ assert.doesNotMatch(workflow, /asdlc-project|\*\*Project\*\*|Project size|as a P
 assert.match(workflow, /`asdlc-epic`/, "dev-workflow names the asdlc-epic skill");
 assert.match(workflow, /one plan with sections can hold it[^.\n]*Feature/i, "the fit test");
 assert.match(workflow, /(no answer|nobody to ask|no one to ask)[^.\n]*Feature/i, "no yes means it stays a Feature");
-assert.match(workflow, /`epic\/\*` branch/, "the skill trigger names epic branches");
+assert.match(workflow, /`epic\/\*` branch not yet merged/, "the skill trigger is an unmerged epic branch");
 
 // 3. The skill: epic file, pre-flight, anchors, delegated builds, branch-only, one hand-over.
 assert.ok(existsSync(join(root, "skills/asdlc-epic/SKILL.md")), "skills/asdlc-epic/SKILL.md exists");
@@ -65,6 +65,13 @@ assert.match(epic, /commit (that|it) on the epic branch[^.]*\.\s*Then create `fe
 
 // 6. Resume starts from epic branches.
 assert.match(epic, /## Resuming[\s\S]*`epic\/\*`/, "resume looks for an epic branch");
+// Review round 1: gaps found in the run's own logic.
+assert.match(epic, /mark the feature `done`[^.]*commit\. Then merge the feature branch/i, "done is committed before the merge, so a crash can't lose it");
+assert.match(epic, /Findings left at the cap park the feature/i, "the review cap parks, it is not an exit");
+assert.match(epic, /only the Human can check[^.]*waits for the hand-over/i, "hand-checked criteria wait for the hand-over");
+assert.match(epic, /pending until the last feature it needs is `done`/i, "an anchor spanning features stays pending until its last one");
+assert.match(epic, /copy the decision-log lines/i, "a parked feature's decisions reach the epic branch");
+assert.match(epic, /delete the epic branch/i, "a merged epic branch is deleted");
 
 // 7. Installer: asdlc-epic in, asdlc-project out and retired.
 assert.ok(skills.some((m) => m.id === "asdlc-epic" && m.source === "skills/asdlc-epic" && !m.optional), "asdlc-epic is a core skill module");
@@ -74,6 +81,7 @@ assert.deepEqual(manifest.retiredSkills, ["asdlc-project"], "manifest lists the 
 const brief = read("AGENTS.md");
 assert.match(brief, /retiredSkills/, "installer brief covers retired skills");
 assert.match(brief, /delete[^.]*skills\/<id>/i, "installer brief deletes the retired skill directory");
+assert.match(brief, /~\/\.claude\/skills\/<id>\//, "a project install reports a retired skill left in the global scope");
 const check = (...args) => spawnSync(process.execPath, [join(root, "scripts/check.mjs"), ...args], { encoding: "utf8" });
 assert.equal(check().status, 0, `check.mjs green: ${check().stderr}`);
 const tmp = mkdtempSync(join(tmpdir(), "asdlc-epic-"));
@@ -85,6 +93,10 @@ try {
   assert.match(r.stderr, /retired/, "and says why");
   writeFileSync(bad, JSON.stringify({ ...manifest, retiredSkills: "nope" }));
   assert.notEqual(check(bad).status, 0, "check.mjs fails when retiredSkills is not a list");
+  for (const id of ["../agents", "", "a/b", 7]) {
+    writeFileSync(bad, JSON.stringify({ ...manifest, retiredSkills: [id] }));
+    assert.notEqual(check(bad).status, 0, `check.mjs rejects retired skill id ${JSON.stringify(id)}`);
+  }
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

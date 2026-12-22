@@ -23,7 +23,7 @@ Sizes pick a path; they are not effort estimates. If one plan with sections can 
 | When | Skill |
 |------|-------|
 | The idea is fuzzy, the Human asks for ideas, or a new project has no tech stack | `asdlc-brainstorm` |
-| The request is sized as an Epic, or an `epic/*` branch exists | `asdlc-epic` |
+| The request is sized as an Epic, or an `epic/*` branch not yet merged into `main` exists | `asdlc-epic` |
 | The feature touches a UI | `asdlc-ui` |
 | Cutting a release, tagging a version, or a production hotfix | `asdlc-release` |
 | Creating or editing a `CLAUDE.md` | `asdlc-claude-md` |

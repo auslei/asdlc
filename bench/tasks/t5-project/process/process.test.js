@@ -23,6 +23,7 @@ test("t5 process: the epic file lists acceptance criteria, anchors and a decisio
 });
 
 test("t5 process: one epic file, not a plan per feature", () => {
+  assert.equal(epics.length, 1, `epic files: ${epics.length}`);
   const others = docs.filter((p) => !epics.includes(p) && /acceptance criteria/i.test(text(p)));
   assert.equal(others.length, 0, others.join(", "));
 });
