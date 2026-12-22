@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// Validates manifest.json against the files on disk. Run: node scripts/check.mjs
+// Validates manifest.json against the files on disk. Run: node scripts/check.mjs [manifest]
+// (the optional path checks another manifest against this repo's files — used by tests)
 // Checks: required fields, optional is boolean, unique ids, every source exists, requires/recommends
-// resolve, and no orphan payload files (a file with no manifest entry).
+// resolve, no orphan payload files (a file with no manifest entry), and no retired id still live.
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const manifest = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"));
+const manifest = JSON.parse(readFileSync(process.argv[2] ?? join(root, "manifest.json"), "utf8"));
 const errors = [];
 
 const TYPES = ["rule", "agent", "command", "skill"];
@@ -39,6 +40,10 @@ for (const m of manifest.modules) {
   for (const dep of m.recommends ?? [])
     if (!ids.has(dep)) errors.push(`${tag}: recommends unknown module: ${dep}`);
 }
+
+// Retired rule ids: the installer strips their old blocks, so none may still be a module.
+if ("retired" in manifest && !Array.isArray(manifest.retired)) errors.push(`"retired" must be a list of ids`);
+else for (const id of manifest.retired ?? []) if (ids.has(id)) errors.push(`retired id is still a live module: ${id}`);
 
 // Orphan check: every file under a payload dir must be a manifest source.
 // Immediate children only (rules/x.md, agents/x.md, commands/x.md, skills/<dir>/).

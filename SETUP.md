@@ -12,7 +12,7 @@ Set these up **before** installing asdlc, top to bottom:
 | Dependency | Kind | Needed for | Install |
 |------------|------|-----------|---------|
 | **Node.js** | host tool | `scripts/merge.mjs` (install) + `scripts/check.mjs` (manifest) | your package manager |
-| **git** | host tool | `dev-workflow` branching, `production-releases` | your package manager |
+| **git** | host tool | `dev-workflow` branching, the `asdlc-release` skill | your package manager |
 | **`gh`** (authenticated) | host tool | release + PR steps | install, then `gh auth login` |
 | **`code-review`** | Claude plugin (official marketplace) | `dev-workflow` step 5 runs `/code-review` | `/plugin install code-review@claude-plugins-official` |
 | **claude-in-chrome** | built into Claude Code, opt-in | UI visual check at step 5 — **UI projects only** | see below |
@@ -29,7 +29,7 @@ the review pass. So no simplicity plugin (e.g. ponytail) is needed.
 
 ## Visual validation — claude-in-chrome (opt-in)
 
-`dev-workflow` step 5 and the `frontend-design` rule validate UI changes in a real browser
+`dev-workflow` step 5 and the `asdlc-ui` skill validate UI changes in a real browser
 via claude-in-chrome. It is **not enabled by default** — you turn it on:
 
 1. **Install the Claude Chrome extension** from the Chrome Web Store (works in Chrome,
@@ -65,8 +65,8 @@ All below are on Anthropic's official marketplace (`claude-plugins-official`):
 | Plugin | Why it pairs |
 |--------|--------------|
 | `github` | convenience wrapper over the `gh` branch / PR / release steps |
-| `frontend-design` | matches the `frontend-design` rule |
-| `claude-md-management` | matches the `repo-claude-md-guidance` rule |
+| `frontend-design` | matches the `asdlc-ui` skill |
+| `claude-md-management` | matches the `asdlc-claude-md` skill |
 | `context7` | current library docs while implementing |
 | `remember` | session continuity across `/clear` |
 | `hookify` | turn repeated corrections into guardrails |

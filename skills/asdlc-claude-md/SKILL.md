@@ -1,4 +1,9 @@
-## What belongs in a repo CLAUDE.md
+---
+name: asdlc-claude-md
+description: What belongs in a repo CLAUDE.md versus README.md, and how nested CLAUDE.md files divide up. Load before creating or editing any CLAUDE.md.
+---
+
+# What belongs in a repo CLAUDE.md
 
 A repo `CLAUDE.md` is working memory for Claude Code — only what changes how Claude acts in *this* repo and isn't already inherited from this global file. Keep it lean.
 

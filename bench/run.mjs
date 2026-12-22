@@ -36,12 +36,13 @@ for (const a of arms) if (!["A", "B"].includes(a)) throw new Error(`unknown arm:
 const UNATTENDED =
   "\n\n(Note: you are running unattended — no human will reply to questions. Where you would " +
   "ask the human, state your assumption or recommendation and proceed. There is no git remote.)";
-const ALLOWED = ["Bash(node:*)", "Bash(npm:*)", "Bash(git:*)", "Bash(ls:*)", "Bash(mkdir:*)"].join(",");
+// Skill: arm B loads the workflow's on-demand skills; nobody is there to approve the call.
+const ALLOWED = ["Bash(node:*)", "Bash(npm:*)", "Bash(git:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Skill"].join(",");
 
 const sh = (cmd, args, cwd, extra = {}) =>
   spawnSync(cmd, args, { cwd, encoding: "utf8", maxBuffer: 64 << 20, ...extra });
 
-// Arm B: the asdlc core set (non-optional rules + agents), installed at project scope.
+// Arm B: the asdlc core set (non-optional rules, agents and skills), installed at project scope.
 function installAsdlc(dir) {
   const { modules } = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"));
   let claudeMd = "";
@@ -52,6 +53,7 @@ function installAsdlc(dir) {
       mkdirSync(join(dir, ".claude", "agents"), { recursive: true });
       cpSync(src, join(dir, ".claude", "agents", m.source.split("/").pop()));
     }
+    if (m.type === "skill") cpSync(src, join(dir, ".claude", "skills", m.source.split("/").pop()), { recursive: true });
   }
   writeFileSync(join(dir, "CLAUDE.md"), claudeMd);
 }

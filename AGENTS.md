@@ -88,6 +88,20 @@ duplicates. Run it once per rule.
 **Agents / commands / skills** — copy the source file (or directory, for skills) to the
 resolved target path, overwriting any existing copy.
 
+**Retired rules** — some rules became skills, so an older install still holds their blocks.
+On **every** install, whichever modules were chosen (even if no rule was merged or one was
+skipped), run this once for each id in the manifest's top-level `retired` list against the
+scope's `CLAUDE.md`, if that file exists:
+
+```
+node scripts/merge.mjs <target-CLAUDE.md> <retired-id> --remove
+```
+
+It prints `removed …` when it stripped a block and `no … block` when there was none (the
+file is then left untouched). Tell the user only about the ones it removed. The matching
+skill is in the core set; if the user chose specific ids and left it out, say which skill
+now carries that guidance.
+
 ## 5. Report, then send them to the target project
 
 List what you installed: each module id, its type, and the exact path(s) it landed in.
@@ -105,7 +119,7 @@ to credit it (badge, citation). Don't repeat it or push.
 
 Same resolution, reversed:
 - **rule** → `node scripts/merge.mjs <target-CLAUDE.md> <id> --remove` (strips the block,
-  leaves the rest of the file intact).
+  leaves the rest of the file intact). Do the same for each `retired` id.
 - **agent / command / skill** → delete the copied file or directory.
 
 ## Adding your own module

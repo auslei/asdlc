@@ -66,8 +66,8 @@ you frame the work is. This config encodes three habits that make the difference
 
 ## What's in it
 
-It installs as **one set**. The rules lean on each other (the workflow uses the docs
-layout, the release rules, the model choices, and both sub-agents), so you get all of
+It installs as **one set**. The parts lean on each other (the workflow uses the docs
+layout, the model choices, both sub-agents, and its on-demand skills), so you get all of
 them together. The only optional piece is `communication-style`, which is a personal
 preference about how Claude talks to you, not part of the workflow.
 
@@ -76,10 +76,10 @@ Inside this repo the set is kept as small files ("modules", listed in
 
 | Type | What it is | Installs to |
 |------|-----------|-------------|
-| `rule` | Markdown instructions (the workflow, release process, simplicity ladder, docs layout, …) | the scope's `CLAUDE.md` (merged block) |
+| `rule` | Always-on markdown instructions (the workflow, simplicity ladder, docs layout, model choices) | the scope's `CLAUDE.md` (merged block) |
 | `agent` | Claude Code sub-agents (`test-runner`, `section-implementer`) | `.claude/agents/` |
 | `command` | Slash commands (add your own) | `.claude/commands/` |
-| `skill` | Authored skills (`plugin-diet`) | `.claude/skills/` |
+| `skill` | Parts that load only when needed (`asdlc-brainstorm`, `asdlc-project`, `asdlc-ui`, `asdlc-release`, `asdlc-claude-md`), plus the `plugin-diet` utility | `.claude/skills/` |
 
 **`/plugin-diet`** is a utility, separate from the workflow. Every enabled plugin adds
 text to every session, whether you use it or not. Type `/plugin-diet` and it lists your
@@ -91,6 +91,19 @@ The flagship is the **development workflow** (`dev-workflow` rule): plan first,
 delegate by section, inner/outer test loops, confirm before merge — plus the
 companion rules it pulls in (`models-per-role`, `docs-layout`).
 
+**Rules stay small; skills load on demand.** Rules sit in every session and every
+sub-agent, so only the core loop lives there. Brainstorming, stack choice, UI design,
+releases, `CLAUDE.md` guidance and the project loop are skills. The workflow rule names
+the one to load when its moment comes, so they cost nothing the rest of the time.
+
+**Every request is sized first**, and the size picks the path:
+
+| Size | Meaning | Path |
+|------|---------|------|
+| **Fix** | A tweak, hotfix or mechanical edit | No plan, current branch |
+| **Feature** | One request, one area — the default | One plan, one branch: the feature loop below |
+| **Project** | Several distinct areas that could each ship alone | A roadmap you approve once, then the feature loop run for each feature, with a hand-over at each milestone |
+
 It works at two levels. The **project level** runs only when needed — a clear feature on
 a project that already has a stack goes straight to the **feature loop**, which every
 feature goes through:
@@ -99,14 +112,14 @@ feature goes through:
 flowchart TD
     subgraph PROJECT["Project level · once, only if needed"]
         direction LR
-        P1["💡 Brainstorm<br/>if the idea is fuzzy"] --> P2["🔍 Stack<br/>2–3 options · you pick"] --> P3[("📋 Backlog")]
+        P1["💡 Brainstorm<br/>if the idea is fuzzy"] --> P2["🔍 Stack<br/>2–3 options · you pick"] --> P3[("📋 Backlog<br/>or a roadmap, for a Project")]
     end
 
     subgraph LOOP["Feature loop · every feature"]
         direction TB
-        A["0 · Clarify<br/>motivation · goal · usage"] --> B{"Needs a plan?"}
-        B -->|"fix / tweak"| E
-        B -->|yes| C["1 · Plan<br/>+ acceptance criteria"]
+        A["0 · Size · clarify<br/>motivation · goal · usage"] --> B{"Size?"}
+        B -->|"fix"| E
+        B -->|"feature"| C["1 · Plan<br/>+ acceptance criteria"]
         C --> D["2 · Confirm · branch<br/>acceptance tests, failing"]
         D --> E["3–4 · Build by section<br/>sub-agents · own tests"]
         E --> G["5 · Verify<br/>full suite · code review"]
@@ -142,9 +155,16 @@ Around that loop, the Orchestrator keeps scope clean:
   items; step 0 sharpens one of them. A clear request skips brainstorming.
 - **Stack is chosen once.** A new project gets a short research doc and your pick; after
   that the stack isn't reopened unless you ask.
-- **One feature at a time.** A large request is split into features that ship
-  separately. The first gets a plan; the rest wait in `docs/backlog/`.
+- **One request, one plan.** A feature you describe is built end to end on one branch.
+  It is split only if you ask, or if it is sized as a Project.
 - **Merge between features.** It recommends merging each one before the next starts.
+- **Projects run to a milestone.** For a Project you approve one roadmap: the features,
+  their order, their acceptance criteria and the milestones. Features are then built and
+  merged into a project branch one after another, without stopping. At each milestone it
+  hands over, reports against the criteria, and asks about merging to `main`.
+- **It stops when it should.** Inside a Project it stops and reports if a criterion can't
+  be met, review findings remain after two rounds, the requirement turns out to be flawed,
+  a test would need weakening, or there's a data-loss or security risk.
 - **Unrelated asks are parked** in the backlog, unless you say "do it now".
 - **No overlapping plans.** If a new plan would overlap an unfinished one, it says so.
 - **The plan is testable.** Each plan lists acceptance criteria. Before any code is
@@ -187,7 +207,8 @@ Everything the workflow produces, and where it lives. The Orchestrator writes al
 
 | Artefact | Location | Created when |
 |----------|----------|--------------|
-| Plan + decisions + acceptance criteria | `docs/plans/` | Step 1, for any non-trivial change |
+| Plan + decisions + acceptance criteria | `docs/plans/` | Step 1, for every Feature |
+| Roadmap (features, order, criteria, milestones, status) | `docs/plans/<slug>-roadmap-<yyyymmdd>.md` | When a request is sized as a Project |
 | Finished plan | `docs/completed/` (renamed with the completion date) | When the work ships |
 | Release notes | `docs/releases/vX.Y.Z-<yyyymmdd>.md` | On each release |
 | Backlog items | `docs/backlog/` | Work that's scoped but not started — incl. later features of a split request, and asks parked mid-feature |
@@ -255,6 +276,7 @@ That's fine. When your content doesn't clash with a rule, it's kept in place:
 
 - **Your content stays put.** Each rule is added at the end, between `<!-- asdlc:<id> START/END -->` markers.
 - **Re-installing updates only the marked blocks.** Anything outside the markers is never touched.
+- **Upgrading an older install.** Three rules became skills (`production-releases`, `repo-claude-md-guidance`, `frontend-design`). Re-installing strips their old blocks from `CLAUDE.md` and installs the skills in their place.
 - **Uninstalling removes only the marked block.**
 
 When it *does* clash, the installer backs up and replaces instead (see below) — so nothing is silently merged or lost.
@@ -293,7 +315,7 @@ and host tools (`gh`, Node) are yours to remove separately; asdlc never installe
 ## Using it
 
 After installing, open your project in Claude Code and talk normally. There are no
-special commands — the rules decide what happens. Typical things to say:
+special commands for the workflow — the rules decide what happens. Typical things to say:
 
 | You say | What happens |
 |---|---|
@@ -301,13 +323,15 @@ special commands — the rules decide what happens. Typical things to say:
 | "Let's brainstorm features for…" | Brainstorm at any time; agreed ideas become backlog items |
 | "Add CSV export" (a clear feature) | Clarify → **plan with acceptance criteria**, you confirm → branch → acceptance tests written and failing → build → tests + review → it **asks you to merge** |
 | "Fix the typo in the login page" (small fix) | Done directly. No plan, no branch ceremony |
+| "Build the billing, the admin area and the mobile sync" (several distinct areas) | It suggests **Project** size. If you agree: one **roadmap** to approve → features built one after another on a project branch → it stops at each **milestone** and asks you to merge |
 | Something unrelated, mid-feature | **Parked** in `docs/backlog/`. Say "do it now" to override; it's then kept separate |
-| "Continue" / a new session | Picks up the active plan in `docs/plans/` from the first unfinished step |
+| "Continue" / a new session | Picks up the active plan or roadmap in `docs/plans/` from the first unfinished step |
 | "What's in the backlog?" / "Next feature" | Lists or starts the next backlog item |
 | "Cut a release" | Release notes + version tag; asks before pushing anything |
 
 **Where it stops to ask you** (everything else it decides, and tells you what it assumed):
-- confirming a plan and its acceptance criteria;
+- confirming a plan and its acceptance criteria — or, for a Project, the roadmap, once;
+- at each milestone of a Project;
 - picking a tech stack, or a UI design from mockups;
 - merging, pushing, and releasing;
 - deleting or weakening a test.
@@ -393,7 +417,7 @@ asdlc/
 ├── rules/             # the workflow, split into installable rule modules
 ├── agents/            # sub-agent definitions
 ├── commands/          # slash commands (add your own)
-└── skills/            # authored skills: plugin-diet (add your own here)
+└── skills/            # on-demand workflow skills (asdlc-*) + plugin-diet (add your own here)
 ```
 
 ## If you use it

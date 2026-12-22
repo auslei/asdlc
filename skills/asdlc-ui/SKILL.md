@@ -1,4 +1,11 @@
-## Frontend UI design
+---
+name: asdlc-ui
+description: Front-end and UI work — requirement gathering (motivation, goal, usability), design by selection from mockups, visual validation. Load when a feature touches a UI.
+---
+
+# Frontend UI design
+
+Part of the asdlc workflow. "Step" numbers refer to the development workflow rule.
 
 Applies to all front-end/UI work, on top of the general workflow. The Orchestrator owns these — they can't be delegated, because a sub-agent can't interview the Human (no live dialogue, no `AskUserQuestion`). Delegate only the codebase discovery that informs them (to `Explore`/`Plan`) when reads get heavy.
 

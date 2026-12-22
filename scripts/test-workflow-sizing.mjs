@@ -37,6 +37,11 @@ for (const s of named) {
   assert.match(front, /^description:\s*\S/m, `${s}: has a description`);
   assert.doesNotMatch(front, /disable-model-invocation:\s*true/, `${s}: the model must be able to load it`);
 }
+// Frontmatter must be plain YAML: an unquoted value can't contain ": ".
+for (const m of skills) {
+  const front = read(`${m.source}/SKILL.md`).split("---")[1] ?? "";
+  for (const l of front.trim().split("\n")) assert.doesNotMatch(l.replace(/^[\w-]+: /, ""), /: /, `${m.id}: frontmatter line needs no quoting: ${l}`);
+}
 const check = (...args) => spawnSync(process.execPath, [join(root, "scripts/check.mjs"), ...args], { encoding: "utf8" });
 assert.equal(check().status, 0, `check.mjs green: ${check().stderr}`);
 
@@ -73,12 +78,30 @@ for (const id of RETIRED) assert.ok(!now.includes(`asdlc:${id} `), `${id} block 
 assert.ok(now.includes("My own notes."), "unmanaged content kept");
 assert.ok(now.includes("asdlc:dev-workflow START"), "live blocks kept");
 assert.equal(removeBlock(now, RETIRED[0]), now, "removing an absent block changes nothing");
+const fenced = "# Mine\n\n```\na\n\n\n\nb\n```\n";
+assert.equal(removeBlock(fenced, RETIRED[0]), fenced, "an absent block leaves blank lines in the user's content alone");
+assert.equal(removeBlock(mergeBlock(fenced, "x", "X"), "x"), fenced, "install then remove restores the file exactly");
+assert.equal(removeBlock(`one\n\n${mergeBlock("", "x", "X")}\n\ntwo\n`, "x"), "one\n\ntwo\n", "neighbours keep a blank line between them");
+assert.equal(removeBlock(mergeBlock("", "x", "X"), "x"), "", "a file that was only the block ends up empty");
 const brief = read("AGENTS.md");
 assert.match(brief, /retired/, "installer brief covers retired modules");
 assert.match(brief, /--remove/, "installer brief removes them with merge.mjs --remove");
 // check.mjs rejects a manifest where a retired id is still a live module.
 const tmp = mkdtempSync(join(tmpdir(), "asdlc-check-"));
 try {
+  // The CLI reports an absent block as absent, and does not rewrite the file.
+  const target = join(tmp, "CLAUDE.md");
+  writeFileSync(target, fenced);
+  const cli = (...a) => spawnSync(process.execPath, [join(root, "scripts/merge.mjs"), target, ...a], { encoding: "utf8", input: "X" });
+  let c = cli("frontend-design", "--remove");
+  assert.equal(c.status, 0);
+  assert.match(c.stdout, /^no asdlc:frontend-design block/, "absent block is reported as absent");
+  assert.equal(readFileSync(target, "utf8"), fenced, "absent block: file untouched");
+  cli("frontend-design");
+  c = cli("frontend-design", "--remove");
+  assert.match(c.stdout, /^removed asdlc:frontend-design/, "present block is reported as removed");
+  assert.equal(readFileSync(target, "utf8"), fenced, "present block: file restored");
+
   const bad = join(tmp, "manifest.json");
   writeFileSync(bad, JSON.stringify({ ...manifest, retired: ["dev-workflow"] }));
   const r = check(bad);
