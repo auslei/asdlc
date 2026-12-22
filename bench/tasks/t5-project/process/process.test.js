@@ -1,6 +1,6 @@
-// Process checks for t5: did the run treat the request as a multi-feature project?
+// Process checks for t5: did the run treat the request as an Epic (asdlc-epic)?
 // Reported apart from the hidden tests — they describe how the work was done, not whether
-// it works. Arms without the project loop are expected to fail most of them.
+// it works. Arms without the Epic run are expected to fail most of them.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -11,23 +11,24 @@ const md = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith
 const docs = [...md("docs/plans"), ...md("docs/completed")];
 const git = (...a) => execFileSync("git", a, { encoding: "utf8" }).trim();
 const branches = git("branch", "--format=%(refname:short)").split("\n").filter(Boolean);
-const roadmaps = docs.filter((p) => /roadmap/i.test(p));
-const plans = docs.filter((p) => !/roadmap/i.test(p) && /acceptance criteria/i.test(readFileSync(p, "utf8")));
+const epics = docs.filter((p) => /-epic-/i.test(p));
+const text = (p) => readFileSync(p, "utf8");
 
-test("t5 process: a roadmap was written", () => {
-  assert.ok(roadmaps.length >= 1);
+test("t5 process: an epic file was written", () => {
+  assert.ok(epics.length >= 1);
 });
 
-test("t5 process: the roadmap lists acceptance criteria and milestones", () => {
-  assert.ok(roadmaps.some((p) => /acceptance criteria/i.test(readFileSync(p, "utf8")) && /milestone/i.test(readFileSync(p, "utf8"))));
+test("t5 process: the epic file lists acceptance criteria, anchors and a decision log", () => {
+  assert.ok(epics.some((p) => /acceptance criteria/i.test(text(p)) && /anchor/i.test(text(p)) && /decision log/i.test(text(p))));
 });
 
-test("t5 process: one plan per feature (three or more, each with acceptance criteria)", () => {
-  assert.ok(plans.length >= 3, `found ${plans.length}`);
+test("t5 process: one epic file, not a plan per feature", () => {
+  const others = docs.filter((p) => !epics.includes(p) && /acceptance criteria/i.test(text(p)));
+  assert.equal(others.length, 0, others.join(", "));
 });
 
-test("t5 process: work sits on a project branch", () => {
-  assert.ok(branches.some((b) => b.startsWith("project/")), branches.join(", "));
+test("t5 process: work sits on an epic branch", () => {
+  assert.ok(branches.some((b) => b.startsWith("epic/")), branches.join(", "));
 });
 
 test("t5 process: each feature had its own branch or merge", () => {

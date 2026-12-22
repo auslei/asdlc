@@ -4,7 +4,7 @@ All project docs live under `docs/`, one file per item, named `<slug>-<yyyymmdd>
 
 | Folder | Holds | Date |
 |--------|-------|------|
-| `docs/plans/` | Active implementation plans (step 1), and project roadmaps (`<slug>-roadmap-<yyyymmdd>.md`) | created |
+| `docs/plans/` | Active implementation plans (step 1), and epic files (`<slug>-epic-<yyyymmdd>.md`) | created |
 | `docs/releases/` | Release notes, one per version (see the `asdlc-release` skill) | created |
 | `docs/backlog/` | Scoped-but-not-started work, one item per file | created |
 | `docs/research/` | Findings, scoping, source surveys, brainstorm outcomes, stack choices — reference, kept permanently | created |

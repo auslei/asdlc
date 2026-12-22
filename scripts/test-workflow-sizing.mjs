@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Acceptance tests for workflow sizing (docs/plans/workflow-sizing-20261222.md). Run: node scripts/test-workflow-sizing.mjs
+// Acceptance tests for workflow sizing (docs/completed/workflow-sizing-20261223.md). Run: node scripts/test-workflow-sizing.mjs
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

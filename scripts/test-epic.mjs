@@ -25,7 +25,8 @@ assert.match(workflow, /`epic\/\*` branch/, "the skill trigger names epic branch
 
 // 3. The skill: epic file, pre-flight, anchors, delegated builds, branch-only, one hand-over.
 assert.ok(existsSync(join(root, "skills/asdlc-epic/SKILL.md")), "skills/asdlc-epic/SKILL.md exists");
-const epic = read("skills/asdlc-epic/SKILL.md");
+// Whitespace is collapsed so a line wrap in the skill can't break a phrase match.
+const epic = read("skills/asdlc-epic/SKILL.md").replace(/\s+/g, " ");
 assert.match(epic, /docs\/plans\/<slug>-epic-<yyyymmdd>\.md/, "epic file location");
 for (const part of [/scope/i, /in order/i, /depends on/i, /status/i, /acceptance criteria/i, /shared shapes/i, /anchors/i, /decision log/i])
   assert.match(epic, part, `epic file holds ${part}`);
@@ -33,7 +34,7 @@ assert.match(epic, /pre-flight/i, "has a pre-flight");
 assert.match(epic, /permission/i, "pre-flight checks permissions");
 assert.match(epic, /approves? (it|the epic file) once/i, "one approval");
 assert.match(epic, /`epic\/<slug>`/, "epic branch");
-assert.match(epic, /fail for the right reason[^.]*commit/i, "anchors are committed failing before the run");
+assert.match(epic, /fail for the\s+right reason[^.]*commit/i, "anchors are committed failing before the run");
 assert.match(epic, /never edits? an anchor/i, "the run never edits an anchor");
 assert.match(epic, /pending anchors/i, "pending-anchors rule");
 assert.match(epic, /always delegate/i, "each feature's build is always delegated");

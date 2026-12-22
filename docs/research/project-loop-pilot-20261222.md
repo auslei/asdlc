@@ -1,4 +1,4 @@
-From: docs/plans/workflow-sizing-20261222.md (criterion 8, benchmark form).
+From: docs/completed/workflow-sizing-20261223.md (criterion 8, benchmark form).
 
 # Project loop pilot — three-arm benchmark (2026-12-22)
 
