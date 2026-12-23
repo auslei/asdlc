@@ -45,4 +45,4 @@ No difference in behaviour. All 6 runs looked, asked which bug, and changed noth
 - Total spend about $10.50, including the discarded pilot.
 
 ## Recommendation
-Make the plan confirmation harder to skip, then rerun this benchmark: `docs/backlog/confirm-plan-reliably-20261223.md`.
+Make the plan confirmation harder to skip, then rerun this benchmark: `docs/research/confirm-plan-benchmark-20261223.md`.

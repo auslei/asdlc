@@ -51,7 +51,8 @@ conversation you'd have had *after* a wrong build, moved to *before* it.
 
 **Does it pay back? Measured once, on a small task: partly.** asdlc got it right
 on the first try in 2 of 3 runs; plain Claude Code in 0 of 3. Both got there in the end.
-asdlc needed the Human just as often, and cost about 2.5× as much. [Details below](#starting-from-a-vague-prompt-v1-v2).
+asdlc needed the Human just as often, and cost about 2.5× as much. After a later fix, asdlc
+was right on the first try in 10 of 10 runs. [Details below](#starting-from-a-vague-prompt-v1-v2).
 
 ## Why this exists
 
@@ -338,7 +339,7 @@ special commands for the workflow — the rules decide what happens. Typical thi
 |---|---|
 | "I want to build an app that…" (fuzzy idea, new project) | **Brainstorm** → features written to `docs/backlog/` → **stack options**, you pick one → the first feature starts |
 | "Let's brainstorm features for…" | Brainstorm at any time; agreed ideas become backlog items |
-| "Add CSV export" (a clear feature) | Clarify → **plan with acceptance criteria**, you confirm → branch → acceptance tests written and failing → build → tests + review → it **asks you to merge** |
+| "Add CSV export" (a clear feature) | Clarify → **plan with acceptance criteria**, it stops until you say yes → branch → acceptance tests written and failing → build → tests + review → it **asks you to merge** |
 | "Fix the typo in the login page" (small fix) | Done directly. No plan, no branch ceremony |
 | "Build the billing, the admin area and the mobile sync" (several distinct areas) | It suggests **Epic** size. If you agree: one sitting to settle the **epic file** and its anchored tests → features built one after another on an epic branch while you are away → **one hand-over**, and it asks you to merge |
 | Something unrelated, mid-feature | **Parked** in `docs/backlog/`. Say "do it now" to override; it's then kept separate |
@@ -448,8 +449,11 @@ after a delivery. Three runs each:
   before any code, and the first try was right.
 - **Not gained:** the Human was needed just as often, and it cost more. On an app this small, redoing the work is
   cheaper than planning it.
-- **A fault in asdlc:** in 1 run of 3 it skipped its own "confirm the plan" step and got the
-  same two things wrong. [Fix planned](docs/backlog/confirm-plan-reliably-20261223.md).
+- **A fault in asdlc, since fixed:** in 1 run of 3 it skipped its own "confirm the plan" step
+  and got the same two things wrong. The rule now says to stop and wait. In 10 new runs it
+  waited 10 times out of 10 and was right on the first try 10 times out of 10 (mean 2.8 min,
+  $0.96; plain Claude Code was not rerun).
+  [Write-up](docs/research/confirm-plan-benchmark-20261223.md).
 - **No difference** on "let's fix some issue bug" with no bug in mind: every run looked,
   asked, and changed nothing.
 

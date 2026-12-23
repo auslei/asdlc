@@ -33,3 +33,14 @@ About $16 in total, and roughly 45 minutes of running. The backlog suggested 5 r
 
 ## Order
 Branch, failing check, rule edit, check scripts, code review, benchmark, README and write-up. Then I ask you about merging and reinstalling globally.
+
+## Outcome
+- [x] New check script failed on the old rule, passes on the new one.
+- [x] All 10 check scripts pass; rules total 17,452 characters.
+- [x] 10 of 10 `v1-due-dates` runs showed the plan and waited.
+- [x] `t2-feature`, unattended, built without waiting.
+- Code review, one round: 3 findings, all fixed and covered by the checks where they changed the stop.
+
+**Deviations:** added after review: the Human's yes is recorded in the plan file, and only a plan with that record is resumed in a later session. More text than the transcripts aside was trimmed (repeats in steps 0, 1, 2 and 6).
+
+Results: docs/research/confirm-plan-benchmark-20261223.md
