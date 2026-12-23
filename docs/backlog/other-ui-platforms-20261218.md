@@ -1,4 +1,4 @@
-From: session discussion (2026-12-18). Independent of other items. The frontend rule became the `asdlc-ui` skill in docs/completed/workflow-sizing-20261223.md.
+From: session discussion (2026-12-18). Independent of other items. The UI rules live in `rules/dev-workflow.md` (steps 0 and 5) since docs/plans/fold-ui-install-tool-20261223.md.
 
 # Visual checks for non-web UIs
 
@@ -14,4 +14,4 @@ From: session discussion (2026-12-18). Independent of other items. The frontend 
 
 **Open points:**
 - Which tools to depend on (Xcode simulator, Android emulator, computer-use) and how SETUP.md installs them.
-- This belongs in the `asdlc-ui` skill once that exists.
+- This belongs in `dev-workflow` step 5, kept to a line or two — the always-on rules have a size budget.

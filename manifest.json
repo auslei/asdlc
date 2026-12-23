@@ -18,7 +18,7 @@
       "title": "Development workflow",
       "description": "Size the request (fix, feature, epic), plan first, delegate by section, inner/outer test loops, confirm before merge. The backbone workflow; names the on-demand skills to load.",
       "source": "rules/dev-workflow.md",
-      "requires": ["models-per-role", "docs-layout", "asdlc-brainstorm", "asdlc-epic", "asdlc-ui"],
+      "requires": ["models-per-role", "docs-layout", "asdlc-brainstorm", "asdlc-epic"],
       "recommends": ["test-runner", "section-implementer", "asdlc-release", "asdlc-claude-md"],
       "defaultScope": "global"
     },
@@ -95,15 +95,6 @@
       "defaultScope": "global"
     },
     {
-      "id": "asdlc-ui",
-      "type": "skill",
-      "title": "Frontend UI design",
-      "description": "Requirement gathering for UI, design-by-selection, visual validation via claude-in-chrome. Extends dev-workflow step 0; loaded when a feature touches a UI.",
-      "source": "skills/asdlc-ui",
-      "requires": ["dev-workflow"],
-      "defaultScope": "global"
-    },
-    {
       "id": "asdlc-release",
       "type": "skill",
       "title": "Production releases",
@@ -123,5 +114,5 @@
     }
   ],
   "retired": ["production-releases", "repo-claude-md-guidance", "frontend-design"],
-  "retiredSkills": ["asdlc-project"]
+  "retiredSkills": ["asdlc-project", "asdlc-ui"]
 }

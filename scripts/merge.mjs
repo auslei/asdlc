@@ -9,7 +9,8 @@
 // truth for the format), replaces an existing block in place, appends if absent, and
 // creates the file if missing. --remove strips the block and leaves the rest intact;
 // if there is no such block it says so and does not write.
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 // Credit that travels with every installed block (MIT asks copies to keep the notice).
 export const SOURCE_LINE = "<!-- asdlc by Anthony Sun (anthonysun.ai) · MIT · https://github.com/auslei/asdlc -->";
@@ -34,7 +35,9 @@ export function removeBlock(text, id) {
 }
 
 // --- CLI (skipped when imported by the test) ---
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Compared as real paths: a symlinked checkout or a path with spaces must still run.
+const isMain = () => { try { return fileURLToPath(import.meta.url) === realpathSync(process.argv[1]); } catch { return false; } };
+if (isMain()) {
   const [file, id, flag] = process.argv.slice(2);
   if (!file || !id) {
     console.error("usage: merge.mjs <targetFile> <id> [--remove]   (content on stdin)");
