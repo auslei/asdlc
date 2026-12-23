@@ -1,5 +1,7 @@
 # Make "confirm the plan" reliable
 
+Outcome (2026-12-23): shipped. asdlc showed its plan and waited in 10 of 10 benchmark runs (2 of 3 before). Follow-up: docs/backlog/faster-feature-20261223.md.
+
 From: docs/research/vague-prompt-benchmark-20261223.md (finding 3). Approved by the Human 2026-12-23, including the benchmark spend.
 
 **Motivation:** in 1 of 3 benchmark runs, asdlc built before you had seen its plan, and got it wrong.

@@ -1,4 +1,4 @@
-From: docs/plans/confirm-plan-20261223.md (later docs/completed/)
+From: docs/completed/confirm-plan-20261223.md
 
 # Does asdlc now wait for a yes before building?
 
