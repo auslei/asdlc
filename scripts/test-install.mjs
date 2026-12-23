@@ -3,7 +3,7 @@
 // Run: node scripts/test-install.mjs
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -110,6 +110,46 @@ try {
   assert.notEqual(run("--project", join(tmp, "nope")).status, 0, "refuses a project path that does not exist");
   assert.notEqual(run("--global", "no-such-module").status, 0, "refuses an unknown id");
   assert.notEqual(run().status, 0, "needs a scope");
+
+  // Review round 1.
+  // --replace with one named id keeps the other installed blocks (refreshed), drops only the user's text.
+  const p3 = join(tmp, "p3");
+  mkdirSync(p3);
+  assert.equal(run("--project", p3).status, 0);
+  const full = blocks(readFileSync(join(p3, "CLAUDE.md"), "utf8")).sort();
+  writeFileSync(join(p3, "CLAUDE.md"), readFileSync(join(p3, "CLAUDE.md"), "utf8") + "\nMy pasted rule.\n");
+  r = run("--project", p3, optionalRule.id, "--replace");
+  assert.equal(r.status, 0, r.stderr);
+  md = readFileSync(join(p3, "CLAUDE.md"), "utf8");
+  assert.deepEqual(blocks(md).sort(), [...full, optionalRule.id].sort(), "--replace with an id keeps every installed block");
+  assert.ok(!md.includes("My pasted rule."), "and still drops the unmanaged text");
+  // Two backups in the same second both keep the timestamp.
+  writeFileSync(join(p3, "CLAUDE.md"), md + "\nmore\n");
+  assert.equal(run("--project", p3, "--replace").status, 0);
+  for (const b of backups(p3)) assert.match(b, /^CLAUDE\.md\.bak-\d{14}(-\d+)?$/, `backup name keeps its timestamp: ${b}`);
+  assert.equal(backups(p3).length, 2, "two backups, neither overwritten");
+  // A retired block with no END marker is reported as stuck, not as removed.
+  const p4 = join(tmp, "p4");
+  mkdirSync(p4);
+  writeFileSync(join(p4, "CLAUDE.md"), `<!-- asdlc:${manifest.retired[0]} START -->\nold, END line deleted by hand\n`);
+  r = run("--project", p4);
+  assert.match(r.stdout, new RegExp(`WARNING\\s+retired rule block ${manifest.retired[0]}`), "a broken retired block is flagged");
+  assert.doesNotMatch(r.stdout, new RegExp(`removed\\s+retired rule block ${manifest.retired[0]}`), "and not reported as removed");
+  // A skills directory that is really the checkout's own is refused before anything is written.
+  const p5 = join(tmp, "p5");
+  mkdirSync(join(p5, ".claude"), { recursive: true });
+  symlinkSync(join(root, "skills"), join(p5, ".claude/skills"));
+  r = run("--project", p5);
+  assert.notEqual(r.status, 0, "refuses to install a skill onto its own source");
+  assert.ok(!existsSync(join(p5, "CLAUDE.md")), "and wrote nothing first");
+  assert.ok(existsSync(join(root, "skills/asdlc-epic/SKILL.md")), "the source skill is still there");
+  // The CLI runs when the checkout is reached through a symlink.
+  symlinkSync(root, join(tmp, "link"));
+  const viaLink = spawnSync(process.execPath, [join(tmp, "link/scripts/install.mjs"), "--project", p4, "--dry-run"], { encoding: "utf8", env: { ...process.env, CLAUDE_CONFIG_DIR: cfg } });
+  assert.match(viaLink.stdout, /Dry run/, "install.mjs runs through a symlinked path");
+  const trig = (...a) => spawnSync(process.execPath, [join(root, "scripts/check-skill-triggers.mjs"), ...a], { encoding: "utf8" });
+  assert.notEqual(trig("--only", "bogus").status, 0, "an unknown --only is an error, not a pass");
+  assert.notEqual(trig("--list", "--model").status, 0, "an option without its value is an error");
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

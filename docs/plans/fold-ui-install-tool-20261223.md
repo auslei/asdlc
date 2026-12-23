@@ -58,4 +58,5 @@ Status: approved 2026-12-23 (UI fold and trigger check by name; the install tool
 `test-workflow-sizing.mjs` asserts `asdlc-ui` is a skill and holds "Design by selection" and the three-part preamble; `test-epic.mjs` asserts `retiredSkills` is exactly `["asdlc-project"]`. Those move with this plan: the same content is asserted in `dev-workflow`, and the retired list gains `asdlc-ui`. Nothing is dropped.
 
 ## Deviations
-None yet.
+- **Review round 1 hardened the tools.** `install.mjs`: checks every source before the first write and writes `CLAUDE.md` last, so a failed run changes nothing; refuses to copy a skill onto its own source (a symlinked `skills/` directory); `--replace` with named ids keeps the other installed blocks; backups in the same second keep their timestamp; a retired block with no END marker is flagged, not reported as removed; refreshed modules get their dependencies. All three scripts now run through a symlinked or space-containing path (the old check silently did nothing). `check-skill-triggers.mjs` reports a failed `claude` run as a failed run, not as a skill that did not load, and rejects an unknown `--only`.
+- **The benchmark drops a fixture's own `CLAUDE.md` before installing,** as it did before it used the tool.

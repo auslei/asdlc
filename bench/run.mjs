@@ -9,7 +9,7 @@
 //
 // --dry skips Claude: it measures the untouched fixture (hidden tests should fail).
 // Runs live outside the repo and outside /tmp — see the plan for why.
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, existsSync, statSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
@@ -62,7 +62,11 @@ function prevRoot() {
 // The asdlc core set from `root`, at project scope — through the same tool users install
 // with (scripts/install.mjs), so the benchmark tests what they get. Arm P reads an older
 // manifest and its files with today's tool. No global config is read or written.
-const installAsdlc = (dir, root) => install({ root, scope: "project", target: dir, configDir: join(dir, ".no-global") });
+// A fixture's own CLAUDE.md is dropped first, as before: the arm gets asdlc's rules only.
+const installAsdlc = (dir, root) => {
+  rmSync(join(dir, "CLAUDE.md"), { force: true });
+  return install({ root, scope: "project", target: dir, configDir: join(dir, ".no-global") });
+};
 
 // Every *.test.* file under dir, skipping .git, node_modules and the hidden tests.
 function testFiles(dir) {

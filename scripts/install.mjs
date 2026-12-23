@@ -14,7 +14,7 @@
 // Rules merge into CLAUDE.md as marked blocks (merge.mjs); agents, commands and skills are
 // copied. Retired rule blocks are stripped and retired skill directories deleted. A
 // CLAUDE.md that is about to change is backed up first, as CLAUDE.md.bak-<timestamp>.
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,15 +49,25 @@ export function install({ root = here, scope, target, ids = [], all = false, dry
   // What to install.
   for (const id of ids) if (!byId.has(id)) throw new Error(`unknown module: ${id}`);
   const chosen = new Set(ids.length ? ids : manifest.modules.filter((m) => all || !m.optional).map((m) => m.id));
+  // Refresh what is already there: everything installed when no ids are named; and under
+  // --replace every installed rule, or rebuilding the file would drop its block.
+  const refreshed = [];
+  for (const m of manifest.modules) {
+    const present = m.type === "rule" ? hasBlock(before, m.id) : existsSync(dest(m));
+    if (!chosen.has(m.id) && present && (!ids.length || (replace && m.type === "rule"))) { chosen.add(m.id); refreshed.push(m.id); }
+  }
   const pulled = [];
   for (const id of chosen)
     for (const dep of [...(byId.get(id).requires ?? []), ...(byId.get(id).recommends ?? [])])
       if (!chosen.has(dep)) { chosen.add(dep); pulled.push(dep); } // a Set visits ids added mid-loop
-  const refreshed = [];
-  if (!ids.length)
-    for (const m of manifest.modules)
-      if (!chosen.has(m.id) && (m.type === "rule" ? hasBlock(before, m.id) : existsSync(dest(m)))) { chosen.add(m.id); refreshed.push(m.id); }
   const modules = manifest.modules.filter((m) => chosen.has(m.id));
+  // Check everything before the first write, so a bad request changes nothing.
+  for (const m of modules) {
+    const src = join(root, m.source);
+    if (!existsSync(src)) throw new Error(`${m.id}: source not found: ${src}`);
+    if (m.type !== "rule" && existsSync(dest(m)) && realpathSync(dest(m)) === realpathSync(src))
+      throw new Error(`${dest(m)} is the asdlc checkout's own ${m.source} (a symlink?) — installing would overwrite the source`);
+  }
 
   // CLAUDE.md: merge rules, strip retired blocks.
   const out = [];
@@ -65,24 +75,21 @@ export function install({ root = here, scope, target, ids = [], all = false, dry
   const mine = unmanaged(before);
   let after = replace ? "" : before;
   for (const m of modules.filter((m) => m.type === "rule")) after = mergeBlock(after, m.id, readFileSync(join(root, m.source), "utf8"));
-  const stripped = (manifest.retired ?? []).filter((id) => hasBlock(after, id));
-  for (const id of stripped) after = removeBlock(after, id);
+  const stripped = [], stuck = [];
+  for (const id of (manifest.retired ?? []).filter((id) => hasBlock(before, id))) {
+    const next = removeBlock(after, id);
+    if (replace || next !== after) stripped.push(id); else stuck.push(id); // stuck: a START marker with no END
+    after = next;
+  }
 
   say(`${dryRun ? "Dry run — nothing written. Would install" : "Installed"} into ${scope === "global" ? configDir : target} (${scope}):`);
-  if (after !== before) {
-    if (before && !dryRun) {
-      let bak = `${claudeMd}.bak-${new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)}`;
-      for (let n = 1; existsSync(bak); n++) bak = bak.replace(/(-\d+)?$/, `-${n}`); // never clobber a backup
-      copyFileSync(claudeMd, bak);
-      say(`  backup   ${bak}`);
-    }
-    if (!dryRun) { mkdirSync(dirname(claudeMd), { recursive: true }); writeFileSync(claudeMd, after); }
-  }
   for (const m of modules.filter((m) => m.type === "rule")) say(`  rule     ${m.id} → ${claudeMd}`);
   if (after === before) say(`  (${claudeMd} already up to date)`);
   for (const id of stripped) say(`  removed  retired rule block ${id}`);
+  for (const id of stuck) say(`  WARNING  retired rule block ${id} has a START marker but no END — remove it by hand`);
 
-  // Files: agents, commands, skills.
+  // Files first — agents, commands, skills — and CLAUDE.md last, so the rules never name
+  // a skill that failed to copy.
   for (const m of modules.filter((m) => m.type !== "rule")) {
     if (!dryRun) {
       mkdirSync(dirname(dest(m)), { recursive: true });
@@ -96,6 +103,18 @@ export function install({ root = here, scope, target, ids = [], all = false, dry
     if (!existsSync(old)) continue;
     if (!dryRun) rmSync(old, { recursive: true, force: true });
     say(`  removed  retired skill ${id} (${old})`);
+  }
+
+  if (after !== before && !dryRun) {
+    if (before) {
+      const base = `${claudeMd}.bak-${new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)}`;
+      let bak = base;
+      for (let n = 1; existsSync(bak); n++) bak = `${base}-${n}`; // never clobber a backup
+      copyFileSync(claudeMd, bak);
+      say(`  backup   ${bak}`);
+    }
+    mkdirSync(dirname(claudeMd), { recursive: true });
+    writeFileSync(claudeMd, after);
   }
 
   if (pulled.length) say(`Pulled in (required or recommended): ${pulled.join(", ")}`);
@@ -118,7 +137,7 @@ export function install({ root = here, scope, target, ids = [], all = false, dry
 }
 
 // --- CLI (skipped when imported) ---
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   const args = process.argv.slice(2);
   const flag = (name) => { const i = args.indexOf(name); if (i === -1) return false; args.splice(i, 1); return true; };
   const opts = { all: flag("--all"), dryRun: flag("--dry-run"), replace: flag("--replace") };
