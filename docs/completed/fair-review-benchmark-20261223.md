@@ -1,5 +1,7 @@
 From: docs/research/confirm-plan-benchmark-20261223.md and the README's "not like for like" note. Approved by the Human 2026-12-23, including up to about $15 of runs.
 
+Outcome (2026-12-23): shipped. Right on the first try: asdlc 5 of 5, plain 0 of 5, plain with a review 0 of 5. Mean cost $0.93, $0.51 and $0.82.
+
 # A fairer benchmark: plain Claude Code with a review
 
 **Motivation:** asdlc runs a code review and plain Claude Code didn't, so the cost comparison mixes two things.

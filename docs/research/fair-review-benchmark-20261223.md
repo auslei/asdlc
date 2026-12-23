@@ -1,4 +1,4 @@
-From: docs/plans/fair-review-benchmark-20261223.md (later docs/completed/)
+From: docs/completed/fair-review-benchmark-20261223.md
 
 # asdlc against plain Claude Code with a review
 
