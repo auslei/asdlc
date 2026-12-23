@@ -3,14 +3,32 @@
 [![Built with asdlc](https://img.shields.io/badge/built%20with-asdlc-6d28d9)](https://github.com/auslei/asdlc)
 
 A full software lifecycle framework for Claude Code, from minor bug fixes to whole epics. It
-comes as small modules. Instead of copying one giant global `CLAUDE.md` onto every machine, you clone this repo and **ask Claude Code to install the pieces you want, where
-you want them** — a single project, or globally.
+comes as small modules. Instead of copying one giant global `CLAUDE.md` onto every machine,
+you clone this repo and **ask Claude Code to install it where you want it** — a single
+project, or globally.
 
 <p align="center">
   <img src="assets/workflow.svg" alt="The asdlc workflow: Brainstorm and Stack once per project, then for every feature Scope, Tests first, Build, Verify, Ship, and back to the next feature from the backlog. An Epic runs that loop for several features between one pre-flight and one hand-over." width="100%">
 </p>
 
 > Background and the thinking behind it: [anthonysun.ai/how-i-build](https://anthonysun.ai/how-i-build).
+
+## Every step leaves a record
+
+The work is tracked in plain files in your repo, next to the code and versioned with it:
+
+| Record | Answers | Where |
+|---|---|---|
+| **Backlog** | What's next, and why? | `docs/backlog/` |
+| **Research** | What did we compare, and what did we pick? | `docs/research/` |
+| **Plans** and epic files | What are we building, what was decided, and when is it done? | `docs/plans/` |
+| **Completed work** | What shipped, and how was it checked? | `docs/completed/` |
+| **Release notes** and version tags | What changed, and what is live now? | `docs/releases/`, git tags |
+
+Each file names where it came from, so you can trace a change from idea to release. A new
+session picks up from the plan file, not from memory. This repo works the same way: browse
+its [backlog](docs/backlog), [research](docs/research) and [completed plans](docs/completed).
+[Full list of what it creates](#what-it-creates-in-your-project).
 
 ## Results at a glance
 
