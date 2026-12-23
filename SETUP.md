@@ -1,8 +1,7 @@
 # Setup
 
-asdlc ships as plain files and depends on **no third-party plugins**. A few workflow
-steps do invoke tooling that's packaged with Claude Code (its official marketplace or
-built in) — that's fine, since asdlc only targets Claude Code. This page lists what to
+asdlc ships as plain files and depends on **no plugins**. A few workflow steps do invoke
+tooling that's built into Claude Code — that's fine, since asdlc only targets Claude Code. This page lists what to
 set up, and in what order, before you install.
 
 ## Dependencies & install order
@@ -14,10 +13,10 @@ Set these up **before** installing asdlc, top to bottom:
 | **Node.js** | host tool | `scripts/install.mjs` (install) + `scripts/check.mjs` (manifest) | your package manager |
 | **git** | host tool | `dev-workflow` branching, the `asdlc-release` skill | your package manager |
 | **`gh`** (authenticated) | host tool | release + PR steps | install, then `gh auth login` |
-| **`code-review`** | Claude plugin (official marketplace) | `dev-workflow` step 5 runs `/code-review` | `/plugin install code-review@claude-plugins-official` |
+| **`/code-review`** | built into current Claude Code | `dev-workflow` step 5 | nothing to install; update Claude Code if the command is missing |
 | **claude-in-chrome** | built into Claude Code, opt-in | UI visual check at step 5 — **UI projects only** | see below |
 
-Order: host tools (Node, git, `gh`) → the `code-review` plugin → install asdlc → opt into
+Order: host tools (Node, git, `gh`) → install asdlc → opt into
 claude-in-chrome if you do front-end work. Everything else is optional (see **Optional
 plugins**).
 
@@ -51,8 +50,8 @@ headless browser automation for the same visual check.
 
 ## Optional plugins
 
-Genuinely optional — the workflow runs without them, but these pair with it. The
-`code-review` plugin and claude-in-chrome are **not** here; they're in **Dependencies &
+Genuinely optional — the workflow runs without them, but these pair with it. `/code-review`
+and claude-in-chrome are **not** here; they're in **Dependencies &
 install order** above because the rules invoke them directly. Install:
 
 ```bash
@@ -81,7 +80,7 @@ Plugins and marketplaces live in `settings.json`:
 
 ```json
 {
-  "enabledPlugins": { "code-review@claude-plugins-official": true },
+  "enabledPlugins": { "github@claude-plugins-official": true },
   "extraKnownMarketplaces": {
     "my-marketplace": { "source": { "source": "github", "repo": "owner/repo" } }
   }

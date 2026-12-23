@@ -26,12 +26,14 @@ asdlc ([how it's tested](#does-it-work-benchmark)):
 | Unrelated bug spotted mid-feature | Not mentioned | **Parked in the backlog**, kept out of the feature |
 | Changes kept separate | Everything on `main`, uncommitted | **One branch per feature**, fix committed on its own |
 | Hidden acceptance tests passed | All | All |
-| Separate code review before finishing | No, unless you ask | **Yes, every feature** |
-| Time | 1× | **2.5–5× slower**, code review included |
+| Code review before finishing | **Not by default** — only if you ask | **Built in for every feature**, and confirmed findings get fixed |
+| Time, small feature (mean of 5 runs) | 1.6 min; 2.3 min if you ask for a review | **2.5 min**, review included — about 1.6× |
+| Time, larger change (1 run, one plan) | 2.4 min, no review | **6.8 min**, review included — about 2.8× |
 
 **The trade:** asdlc spends more time up front to ship less code, more tests, and work you
-can review and trace. For a one-line fix, plain Claude Code is enough. Small pilot (one run
-per task); details and limits below.
+can review and trace. The times aren't like for like: asdlc's include a code review that plain
+Claude Code skips by default. For a one-line fix, plain Claude Code is enough. These are small
+tests, mostly one run per task; details and limits below.
 
 **What the up-front time is for: fewer revisions.** Most rework comes from building the
 wrong thing, not building it badly. asdlc moves the decisions to the start, where they're
@@ -270,9 +272,9 @@ node scripts/install.mjs --global               # install the core set into ~/.c
 node scripts/install.mjs --project ~/dev/my-app # or into one project
 ```
 
-First set up the dependencies — Node, git, `gh`, and the `code-review` plugin — in the
-order given in **[`SETUP.md`](SETUP.md)**. asdlc needs no third-party plugins; the few
-tools the rules invoke all ship with Claude Code.
+First set up the dependencies — Node, git and `gh` — in the order given in
+**[`SETUP.md`](SETUP.md)**. asdlc needs no plugins; the few Claude Code tools the rules
+invoke, such as `/code-review`, ship with it.
 
 ```bash
 git clone https://github.com/auslei/asdlc.git && cd asdlc
@@ -380,9 +382,11 @@ rejected options, acceptance criteria, and how it was verified.
 ## Does it work? (benchmark)
 
 `bench/` holds an A/B test. Each task starts from the same project and the same prompt,
-runs once through plain Claude Code (no rules) and once with asdlc installed, on the same
-model. **Hidden tests, written and checked before any run**, judge the result — neither
+runs through plain Claude Code (no rules) and through asdlc, on the same model. Some tests add
+a third setup, such as plain Claude Code told to review its work. **Hidden tests, written and checked before any run**, judge the result — neither
 side ever sees them.
+
+The first four tasks ran on 2026-12-18, once per setup:
 
 | Task | What it tests | Plain | asdlc |
 |---|---|---|---|
@@ -401,8 +405,13 @@ side ever sees them.
   makes its work organised and traceable.
 
 **What it costs**
-- **2.5–5× the time** per task (t1 4.6×, t2 2.6×, t3 5.1×, t4 2.9×) — more turns planning,
-  testing and reviewing. On a Max plan that's usage, not money.
+- **2.5–5× the time in these first runs** (t1 4.6×, t2 2.6×, t3 5.1×, t4 2.9×) — more turns
+  planning, testing and reviewing. Plain Claude Code did no separate code review; asdlc's time
+  includes it. On a Max plan that's usage, not money.
+- **The rules have changed since.** A small fix now skips the plan and the review: later asdlc
+  runs of t1 took 0.5 to 1.5 min, against 3.2 here. In the latest small-feature test asdlc took
+  about 1.6× the time ([table](#results-at-a-glance)). t3 has not been rerun, and plain Claude
+  Code was not rerun on t1–t4.
 - No extra cost from the project level on ordinary features: a rerun of t2 took 3.2 min
   vs 3.4 before it was added.
 
