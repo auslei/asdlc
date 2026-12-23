@@ -32,7 +32,7 @@ asdlc ([how it's tested](#does-it-work-benchmark)):
 can review and trace. For a one-line fix, plain Claude Code is enough. Small pilot (one run
 per task); details and limits below.
 
-**Why the up-front time pays back: fewer revisions.** Most rework comes from building the
+**What the up-front time is for: fewer revisions.** Most rework comes from building the
 wrong thing, not building it badly. asdlc moves the decisions to the start, where they're
 cheap:
 
@@ -47,9 +47,11 @@ cheap:
 In the t4 run, that's what happened: plain Claude Code guessed and built 654 lines;
 asdlc wrote down the options and its picks — a brainstorm, a stack choice, a 5-item backlog,
 a plan with acceptance criteria — and built the core feature. Those docs are the
-conversation you'd have had *after* a wrong build, moved to *before* it. (The benchmark
-runs unattended, so it doesn't yet measure revision rounds — that's
-[next](docs/backlog/measure-revisions-20261218.md).)
+conversation you'd have had *after* a wrong build, moved to *before* it.
+
+**Does it pay back? Measured once, on a small task: partly.** asdlc was right on the first
+delivery in 2 runs of 3; plain Claude Code never was. But it stopped the Human just as
+often and cost about 2.5×. [Details below](#starting-from-a-vague-prompt-v1-v2).
 
 ## Why this exists
 
@@ -428,18 +430,37 @@ updated.
 
 Write-up: [`docs/research/epic-run-benchmark-20261223.md`](docs/research/epic-run-benchmark-20261223.md).
 
-**Not measured yet — and where asdlc should earn its keep**
-- **Working out the requirement.** Every task above hands over a finished spec, so the
-  analyst's work is already done before the clock starts. In real use people start vague
-  and correct as they go, and the cost is in the rounds. asdlc's main claim — settle the
-  requirement first — is exactly what these tasks leave out.
-- **Interruptions.** Stops are counted from the rules, not timed.
-- Both need a benchmark with a scripted Human who holds the real requirement:
-  [`docs/backlog/measure-revisions-20261218.md`](docs/backlog/measure-revisions-20261218.md).
+### Starting from a vague prompt (v1, v2)
 
-**Limits:** one run per task on small projects — a signal, not proof. The t1–t4 runs
+The tasks above hand over a finished spec. Here the prompt is vague and a scripted Human
+holds the rest. It answers when a topic comes up before the build, and says what's wrong
+after a delivery. Three runs each:
+
+| "I keep missing things. Add due dates…" | Plain Claude Code | asdlc |
+|---|---|---|
+| Got what the Human wanted | 3/3 | 3/3 |
+| Deliveries needed | 2, 2, 2 | **2, 1, 1** |
+| Stops for the Human | 2, 2, 2 | 2, 2, 2 |
+| Mean time | 1.7 min | 4.3 min |
+| Mean est. cost | $0.54 | $1.37 |
+
+- **Gained:** when asdlc showed its plan first, the Human corrected two wrong assumptions
+  before any code, and the first delivery was right.
+- **Not gained:** fewer stops, or lower cost. On an app this small, redoing the work is
+  cheaper than planning it.
+- **A fault in asdlc:** in 1 run of 3 it skipped its own "confirm the plan" step and got the
+  same two things wrong. [Fix planned](docs/backlog/confirm-plan-reliably-20261223.md).
+- **No difference** on "let's fix some issue bug" with no bug in mind: every run looked,
+  asked, and changed nothing.
+
+The scripted Human corrects every wrong assumption it is shown; a real one might miss some.
+Write-up: [`docs/research/vague-prompt-benchmark-20261223.md`](docs/research/vague-prompt-benchmark-20261223.md).
+
+**Not measured yet:** whether this changes on bigger work, where a wrong build costs more.
+
+**Limits:** small projects, and one run per task (three for v1 and v2) — a signal, not proof. The t1–t4 runs
 of 2026-12-18 did not yet shield the plain arm from a global asdlc install; its output
-(no docs, nothing committed) suggests it was clean, but that was not verified. Runs are unattended,
+(no docs, nothing committed) suggests it was clean, but that was not verified. The t runs are unattended,
 so "you confirm" steps were simulated ("state your assumption and proceed"). Full write-up:
 [`docs/research/benchmark-pilot-20261218.md`](docs/research/benchmark-pilot-20261218.md).
 
@@ -447,7 +468,8 @@ Run it yourself:
 
 ```bash
 node bench/run.mjs --dry     # check the harness, no Claude calls
-node bench/run.mjs           # 4 tasks × 2 setups; uses your Claude usage
+node bench/run.mjs           # every task × 2 setups; uses your Claude usage
+node bench/run.mjs --tasks v1-due-dates,v2-no-bug --repeats 3   # the vague-prompt runs
 ```
 
 ## Why this shape

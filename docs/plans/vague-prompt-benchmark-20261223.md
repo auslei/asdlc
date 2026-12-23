@@ -1,4 +1,4 @@
-From: docs/backlog/measure-revisions-20261218.md. Approved by the Human 2026-12-23.
+From: docs/backlog/measure-revisions-20261218.md (now deleted: planned here in full). Approved by the Human 2026-12-23.
 
 # Vague-prompt benchmark with a scripted Human
 
@@ -74,7 +74,7 @@ Rough guess: $10-20 of usage for the 12 runs, scaled from t2 (asdlc $1.50 per si
 - [x] 1. Probe
 - [x] 2. Conversation loop
 - [x] 3. Tasks
-- [ ] 4. Run and write up
+- [x] 4. Run and write up
 
 ## Deviations
 - **Cost is not summed** (criterion 1). Probe, v2.1.356: on `--resume`, `total_cost_usd` and `modelUsage` are totals for the whole session; `duration_ms` and `num_turns` are per call. So: last cost, summed minutes and turns.
