@@ -8,9 +8,10 @@ const today = new Date().toISOString().slice(0, 10);
 const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 
 if (cmd === "add") {
+  for (let k = args.length; k--;) if (args[k].startsWith("--due=")) args.splice(k, 1, "--due", args[k].slice(6));
   const i = args.indexOf("--due");
   const due = i < 0 ? undefined : args.splice(i, 2)[1];
-  if (i >= 0 && (!isDate(due ?? "") || due < today)) {
+  if (i >= 0 && (!isDate(due ?? "") || due < today || args.includes("--due"))) {
     console.error(`not a usable due date: ${due}`);
     process.exit(1);
   }
