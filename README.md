@@ -26,7 +26,8 @@ asdlc ([how it's tested](#does-it-work-benchmark)):
 | Unrelated bug spotted mid-feature | Not mentioned | **Parked in the backlog**, kept out of the feature |
 | Changes kept separate | Everything on `main`, uncommitted | **One branch per feature**, fix committed on its own |
 | Hidden acceptance tests passed | All | All |
-| Time | 1× | **2.5–5× slower** |
+| Separate code review before finishing | No, unless you ask | **Yes, every feature** |
+| Time | 1× | **2.5–5× slower**, code review included |
 
 **The trade:** asdlc spends more time up front to ship less code, more tests, and work you
 can review and trace. For a one-line fix, plain Claude Code is enough. Small pilot (one run
@@ -52,7 +53,15 @@ conversation you'd have had *after* a wrong build, moved to *before* it.
 **Does it pay back? Measured once, on a small task: partly.** asdlc got it right
 on the first try in 2 of 3 runs; plain Claude Code in 0 of 3. Both got there in the end.
 asdlc needed the Human just as often, and cost about 2.5× as much. After a later fix, asdlc
-was right on the first try in 10 of 10 runs. [Details below](#starting-from-a-vague-prompt-v1-v2).
+was right on the first try in 10 of 10 runs, at a mean of $0.96 a run; plain Claude Code's
+earlier runs averaged $0.54. [Details below](#starting-from-a-vague-prompt-v1-v2).
+
+**By our estimate, nearly all of that gap is the code review**, about $0.40 a run. asdlc
+reviews every feature; plain Claude Code doesn't unless you ask. So this compares asdlc with
+Claude Code as it comes, not with Claude Code plus a review. That fairer test hasn't been
+run yet. What each part is there for: confirming the plan catches wrong guesses about what
+you want, and the review catches bugs. In one run it found two ways a mistyped `--due` was
+handled wrongly, and both were fixed.
 
 ## Why this exists
 
@@ -454,6 +463,10 @@ after a delivery. Three runs each:
   waited 10 times out of 10 and was right on the first try 10 times out of 10 (mean 2.8 min,
   $0.96; plain Claude Code was not rerun).
   [Write-up](docs/research/confirm-plan-benchmark-20261223.md).
+- **Not like for like on review:** asdlc ran a code review in every one of the 10 new runs;
+  the plain runs had none. Take the review out and asdlc is at roughly $0.56 a run against $0.54
+  (an estimate, from runs made at different times). What a review costs plain Claude Code,
+  and what it catches there, is not measured yet.
 - **No difference** on "let's fix some issue bug" with no bug in mind: every run looked,
   asked, and changed nothing.
 
