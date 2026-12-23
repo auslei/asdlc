@@ -2,8 +2,8 @@
 
 [![Built with asdlc](https://img.shields.io/badge/built%20with-asdlc-6d28d9)](https://github.com/auslei/asdlc)
 
-A modular Claude Code config. Instead of copying one giant global `CLAUDE.md` onto every
-machine, you clone this repo and **ask Claude Code to install the pieces you want, where
+A full software lifecycle framework for Claude Code, from minor bug fixes to whole epics. It
+comes as small modules. Instead of copying one giant global `CLAUDE.md` onto every machine, you clone this repo and **ask Claude Code to install the pieces you want, where
 you want them** — a single project, or globally.
 
 <p align="center">
