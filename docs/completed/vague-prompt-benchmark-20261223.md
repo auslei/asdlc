@@ -1,6 +1,6 @@
 From: docs/backlog/measure-revisions-20261218.md (now deleted: planned here in full). Approved by the Human 2026-12-23.
 
-Outcome (2026-12-23): shipped. asdlc was right on the first try in 2 of 3 runs, plain Claude Code in 0 of 3; both were right in the end; asdlc cost about 2.5x as much. Results: docs/research/vague-prompt-benchmark-20261223.md. Follow-up: docs/backlog/confirm-plan-reliably-20261223.md.
+Outcome (2026-12-23): shipped. asdlc was right on the first try in 2 of 3 runs, plain Claude Code in 0 of 3; both were right in the end; asdlc cost about 2.5x as much. Results: docs/research/vague-prompt-benchmark-20261223.md. Follow-up: docs/research/confirm-plan-benchmark-20261223.md.
 
 # Vague-prompt benchmark with a scripted Human
 
