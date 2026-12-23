@@ -23,7 +23,7 @@ and merge into a target config.
   adds noise.
 - **Test your change** by installing it into a throwaway project and running it before you
   open a PR. Before pushing, run the repo's checks:
-  `node scripts/check.mjs && node scripts/test-merge.mjs && node scripts/test-attribution.mjs && node scripts/test-plugin-diet.mjs && node scripts/test-workflow-sizing.mjs && node scripts/test-epic.mjs && node scripts/test-install.mjs && node bench/test-lib.mjs && node bench/test-converse.mjs`.
+  `node scripts/check.mjs && node scripts/test-merge.mjs && node scripts/test-attribution.mjs && node scripts/test-plugin-diet.mjs && node scripts/test-workflow-sizing.mjs && node scripts/test-epic.mjs && node scripts/test-install.mjs && node scripts/test-confirm-plan.mjs && node bench/test-lib.mjs && node bench/test-converse.mjs`.
 - **Changing workflow rules?** `node bench/run.mjs` compares plain Claude Code with asdlc
   on a small project (it uses your Claude usage; `--dry` checks the harness for free).
 - **Match the existing voice** of the rule you're touching.
