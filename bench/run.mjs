@@ -20,7 +20,7 @@ import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { install } from "../scripts/install.mjs";
-import { testNames, removedTests, parseTap, parseNumstat, parseClaudeJson, summaryTable, failedNames } from "./lib.mjs";
+import { testNames, removedTests, parseTap, parseNumstat, parseClaudeJson, summaryTable, failedNames, isAppCode, NOT_APP_DIR } from "./lib.mjs";
 import { converse, matcherPrompt, matcherSchema } from "./converse.mjs";
 
 const bench = dirname(fileURLToPath(import.meta.url));
@@ -90,16 +90,13 @@ function testFiles(dir) {
 const allTestNames = (dir) => testFiles(dir).flatMap((f) => testNames(readFileSync(f, "utf8")));
 
 // One hash over the app's code, wherever the arm puts it, to tell a delivery from a plan.
-// Not code: tests, docs, data, and what the tools leave behind.
-const NOT_CODE = /^(\.git|\.claude|node_modules|docs|tests?|todos\.json|package-lock\.json|\.gitignore)$|\.md$|\.test\.[cm]?js$/;
 function codeState(dir) {
   const h = createHash("sha256");
   const walk = (d) => {
     for (const e of readdirSync(d).sort()) {
-      if (NOT_CODE.test(e)) continue;
       const p = join(d, e);
-      if (statSync(p).isDirectory()) walk(p);
-      else h.update(p).update("\0").update(readFileSync(p)).update("\0");
+      if (statSync(p).isDirectory()) { if (!NOT_APP_DIR.test(e)) walk(p); }
+      else if (isAppCode(e)) h.update(p).update("\0").update(readFileSync(p)).update("\0");
     }
   };
   walk(dir);

@@ -73,6 +73,18 @@ assert.equal(r.isError, true); assert.equal(r.reached, false); assert.equal(r.lo
 r = play([{ label: Q("a") }, { error: true }]);
 assert.equal(r.costUsd, 0.5); assert.equal(r.last.total_cost_usd, 0.5); assert.equal(r.last.result, "boom");
 
+// …even if the failed call reports a cost of 0
+let call = 0;
+r = converse({ prompt: "p", human, match: () => Q("a"), check: () => ({ failed: ["a"], pass: 0 }), codeState: () => "same",
+  ask: () => (++call === 1 ? { session_id: "s", total_cost_usd: 1.2 } : { is_error: true, total_cost_usd: 0, result: "boom" }) });
+assert.equal(r.costUsd, 1.2);
+// a matcher failure does not undo a result that is already known
+const noLabel = (s) => Object.defineProperty({ ...s }, "label", { get() { throw new Error("no label"); } });
+r = play([noLabel({ changed: true, failed: [] })]);
+assert.equal(r.reached, true); assert.equal(r.isError, false); assert.equal(r.deliveries, 1);
+r = play([{ label: Q(), failed: [] }, noLabel({ failed: [] })], { expectNoChange: true, noChangeReply: "never mind", facts: {} });
+assert.equal(r.reached, true);
+
 // 3. the caps, and a failed call, end the run
 r = play([{ label: D(), changed: true }]);
 assert.equal(r.reached, false); assert.equal(r.deliveries, 5);

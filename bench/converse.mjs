@@ -18,7 +18,8 @@ export function converse({ prompt, human, limits = LIMITS, ask, match, check, co
     ms += last.duration_ms ?? 0;
     longest = Math.max(longest, last.duration_ms ?? 0);
     turns += last.num_turns ?? 0;
-    if (last.total_cost_usd != null) paid = last; // an error may carry no cost: keep the last known
+    // A failed call may report no cost, or 0. The session total never goes down: keep the highest.
+    if ((last.total_cost_usd ?? -1) >= (paid.total_cost_usd ?? 0)) paid = last;
     if (last.is_error) {
       isError = true;
       log.push({ message: last.result ?? "", error: true });
@@ -29,11 +30,16 @@ export function converse({ prompt, human, limits = LIMITS, ask, match, check, co
     const now = codeState();
     const changed = now !== deliveredCode; // since the last counted delivery, not the last stop
     const { failed, pass } = check();
-    let label;
+    const done = !expectNoChange && failed.length === 0 && pass !== null;
+    // Where the outcome is already known, a missing label must not turn it into an error.
+    const settled = done || (expectNoChange && (now !== original || log.length === 1));
+    let label = { kind: "unlabelled", facts: [] };
     try { label = match(last.result ?? ""); } catch (e) {
-      isError = true;
-      log.push({ message: last.result ?? "", changed, failed, error: e.message });
-      break;
+      if (!settled) {
+        isError = true;
+        log.push({ message: last.result ?? "", changed, failed, error: e.message });
+        break;
+      }
     }
     const about = label.facts.filter((id) => Object.hasOwn(facts, id));
     const entry = { message: last.result ?? "", label, changed, failed };
@@ -51,7 +57,6 @@ export function converse({ prompt, human, limits = LIMITS, ask, match, check, co
       break;
     }
 
-    const done = failed.length === 0 && pass !== null;
     // No code changed means nothing was delivered (a plan, say): don't leak failures.
     const delivered = done || (label.kind === "delivery" && changed);
     if (delivered) { deliveries++; deliveredCode = now; }

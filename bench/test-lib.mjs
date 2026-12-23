@@ -1,6 +1,6 @@
 // Tests for bench/lib.mjs. Run: node bench/test-lib.mjs
 import assert from "node:assert/strict";
-import { testNames, removedTests, parseTap, parseNumstat, parseClaudeJson, summaryTable } from "./lib.mjs";
+import { testNames, removedTests, parseTap, parseNumstat, parseClaudeJson, summaryTable, isAppCode, NOT_APP_DIR } from "./lib.mjs";
 
 // testNames: both quote styles and it(); ignores non-test calls
 assert.deepEqual(
@@ -21,6 +21,11 @@ assert.deepEqual(
   parseNumstat("10\t2\tsrc/todo.js\n7\t1\ttest/a.test.js\n4\t0\tsrc/b.test.mjs\n30\t0\tdocs/plans/x.md\n5\t5\ttodos.json\n-\t-\timg.png\n"),
   { codeAdded: 10, codeRemoved: 2, testAdded: 11, docsAdded: 30, files: 5 },
 );
+
+// isAppCode / NOT_APP_DIR: code anywhere counts; scratch, data, docs and tests do not
+for (const f of ["cli.js", "due.mjs", "x.ts", "package.json"]) assert.ok(isAppCode(f), f);
+for (const f of ["test-todos.json", "out.log", "README.md", "a.test.js", "todos.json"]) assert.ok(!isAppCode(f), f);
+assert.ok(NOT_APP_DIR.test("test") && NOT_APP_DIR.test("node_modules") && !NOT_APP_DIR.test("lib"));
 
 // parseClaudeJson: good JSON vs non-JSON (both outcomes)
 const ok = parseClaudeJson(JSON.stringify({ is_error: false, num_turns: 7, duration_ms: 90000, total_cost_usd: 1.234, result: "done" }));

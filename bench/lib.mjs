@@ -22,6 +22,10 @@ export function failedNames(output) {
   return [...output.matchAll(/^not ok \d+ - ([\w-]+):/gm)].map((m) => m[1]);
 }
 
+// App code by name: not tests, docs, data, logs or scratch files.
+export const isAppCode = (name) => name === "package.json" || (/\.[cm]?[jt]sx?$/.test(name) && !/\.test\./.test(name));
+export const NOT_APP_DIR = /^(\.git|\.claude|node_modules|docs|tests?|coverage)$/;
+
 // Split `git diff --numstat` into app code, test code, and docs (markdown) lines.
 export function parseNumstat(text) {
   const out = { codeAdded: 0, codeRemoved: 0, testAdded: 0, docsAdded: 0, files: 0 };

@@ -41,7 +41,7 @@ No difference in behaviour. All 6 runs looked, asked which bug, and changed noth
 ## Checks on the harness
 - **Labels read by hand:** 24 messages. All 12 on v1 had the right kind. On v2, the 6 closing "no problem" messages fit no category and got mixed labels, and 2 messages got made-up topic ids, which are ignored. None changed a result.
 - **A first pilot was thrown away** (both arms, about $3.90). A notice about the machine's connectors told the arms the session was non-interactive, and the Human repeated points that already worked. Facts, replies and hidden tests were not changed.
-- **The code review came after the runs** and found six harness faults (uncounted deliveries, code outside `src/`, a clock the tests didn't fully fake, an `order` test a heading could fool, two in error handling). All fixed. Rechecked: the six final apps pass the corrected tests, every delivery had been counted, and no v2 run changed a file. No figure changed.
+- **The code review came after the runs** and found six harness faults (uncounted deliveries, code outside `src/`, a clock the tests didn't fully fake, an `order` test a heading could fool, two in error handling). A second pass found three more in those fixes. All nine fixed. Rechecked: the six final apps pass the corrected tests, every delivery had been counted, and no v2 run changed a file. No figure changed.
 - Total spend about $10.50, including the discarded pilot.
 
 ## Recommendation
