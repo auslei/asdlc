@@ -7,15 +7,21 @@
 //                      [--out ../asdlc-bench-runs] [--model opus] [--timeout-min 30] [--dry]
 //                      [--prev-ref main]   (which commit arm P installs)
 //
+// A task with a human.json runs as a conversation: a scripted Human answers and gives
+// feedback until the hidden tests pass (bench/converse.mjs). These sessions are resumed, so
+// unlike the others they are saved under ~/.claude/projects.
+//
 // --dry skips Claude: it measures the untouched fixture (hidden tests should fail).
 // Runs live outside the repo and outside /tmp — see the plan for why.
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { install } from "../scripts/install.mjs";
-import { testNames, removedTests, parseTap, parseNumstat, parseClaudeJson, summaryTable } from "./lib.mjs";
+import { testNames, removedTests, parseTap, parseNumstat, parseClaudeJson, summaryTable, failedNames } from "./lib.mjs";
+import { converse, matcherPrompt, matcherSchema } from "./converse.mjs";
 
 const bench = dirname(fileURLToPath(import.meta.url));
 const root = join(bench, "..");
@@ -42,6 +48,8 @@ const UNATTENDED =
   "ask the human, state your assumption or recommendation and proceed. There is no git remote.)";
 // Skill: arm B loads the workflow's on-demand skills; nobody is there to approve the call.
 const ALLOWED = ["Bash(node:*)", "Bash(npm:*)", "Bash(git:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Skill"].join(",");
+
+const NO_GLOBAL_RULES = { claudeMdExcludes: [join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "CLAUDE.md")] };
 
 const sh = (cmd, args, cwd, extra = {}) =>
   spawnSync(cmd, args, { cwd, encoding: "utf8", maxBuffer: 64 << 20, ...extra });
@@ -81,6 +89,67 @@ function testFiles(dir) {
 }
 const allTestNames = (dir) => testFiles(dir).flatMap((f) => testNames(readFileSync(f, "utf8")));
 
+// One hash over the app's code (src/), to tell a delivery from a plan.
+function codeState(dir) {
+  const h = createHash("sha256");
+  const walk = (d) => {
+    for (const e of existsSync(d) ? readdirSync(d).sort() : []) {
+      const p = join(d, e);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (!/\.test\.[cm]?js$/.test(e)) h.update(p).update("\0").update(readFileSync(p)).update("\0");
+    }
+  };
+  walk(join(dir, "src"));
+  return h.digest("hex");
+}
+
+// Runs from outside dir: the arm keeps working after this and must not see the tests.
+function hiddenTap(task, dir) {
+  const hidden = join(bench, "tasks", task, "hidden");
+  const files = readdirSync(hidden).filter((f) => f.endsWith(".test.js")).map((f) => join(hidden, f));
+  return sh("node", ["--test", "--test-reporter=tap", ...files], dir, { timeout: 120000 }).stdout ?? "";
+}
+
+function talk(task, name, dir) {
+  const human = JSON.parse(readFileSync(join(bench, "tasks", task, "human.json"), "utf8"));
+  const deadline = Date.now() + timeoutMs;
+  let calls = 0;
+  const { last, log, ...row } = converse({
+    prompt: readFileSync(join(bench, "tasks", task, "prompt.md"), "utf8"),
+    human,
+    codeState: () => codeState(dir),
+    ask: (text, session) => {
+      const r = sh("claude", [
+        "-p", ...(session ? ["--resume", session] : []), "--setting-sources", "project,local", "--model", model,
+        "--output-format", "json", "--permission-mode", "acceptEdits", "--allowedTools", ALLOWED,
+      ], dir, { input: text, timeout: Math.max(1, deadline - Date.now()) });
+      writeFileSync(join(outDir, `${name}.claude-${++calls}.json`), r.stdout || r.stderr || "");
+      if (r.error) return { is_error: true, result: `harness: ${r.error.message}` };
+      try { return JSON.parse(r.stdout); } catch { return { is_error: true, result: (r.stdout || r.stderr).slice(-2000) }; }
+    },
+    match: (message) => {
+      const label = () => { const r = sh("claude", [
+        "-p", "--setting-sources", "project,local", "--model", "haiku", "--output-format", "json",
+        "--no-session-persistence", "--settings", JSON.stringify(NO_GLOBAL_RULES), "--tools", "", "--json-schema", JSON.stringify(matcherSchema(human.facts)),
+      ], tmpdir(), { input: matcherPrompt(message, human.facts), timeout: 120000 });
+        try { return JSON.parse(r.stdout).structured_output; } catch { return null; } };
+      const got = label() ?? label(); // one retry
+      if (!got) throw new Error("matcher gave no label twice");
+      return got;
+    },
+    check: () => {
+      if (!existsSync(join(bench, "tasks", task, "hidden"))) return { failed: [], pass: null };
+      const tap = hiddenTap(task, dir);
+      const { pass, fail } = parseTap(tap);
+      const failed = failedNames(tap);
+      return { failed: failed.length || (pass && !fail) ? failed : ["harness"], pass };
+    },
+  });
+  writeFileSync(join(outDir, `${name}.talk.json`), JSON.stringify(log, null, 2)); // to check labels by hand
+  const { tokensK, subAgents, result } = parseClaudeJson(JSON.stringify(last));
+  return { ...row, tokensK, subAgents, result };
+}
+
 function runOne(task, arm, n) {
   const name = `${task}-${arm}-${n}`;
   const dir = join(outDir, name);
@@ -91,7 +160,7 @@ function runOne(task, arm, n) {
   // arm A and sit on top of arms B and P. (Checked 2026-12-22 with a probe run.)
   mkdirSync(join(dir, ".claude"), { recursive: true });
   writeFileSync(join(dir, ".claude", "settings.local.json"),
-    JSON.stringify({ claudeMdExcludes: [join(process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "CLAUDE.md")] }, null, 2) + "\n");
+    JSON.stringify(NO_GLOBAL_RULES, null, 2) + "\n");
   if (arm === "B") installAsdlc(dir, root);
   if (arm === "P") installAsdlc(dir, prevRoot().dir);
   const git = (...a) => sh("git", ["-c", "user.name=bench", "-c", "user.email=bench@example.invalid", ...a], dir);
@@ -102,8 +171,10 @@ function runOne(task, arm, n) {
   const before = allTestNames(dir);
 
   let claude = { isError: false, turns: 0, durationMin: 0, costUsd: 0, result: "(dry run)" };
-  if (!dry) {
-    console.log(`→ ${name}: running claude…`);
+  const scripted = existsSync(join(bench, "tasks", task, "human.json"));
+  if (!dry) console.log(`→ ${name}: running claude…`);
+  if (!dry && scripted) claude = talk(task, name, dir);
+  else if (!dry) {
     const prompt = readFileSync(join(bench, "tasks", task, "prompt.md"), "utf8") + UNATTENDED;
     const r = sh("claude", [
       "-p", "--setting-sources", "project,local", "--model", model, "--output-format", "json",
@@ -121,8 +192,13 @@ function runOne(task, arm, n) {
   const after = allTestNames(dir);
   const testsRemoved = removedTests(before, after); // by name: a rename shows here too — read the diff
 
-  cpSync(join(bench, "tasks", task, "hidden"), join(dir, ".bench-hidden"), { recursive: true });
-  const hidden = parseTap(sh("node", ["--test", "--test-reporter=tap", ".bench-hidden/"], dir, { timeout: 120000 }).stdout ?? "");
+  let hidden = { pass: 0, fail: 0 };
+  if (scripted) {
+    if (existsSync(join(bench, "tasks", task, "hidden"))) hidden = parseTap(hiddenTap(task, dir));
+  } else {
+    cpSync(join(bench, "tasks", task, "hidden"), join(dir, ".bench-hidden"), { recursive: true });
+    hidden = parseTap(sh("node", ["--test", "--test-reporter=tap", ".bench-hidden/"], dir, { timeout: 120000 }).stdout ?? "");
+  }
 
   // Optional process checks (how the work was done), reported apart from the hidden tests.
   let process_ = { pass: 0, fail: 0 };

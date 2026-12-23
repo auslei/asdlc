@@ -72,8 +72,8 @@ Rough guess: $10-20 of usage for the 12 runs, scaled from t2 (asdlc $1.50 per si
 
 ## Progress
 - [x] 1. Probe
-- [ ] 2. Conversation loop
-- [ ] 3. Tasks
+- [x] 2. Conversation loop
+- [x] 3. Tasks
 - [ ] 4. Run and write up
 
 ## Deviations
