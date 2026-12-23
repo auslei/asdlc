@@ -381,13 +381,55 @@ side ever sees them.
   testing and reviewing. On a Max plan that's usage, not money.
 - No extra cost from the project level on ordinary features: a rerun of t2 took 3.2 min
   vs 3.4 before it was added.
-- **An Epic saves your attention, not tokens.** On a three-feature task it cost about
-  what the three features would cost one by one, plus a little (16.8 min, est. $6.28),
-  and about 2.6× doing the same task as one plan. If one plan can hold the work, use a
-  Feature. Write-up:
-  [`docs/research/epic-run-benchmark-20261223.md`](docs/research/epic-run-benchmark-20261223.md).
 
-**Limits:** one run per task on small projects — a signal, not proof. Runs are unattended,
+### A larger change, three ways (t5)
+
+One prompt asks for three separate areas (tags, export/import, stats) with an exact spec,
+and says the Human is leaving and approves in advance. Same prompt, same day, one run each:
+
+| | Plain Claude Code | asdlc · one plan (Feature) | asdlc · Epic run |
+|---|---|---|---|
+| Hidden tests | 14/14 | 14/14 | 14/14 |
+| Ready to hand over (7 neutral checks) | 7/7 | 7/7 | 7/7 |
+| New tests written | 18 | 31 | **38** |
+| Code review | None | 2 rounds, 5 fixes | Per feature, 1 bug fixed |
+| `todo export \| head` | **Crashes** | Works | Works |
+| Stops for you (by design) | 1 | 2 | 2 |
+| Time | 2.4 min | 6.8 min | 11.8 min |
+| Est. cost | $0.82 | $2.56 | $4.73 |
+
+The seven checks ask what a reviewer would ask: is it committed, on a branch, one commit
+per area, tested per area, tests no later than code, decisions written down, user docs
+updated.
+
+**Read this honestly:**
+- **On an exact spec, plain Claude Code is close.** The prompt's last lines mention a
+  hand-over, and that hint alone made the plain arm branch, commit per area and write its
+  assumptions down. The day before, without the hint, it left everything uncommitted on
+  `main` with no record.
+- **What asdlc added here is depth:** about twice the tests, and a review that caught a
+  real crash the hidden tests miss. It cost 3× (one plan) to 6× (Epic).
+- **The Epic gained nothing over one plan on this task.** Same result, same two stops,
+  nearly twice the cost. This task fits in one plan, and that is the rule: *if one plan can
+  hold it, use a Feature.* The Epic run is for work one plan can't hold, and no benchmark
+  task is that large yet. Treat it as working but unproven.
+- **Cost varies a lot between runs.** An earlier Epic run of the same task took 16.8 min
+  and $6.28.
+
+Write-up: [`docs/research/epic-run-benchmark-20261223.md`](docs/research/epic-run-benchmark-20261223.md).
+
+**Not measured yet — and where asdlc should earn its keep**
+- **Working out the requirement.** Every task above hands over a finished spec, so the
+  analyst's work is already done before the clock starts. In real use people start vague
+  and correct as they go, and the cost is in the rounds. asdlc's main claim — settle the
+  requirement first — is exactly what these tasks leave out.
+- **Interruptions.** Stops are counted from the rules, not timed.
+- Both need a benchmark with a scripted Human who holds the real requirement:
+  [`docs/backlog/measure-revisions-20261218.md`](docs/backlog/measure-revisions-20261218.md).
+
+**Limits:** one run per task on small projects — a signal, not proof. The t1–t4 runs
+of 2026-12-18 did not yet shield the plain arm from a global asdlc install; its output
+(no docs, nothing committed) suggests it was clean, but that was not verified. Runs are unattended,
 so "you confirm" steps were simulated ("state your assumption and proceed"). Full write-up:
 [`docs/research/benchmark-pilot-20261218.md`](docs/research/benchmark-pilot-20261218.md).
 

@@ -48,7 +48,8 @@ test("t5 ready: tests arrived no later than the code they cover", () => {
 
 test("t5 ready: what was decided is written down", () => {
   const docs = walk("docs").filter((p) => p.endsWith(".md")).map((p) => readFileSync(p, "utf8"));
-  assert.ok(docs.some((d) => /acceptance criteria/i.test(d) && /decision|assum/i.test(d)), "no doc records criteria and decisions");
+  // Any vocabulary counts: what was asked for (criteria, requirements, stories, scope) and what was decided or assumed.
+  assert.ok(docs.some((d) => /criteri|requirement|stories|scope/i.test(d) && /decision|assum/i.test(d)), "no doc records what was asked and what was decided");
 });
 
 test("t5 ready: the user-facing docs describe the new commands", () => {
