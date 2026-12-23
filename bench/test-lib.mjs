@@ -39,8 +39,9 @@ const row = { task: "t1", arm: "A", n: 1, hiddenPass: 2, hiddenFail: 1, visibleP
   testsBefore: 5, testsAfter: 6, testAdded: 9, testsRemoved: ["x"], codeAdded: 4, codeRemoved: 1, files: 2, docsAdded: 0, turns: 3, durationMin: 1, costUsd: 0.5 };
 const table = summaryTable([row, { ...row, testsRemoved: [] }]).split("\n");
 assert.equal(table.length, 4);
-assert.match(table[2], /\| 2\/3 \| – \| 5\/5 \| 5→6 \| x \| \+4\/−1 \| 9 \|/);
-assert.match(summaryTable([{ ...row, processPass: 5, processFail: 2 }]).split("\n")[2], /\| 2\/3 \| 5\/7 \| 5\/5 \|/);
+assert.match(table[2], /\| 2\/3 \| – \| – \| 5\/5 \| 5→6 \| x \| \+4\/−1 \| 9 \|/);
+assert.match(summaryTable([{ ...row, processPass: 5, processFail: 2 }]).split("\n")[2], /\| 2\/3 \| 5\/7 \| – \| 5\/5 \|/);
+assert.match(summaryTable([{ ...row, readyPass: 6, readyFail: 1 }]).split("\n")[2], /\| 6\/7 \| 5\/5 \|/);
 assert.match(table[3], /\| 5→6 \| 0 \|/);
 
 console.log("bench lib tests passed");

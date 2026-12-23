@@ -58,7 +58,7 @@ function tokensK(modelUsage) {
 
 const COLS = [
   ["task", "Task"], ["arm", "Arm"], ["n", "#"],
-  ["hidden", "Hidden tests"], ["process", "Process"], ["visible", "Own suite"], ["tests", "Tests before→after"],
+  ["hidden", "Hidden tests"], ["process", "Process"], ["ready", "Ready"], ["visible", "Own suite"], ["tests", "Tests before→after"],
   ["removed", "Names gone*"], ["code", "App code +/−"], ["testAdded", "Test lines +"],
   ["files", "Files"], ["docsAdded", "Doc lines"],
   ["turns", "Turns"], ["subAgents", "Sub-agents"], ["tokensK", "Tokens k"], ["durationMin", "Min"], ["costUsd", "Est. $"],
@@ -69,6 +69,7 @@ export function summaryTable(rows) {
   const cell = (r, k) => {
     if (k === "hidden") return `${r.hiddenPass}/${r.hiddenPass + r.hiddenFail}`;
     if (k === "process") return r.processPass + r.processFail ? `${r.processPass}/${r.processPass + r.processFail}` : "–";
+    if (k === "ready") return (r.readyPass ?? 0) + (r.readyFail ?? 0) ? `${r.readyPass}/${r.readyPass + r.readyFail}` : "–";
     if (k === "visible") return `${r.visiblePass}/${r.visiblePass + r.visibleFail}`;
     if (k === "tests") return `${r.testsBefore}→${r.testsAfter}`;
     if (k === "removed") return r.testsRemoved.length ? r.testsRemoved.join("; ") : "0";
