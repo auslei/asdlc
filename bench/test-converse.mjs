@@ -131,6 +131,12 @@ mkdirSync(join(naive, "src"));
 writeFileSync(join(naive, "src", "cli.js"), readFileSync(join(v1, "reference", "src", "cli.js"), "utf8")
   .replace(/^  for \(let k = .*\n/m, "").replace(' || args.includes("--due")', "").replace('!isDate(due ?? "") || ', ""));
 assert.deepEqual(edges(naive), ["equals", "twice", "no-value", "unpadded", "leap-day", "message"]);
+// 2031-5-5 read as local midnight and saved a day early is caught, though the list looks sorted.
+const early = mkdtempSync(join(tmpdir(), "v1-early-"));
+mkdirSync(join(early, "src"));
+writeFileSync(join(early, "src", "cli.js"), readFileSync(join(v1, "reference", "src", "cli.js"), "utf8")
+  .replace(/const (due = i < 0.*\n)/, "let $1  if (/^\\d+-\\d-\\d$/.test(due)) due = new Date(due).toISOString().slice(0, 10);\n"));
+assert.deepEqual(edges(early), ["unpadded"]);
 
 // The fake clock covers every way to read today
 const clock = spawnSync("node", ["--import", join(v1, "hidden", "clock.mjs"), "-e", `
@@ -185,6 +191,6 @@ const rules = (a) => { try { return readFileSync(join(dryDir, `v1-due-dates-${a}
 assert.equal(rules("A"), null);
 assert.match(rules("R"), /\/code-review` at medium effort/);
 assert.doesNotMatch(rules("R"), /asdlc|plan/i);
-assert.doesNotMatch(rules("B"), /Before you tell me a feature or fix/);
+assert.doesNotMatch(rules("B"), /Before you tell me a feature is finished/);
 
 console.log("bench conversation tests passed");

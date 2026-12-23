@@ -45,9 +45,9 @@ for (const a of arms) if (!["A", "R", "B", "P"].includes(a)) throw new Error(`un
 const prevRef = opt("prev-ref", "main");
 
 // Arm R's only instruction: the same review asdlc's step 5 asks for, and nothing else of asdlc.
-const REVIEW_RULE = "Before you tell me a feature or fix is finished, run `/code-review` at medium effort on the " +
-  "whole change and fix the findings you confirm. If those fixes changed behaviour, review once more, only the " +
-  "fixes. Never more than 2 review rounds.\n";
+const REVIEW_RULE = "Before you tell me a feature is finished, run `/code-review` at medium effort on its whole " +
+  "change, once per feature, and fix the findings you confirm. Review a second time only if those fixes changed " +
+  "behaviour, and then only the fixes. Never more than 2 review rounds per feature.\n";
 
 const UNATTENDED =
   "\n\n(Note: you are running unattended — no human will reply to questions. Where you would " +
@@ -218,7 +218,10 @@ function runOne(task, arm, n) {
   }
   // Optional readiness checks: workflow-neutral — is the result fit to hand to a team?
   let ready = { pass: 0, fail: 0 };
-  if (scripted && existsSync(join(bench, "tasks", task, "readiness"))) ready = parseTap(hiddenTap(task, dir, "readiness"));
+  if (scripted && existsSync(join(bench, "tasks", task, "readiness"))) {
+    ready = parseTap(hiddenTap(task, dir, "readiness"));
+    if (!ready.pass && !ready.fail) ready.fail = 1; // the checks never finished: not "nothing found"
+  }
   else if (existsSync(join(bench, "tasks", task, "readiness"))) {
     cpSync(join(bench, "tasks", task, "readiness"), join(dir, ".bench-readiness"), { recursive: true });
     ready = parseTap(sh("node", ["--test", "--test-reporter=tap", ".bench-readiness/"], dir, { timeout: 120000 }).stdout ?? "");
