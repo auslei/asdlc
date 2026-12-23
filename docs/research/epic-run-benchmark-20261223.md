@@ -67,5 +67,5 @@ The first table above compares runs from different days and slightly different p
 ## What it means
 - The measured gain of asdlc over plain Claude Code on an exact-spec task is depth (tests, review-caught defects), for 3–6× the cost.
 - The Epic run is working but unproven. Proving it needs a task one plan can't hold.
-- The benchmark leaves out what asdlc is mainly for: getting the requirement right before building. See `docs/backlog/measure-revisions-20261218.md`.
+- The benchmark leaves out what asdlc is mainly for: getting the requirement right before building. Since measured: `docs/research/vague-prompt-benchmark-20261223.md`.
 

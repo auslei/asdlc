@@ -17,6 +17,15 @@ export function parseTap(output) {
   return { pass: n("pass"), fail: n("fail") + n("cancelled") };
 }
 
+// The ids of failing tests named "<id>: …", from TAP. Top level only.
+export function failedNames(output) {
+  return [...output.matchAll(/^not ok \d+ - ([\w-]+):/gm)].map((m) => m[1]);
+}
+
+// App code by name: not tests, docs, data, logs or scratch files.
+export const isAppCode = (name) => name === "package.json" || (/\.[cm]?[jt]sx?$/.test(name) && !/\.test\./.test(name));
+export const NOT_APP_DIR = /^(\.git|\.claude|node_modules|docs|tests?|coverage)$/;
+
 // Split `git diff --numstat` into app code, test code, and docs (markdown) lines.
 export function parseNumstat(text) {
   const out = { codeAdded: 0, codeRemoved: 0, testAdded: 0, docsAdded: 0, files: 0 };
@@ -64,9 +73,14 @@ const COLS = [
   ["turns", "Turns"], ["subAgents", "Sub-agents"], ["tokensK", "Tokens k"], ["durationMin", "Min"], ["costUsd", "Est. $"],
 ];
 
+// Only for tasks run as a conversation (a scripted Human replies).
+const TALK_COLS = [["deliveries", "Deliveries"], ["stops", "Stops"], ["askedFirst", "Asked first"], ["longestMin", "Longest min"], ["reached", "Reached"]];
+
 // Markdown summary table, one row per run.
 export function summaryTable(rows) {
+  const cols = rows.some((r) => r.stops != null) ? [...COLS, ...TALK_COLS] : COLS;
   const cell = (r, k) => {
+    if (k === "reached") return r.reached == null ? "–" : r.reached ? "yes" : "no";
     if (k === "hidden") return `${r.hiddenPass}/${r.hiddenPass + r.hiddenFail}`;
     if (k === "process") return r.processPass + r.processFail ? `${r.processPass}/${r.processPass + r.processFail}` : "–";
     if (k === "ready") return (r.readyPass ?? 0) + (r.readyFail ?? 0) ? `${r.readyPass}/${r.readyPass + r.readyFail}` : "–";
@@ -77,8 +91,8 @@ export function summaryTable(rows) {
     return r[k] ?? "–";
   };
   return [
-    `| ${COLS.map((c) => c[1]).join(" | ")} |`,
-    `|${COLS.map(() => "---").join("|")}|`,
-    ...rows.map((r) => `| ${COLS.map(([k]) => cell(r, k)).join(" | ")} |`),
+    `| ${cols.map((c) => c[1]).join(" | ")} |`,
+    `|${cols.map(() => "---").join("|")}|`,
+    ...rows.map((r) => `| ${cols.map(([k]) => cell(r, k)).join(" | ")} |`),
   ].join("\n");
 }

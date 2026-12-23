@@ -6,7 +6,7 @@
       "id": "communication-style",
       "type": "rule",
       "title": "Communication style",
-      "description": "Write plainly: short sentences, plain words, lead with the point, bullets over thick paragraphs. About how you talk, not how you build.",
+      "description": "Write for a busy reader: answer first, short sentences, everyday words, no made-up labels, full comparisons. About how you talk, not how you build.",
       "source": "rules/communication-style.md",
       "requires": [],
       "optional": true,

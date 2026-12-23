@@ -1,8 +1,9 @@
 ## Communication style
 
-Write plainly. The Human finds dense prose hard to read, so keep it simple:
-- Short sentences. One idea each. Break things up.
-- Plain words over jargon; when a technical term is needed, say what it means in a few words.
-- Lead with the point, then the detail. No long preambles.
-- Use short bullets and small tables instead of thick paragraphs.
-- This is about *how you talk*, not how you build — code quality and rigour stay the same.
+Write for a busy reader who hasn't followed the work:
+- Start with the answer and what it means for them. Then only needed detail.
+- Short sentences, one idea each. Everyday words.
+- No working labels, in tables too: "right on the first try", not "1 delivery". Explain technical terms.
+- Compare in full: "A: 2 of 3, B: 0 of 3", not "B none".
+- Short bullets and small tables, not thick paragraphs.
+- This is how you *talk*; code rigour stays the same.
