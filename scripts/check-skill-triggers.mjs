@@ -33,7 +33,8 @@ export function loadedSkills(stream) {
   return [...found];
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
+const isMain = () => { try { return fileURLToPath(import.meta.url) === realpathSync(process.argv[1]); } catch { return false; } };
+if (isMain()) {
   const fail = (msg) => { console.error(`check-skill-triggers: ${msg}`); process.exit(2); };
   const arg = (name, def) => {
     const i = process.argv.indexOf(name);
@@ -53,14 +54,19 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.a
   let missed = 0, broken = 0;
   try {
     writeFileSync(join(dir, "README.md"), "# demo\n");
-    if (spawnSync("git", ["init", "-q", "-b", "main"], { cwd: dir }).status !== 0) fail("could not create a scratch git repo");
+    if (spawnSync("git", ["init", "-q", "-b", "main"], { cwd: dir }).status !== 0) {
+      rmSync(dir, { recursive: true, force: true }); // process.exit skips the finally below
+      fail("could not create a scratch git repo");
+    }
     for (const c of cases) {
       const r = spawnSync("claude", ["-p", "--model", model, "--output-format", "stream-json", "--verbose",
         "--max-turns", "6", "--allowedTools", "Skill", "--no-session-persistence"], { cwd: dir, input: c.prompt, encoding: "utf8", maxBuffer: 64 << 20, timeout: 300000 });
       const loaded = loadedSkills(r.stdout ?? "");
       const ok = loaded.includes(c.skill);
-      // A run that failed says nothing about the skill — report it as a failed run, not a miss.
-      if (!ok && (r.error || r.status !== 0)) {
+      // A run where the model never spoke says nothing about the skill — report it as a
+      // failed run, not a miss. A run that used up its turns without loading it is a miss.
+      const modelSpoke = /"type":"assistant"/.test(r.stdout ?? "");
+      if (!ok && (r.error || !modelSpoke)) {
         broken++;
         console.log(`RUN FAILED  ${c.skill}  (${r.error ? r.error.message : `claude exited ${r.status}: ${(r.stderr || r.stdout || "").trim().split("\n")[0].slice(0, 200)}`})`);
         continue;

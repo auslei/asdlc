@@ -65,8 +65,13 @@ export function install({ root = here, scope, target, ids = [], all = false, dry
   for (const m of modules) {
     const src = join(root, m.source);
     if (!existsSync(src)) throw new Error(`${m.id}: source not found: ${src}`);
-    if (m.type !== "rule" && existsSync(dest(m)) && realpathSync(dest(m)) === realpathSync(src))
-      throw new Error(`${dest(m)} is the asdlc checkout's own ${m.source} (a symlink?) — installing would overwrite the source`);
+    // If the folder we copy into is really the checkout's own (say .claude/skills is a
+    // symlink to it), replacing a module there would delete its source. A link to one
+    // module is fine: the link is removed and a copy takes its place.
+    if (m.type === "rule") continue;
+    const into = dirname(dest(m));
+    if (existsSync(into) && realpathSync(into) === realpathSync(dirname(src)))
+      throw new Error(`${into} is the asdlc checkout's own ${dirname(m.source)}/ folder (a symlink?) — installing would overwrite the source`);
   }
 
   // CLAUDE.md: merge rules, strip retired blocks.
@@ -77,9 +82,9 @@ export function install({ root = here, scope, target, ids = [], all = false, dry
   for (const m of modules.filter((m) => m.type === "rule")) after = mergeBlock(after, m.id, readFileSync(join(root, m.source), "utf8"));
   const stripped = [], stuck = [];
   for (const id of (manifest.retired ?? []).filter((id) => hasBlock(before, id))) {
-    const next = removeBlock(after, id);
+    let next = removeBlock(after, id);
     if (replace || next !== after) stripped.push(id); else stuck.push(id); // stuck: a START marker with no END
-    after = next;
+    while (next !== after) { after = next; next = removeBlock(after, id); } // a block pasted twice goes in one run
   }
 
   say(`${dryRun ? "Dry run — nothing written. Would install" : "Installed"} into ${scope === "global" ? configDir : target} (${scope}):`);
@@ -93,7 +98,7 @@ export function install({ root = here, scope, target, ids = [], all = false, dry
   for (const m of modules.filter((m) => m.type !== "rule")) {
     if (!dryRun) {
       mkdirSync(dirname(dest(m)), { recursive: true });
-      if (m.type === "skill") rmSync(dest(m), { recursive: true, force: true }); // drop files the skill no longer ships
+      rmSync(dest(m), { recursive: true, force: true }); // drops files a skill no longer ships, and a link left by a dev setup
       cpSync(join(root, m.source), dest(m), { recursive: true });
     }
     say(`  ${m.type.padEnd(8)} ${m.id} → ${dest(m)}`);
@@ -137,7 +142,8 @@ export function install({ root = here, scope, target, ids = [], all = false, dry
 }
 
 // --- CLI (skipped when imported) ---
-if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
+const isMain = () => { try { return fileURLToPath(import.meta.url) === realpathSync(process.argv[1]); } catch { return false; } };
+if (isMain()) {
   const args = process.argv.slice(2);
   const flag = (name) => { const i = args.indexOf(name); if (i === -1) return false; args.splice(i, 1); return true; };
   const opts = { all: flag("--all"), dryRun: flag("--dry-run"), replace: flag("--replace") };

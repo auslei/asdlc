@@ -36,7 +36,8 @@ export function removeBlock(text, id) {
 
 // --- CLI (skipped when imported by the test) ---
 // Compared as real paths: a symlinked checkout or a path with spaces must still run.
-if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
+const isMain = () => { try { return fileURLToPath(import.meta.url) === realpathSync(process.argv[1]); } catch { return false; } };
+if (isMain()) {
   const [file, id, flag] = process.argv.slice(2);
   if (!file || !id) {
     console.error("usage: merge.mjs <targetFile> <id> [--remove]   (content on stdin)");

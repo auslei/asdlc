@@ -3,11 +3,12 @@
 // Run: node scripts/test-install.mjs
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mergeBlock } from "./merge.mjs";
+import { install } from "./install.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -136,13 +137,33 @@ try {
   assert.match(r.stdout, new RegExp(`WARNING\\s+retired rule block ${manifest.retired[0]}`), "a broken retired block is flagged");
   assert.doesNotMatch(r.stdout, new RegExp(`removed\\s+retired rule block ${manifest.retired[0]}`), "and not reported as removed");
   // A skills directory that is really the checkout's own is refused before anything is written.
+  // (Run against a copy of the payload, so a regression can't delete this checkout's skills.)
+  const copy = join(tmp, "copy");
+  mkdirSync(copy);
+  for (const f of ["manifest.json", "rules", "agents", "skills"]) cpSync(join(root, f), join(copy, f), { recursive: true });
   const p5 = join(tmp, "p5");
   mkdirSync(join(p5, ".claude"), { recursive: true });
-  symlinkSync(join(root, "skills"), join(p5, ".claude/skills"));
-  r = run("--project", p5);
-  assert.notEqual(r.status, 0, "refuses to install a skill onto its own source");
-  assert.ok(!existsSync(join(p5, "CLAUDE.md")), "and wrote nothing first");
-  assert.ok(existsSync(join(root, "skills/asdlc-epic/SKILL.md")), "the source skill is still there");
+  symlinkSync(join(copy, "skills"), join(p5, ".claude/skills"));
+  assert.throws(() => install({ root: copy, scope: "project", target: p5, configDir: cfg }), /overwrite the source/, "refuses to install skills onto their own source folder");
+  assert.ok(!existsSync(join(p5, "CLAUDE.md")) && !existsSync(join(p5, ".claude/agents")), "and wrote nothing first");
+  assert.ok(existsSync(join(copy, "skills/asdlc-epic/SKILL.md")), "the source skill is still there");
+  // A link to one skill (a dev setup) is fine: the link is replaced by a copy, the source stays.
+  const p6 = join(tmp, "p6");
+  mkdirSync(join(p6, ".claude/skills"), { recursive: true });
+  symlinkSync(join(copy, "skills/asdlc-epic"), join(p6, ".claude/skills/asdlc-epic"));
+  install({ root: copy, scope: "project", target: p6, configDir: cfg });
+  assert.ok(!lstatSync(join(p6, ".claude/skills/asdlc-epic")).isSymbolicLink(), "the link became a real copy");
+  assert.ok(existsSync(join(copy, "skills/asdlc-epic/SKILL.md")), "and the linked source was not deleted");
+  // A retired block pasted twice is gone after one run.
+  const p7 = join(tmp, "p7");
+  mkdirSync(p7);
+  const twice = mergeBlock("", manifest.retired[0], "old");
+  writeFileSync(join(p7, "CLAUDE.md"), `${twice}\n${twice}`);
+  assert.equal(run("--project", p7).status, 0);
+  assert.ok(!readFileSync(join(p7, "CLAUDE.md"), "utf8").includes(`asdlc:${manifest.retired[0]} `), "both copies of a retired block are removed");
+  // Importing a script never throws, whatever argv[1] is.
+  const imp = spawnSync(process.execPath, ["-e", `import(${JSON.stringify(join(root, "scripts/merge.mjs"))}).then((m) => console.log(typeof m.mergeBlock))`, "not-a-file"], { encoding: "utf8" });
+  assert.match(imp.stdout, /function/, `merge.mjs imports cleanly with a non-path argv[1]: ${imp.stderr}`);
   // The CLI runs when the checkout is reached through a symlink.
   symlinkSync(root, join(tmp, "link"));
   const viaLink = spawnSync(process.execPath, [join(tmp, "link/scripts/install.mjs"), "--project", p4, "--dry-run"], { encoding: "utf8", env: { ...process.env, CLAUDE_CONFIG_DIR: cfg } });
