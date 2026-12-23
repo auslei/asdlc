@@ -12,9 +12,11 @@ agents/commands/skills are Claude Code's own formats.
 **When the user asks you to install** one or more modules, follow the steps below. If they
 ask **what's available**, list the modules from `manifest.json` grouped by type (id —
 title — description) and stop; don't install. Otherwise, treat this as an ordinary repo
-you're working on. There is no monolithic install script — you make the decisions below; a
-small helper, `scripts/merge.mjs`, does the one deterministic step (the marked-block
-merge). This file + `manifest.json` are the rest of the installer.
+you're working on.
+
+You make the decisions — what, where, and whether existing content clashes. The tool
+`scripts/install.mjs` does everything mechanical, the same way every time. Don't copy
+files or edit a `CLAUDE.md` by hand.
 
 ## 1. Figure out what and where
 
@@ -22,30 +24,52 @@ merge). This file + `manifest.json` are the rest of the installer.
   `"optional": true`. Use it whenever the user says "install asdlc", "install the
   workflow", "install everything", or doesn't name modules.
   - Then offer each optional module in one line (id + description) and add it only if they
-    say yes. `all` (or naming it) → core set + all optional modules, no question.
+    say yes: name its id after the scope. "All" → `--all`, no question.
   - Naming specific ids still works (advanced, e.g. re-installing one rule). Warn that the
     rules reference each other, so a partial install can leave gaps.
 - **Scope**:
-  - `project` → a target project the user names by **path** (e.g. `~/dev/my-app`). You are
-    inside the asdlc repo — that's why this brief auto-loaded — so "this project" / the
-    current directory is asdlc, **never** the target. Always install to an explicit path;
-    ask if the user didn't give one. **Refuse to install into asdlc itself** (recognize it
-    by a root `manifest.json` + this `AGENTS.md`); if the resolved path is this repo, stop
-    and ask for the real target.
-  - `global` → `~/.claude`.
+  - `--project <path>` → a target project the user names by **path** (e.g. `~/dev/my-app`).
+    You are inside the asdlc repo — that's why this brief auto-loaded — so "this project" /
+    the current directory is asdlc, **never** the target. Ask if the user didn't give a
+    path. The tool refuses the asdlc repo itself; if that happens, ask for the real target.
+  - `--global` → `~/.claude`.
   - If unstated, use each module's `defaultScope` from the manifest and say so.
 
-## 2. Resolve dependencies and recommendations
+## 2. Dry run, and read what is already there
 
-For each selected module, add its `requires` ids too (transitively); install each module
-only once even if several need it. Then add its `recommends` ids — modules it works best
-with (e.g. `dev-workflow` recommends the `test-runner` and `section-implementer` agents).
-Tell the user what you pulled in.
+```
+node scripts/install.mjs --global --dry-run
+node scripts/install.mjs --project ~/dev/my-app --dry-run
+```
 
-## 3. Target paths
+It writes nothing. It prints what it would install — including modules pulled in because
+another one `requires` or `recommends` them, and optional modules it would refresh because
+they are already installed — and then the content of the target `CLAUDE.md` that sits
+*outside* asdlc markers. For a project install, also read `~/.claude/CLAUDE.md`.
 
-`<target>` = the project path from step 1 (not the current directory). `<file>` / `<dir>`
-= the basename of the module's `source`. Create parent directories as needed.
+**Check that content for clashes.** This is the one judgment the tool can't make:
+- **No clash** — nothing there, or only unrelated content. Go to step 3; the tool keeps it
+  untouched.
+- **Any clash** — unmarked content that duplicates a rule (e.g. hand-pasted), contradicts
+  it, or partially overlaps it (paraphrased, thinner, or extending it). Don't try to
+  reconcile the prose. Offer the Human **back up and replace** (`--replace`), or skip:
+  - **Back up and replace** — the tool copies the file to `<file>.bak-<timestamp>` and
+    writes one that holds only the asdlc blocks. Tell the Human the backup name, and that
+    their personal content is in the backup for them to re-add.
+  - **Skip** — don't install.
+
+  Never leave two sections saying overlapping things.
+
+## 3. Install
+
+Run the same command without `--dry-run` (add `--replace` only if the Human chose it):
+
+```
+node scripts/install.mjs --global
+node scripts/install.mjs --project ~/dev/my-app communication-style
+```
+
+What it does, so you can explain it:
 
 | type | project scope | global scope |
 |------|---------------|--------------|
@@ -54,78 +78,29 @@ Tell the user what you pulled in.
 | `command` | `<target>/.claude/commands/<file>` | `~/.claude/commands/<file>` |
 | `skill` | `<target>/.claude/skills/<dir>/` | `~/.claude/skills/<dir>/` |
 
-## 4. Install each module
+- Each rule is wrapped in `<!-- asdlc:<id> START -->`…`END` markers. An existing block is
+  replaced in place; a new one is appended. Re-installing updates, never duplicates.
+- A `CLAUDE.md` that is about to change is backed up first.
+- **Retired rules** (the manifest's `retired` list — rules that became skills or were
+  folded back): their old blocks are stripped.
+- **Retired skills** (`retiredSkills`): the tool will delete `skills/<id>/` from the scope if
+  an older install left it. `asdlc-project` became `asdlc-epic`; `asdlc-ui` went back into
+  the `dev-workflow` rule.
+- A project install never changes `~/.claude`. If retired blocks or
+  `~/.claude/skills/<id>/` directories are still there, the tool says so: they load in
+  every session and contradict their replacements. Recommend a **global re-install**.
 
-**Before merging rules, check for clashes.** Read the target `CLAUDE.md`, and also
-`~/.claude/CLAUDE.md` for a project install. Look at content *outside* `asdlc` markers:
-- **No clash** — the file is empty or holds only unrelated content. Merge without asking;
-  `merge.mjs` appends the marked block and leaves everything else untouched.
-- **Any clash** — unmarked content that duplicates a rule (e.g. hand-pasted), contradicts
-  it, or partially overlaps it (paraphrased, thinner, or extending it). Don't try to merge
-  or reconcile the prose — you can't be sure that's clean. Offer the Human **back up and
-  replace**, or skip the module:
-  - **Back up and replace** — copy the file to `<file>.bak-<timestamp>` (never clobber an
-    existing backup), then write the freshly-merged asdlc file. Tell the Human the backup
-    name and that the replacement contains only the asdlc blocks — any personal content is
-    preserved in the backup for them to re-add.
-  - **Skip** — leave the file as-is and don't install the module.
+## 4. Report, then send them to the target project
 
-  Never silently overwrite, and never leave two sections saying overlapping things.
-
-**Rules (type `rule`)** — merge the module into the target `CLAUDE.md` by running the
-merge helper (don't hand-edit the file — this step is deterministic):
-
-```
-node scripts/merge.mjs <target-CLAUDE.md> <id> < <module-source>
-# e.g. node scripts/merge.mjs ~/dev/my-app/CLAUDE.md dev-workflow < rules/dev-workflow.md
-```
-
-It wraps the content in `<!-- asdlc:<id> START -->`…`END` markers, **replaces** an existing
-block of the same id in place, **appends** one if absent (preserving any unmanaged content
-in the file), and **creates** the file if missing — so re-installing updates rather than
-duplicates. Run it once per rule.
-
-**Agents / commands / skills** — copy the source file (or directory, for skills) to the
-resolved target path, overwriting any existing copy.
-
-**Retired rules** — some rules became skills, so an older install still holds their blocks.
-On **every** install, whichever modules were chosen (even if no rule was merged or one was
-skipped), run this once for each id in the manifest's top-level `retired` list against the
-scope's `CLAUDE.md`, if that file exists:
-
-```
-node scripts/merge.mjs <target-CLAUDE.md> <retired-id> --remove
-```
-
-It prints `removed …` when it stripped a block and `no … block` when there was none (the
-file is then left untouched). Tell the user only about the ones it removed. The matching
-skill is in the core set; if the user chose specific ids and left it out, say which skill
-now carries that guidance.
-
-**Retired skills** — a skill that was replaced leaves its old directory in an older
-install. On **every** install, for each id in the manifest's top-level `retiredSkills`
-list, delete `skills/<id>/` from the scope's `.claude` directory if it exists (project:
-`<target>/.claude/skills/<id>/`; global: `~/.claude/skills/<id>/`). Tell the user which
-ones you deleted and which skill replaced them (`asdlc-project` → `asdlc-epic`). For a
-**project** install, also check `~/.claude/skills/<id>/`: if it is there, don't delete it
-unasked — say it still loads in every session and contradicts its replacement, and
-recommend a **global re-install** (the old global rule still names the retired skill, so
-deleting the directory alone leaves that rule pointing at nothing).
-
-For a **project** install, also look in `~/.claude/CLAUDE.md` (you already read it for
-clashes). If it holds retired blocks, don't strip them unasked — that file is outside the
-scope the user chose. Tell the user which blocks are there, that they still load in every
-session and duplicate the new skills, and offer to remove them.
-
-## 5. Report, then send them to the target project
-
-List what you installed: each module id, its type, and the exact path(s) it landed in.
-Name any dependencies or recommendations you added.
+Relay the tool's output: each module, its type, and where it landed; what was pulled in or
+refreshed; what was removed; the backup name if there is one.
 
 Then **remind the user to switch projects.** They ran this from inside the asdlc repo,
 which is only the installer — the config now lives in `<target>` (or `~/.claude` for a
 global install). Tell them to exit this session and open `<target>` in Claude Code for the
-config to take effect. For a global install, a new session anywhere picks it up.
+config to take effect. For a global install, a new session anywhere picks it up. To see
+whether the on-demand skills load on their machine: `node scripts/check-skill-triggers.mjs`
+(it uses Claude).
 
 End with one line, once: if asdlc helps, the README's **If you use it** section shows how
 to credit it (badge, citation). Don't repeat it or push.

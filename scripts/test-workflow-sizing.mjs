@@ -15,7 +15,7 @@ const rules = manifest.modules.filter((m) => m.type === "rule");
 const skills = manifest.modules.filter((m) => m.type === "skill");
 const workflow = read("rules/dev-workflow.md");
 
-const SKILLS = ["asdlc-epic", "asdlc-brainstorm", "asdlc-ui", "asdlc-release", "asdlc-claude-md"];
+const SKILLS = ["asdlc-epic", "asdlc-brainstorm", "asdlc-release", "asdlc-claude-md"];
 const RETIRED = ["production-releases", "repo-claude-md-guidance", "frontend-design"];
 
 // 1. dev-workflow defines exactly three sizes, each with a path, and names the skill for each on-demand part.
@@ -63,8 +63,9 @@ assert.match(skill("asdlc-release"), /hotfix/i, "release skill keeps the hotfix 
 assert.match(skill("asdlc-release"), /Never tag or push a release without confirmation/, "release skill keeps the confirmation rule");
 assert.match(skill("asdlc-claude-md"), /README\.md/, "claude-md skill keeps the README split");
 assert.match(skill("asdlc-claude-md"), /information hiding/i, "claude-md skill keeps nested-file guidance");
-assert.match(skill("asdlc-ui"), /Design by selection/, "ui skill keeps design by selection");
-assert.match(skill("asdlc-ui"), /Motivation[\s\S]*Goal[\s\S]*Usability/, "ui skill keeps requirement gathering");
+// The UI rules moved from the asdlc-ui skill into dev-workflow (docs/plans/fold-ui-install-tool-20261223.md).
+assert.match(workflow, /mockups[^.]*Human pick/, "dev-workflow keeps design by selection");
+assert.match(workflow, /Motivation[\s\S]*Goal[\s\S]*Usability/, "dev-workflow keeps requirement gathering");
 assert.match(skill("asdlc-brainstorm"), /docs\/research\/<slug>-brainstorm-/, "brainstorm skill keeps its output doc");
 assert.match(skill("asdlc-brainstorm"), /docs\/research\/<slug>-stack-/, "brainstorm skill keeps the stack doc");
 

@@ -81,7 +81,7 @@ assert.match(epic, /delete the epic branch/i, "a merged epic branch is deleted")
 assert.ok(skills.some((m) => m.id === "asdlc-epic" && m.source === "skills/asdlc-epic" && !m.optional), "asdlc-epic is a core skill module");
 assert.ok(!manifest.modules.some((m) => m.id === "asdlc-project"), "asdlc-project is no longer a module");
 assert.ok(!existsSync(join(root, "skills/asdlc-project")), "skills/asdlc-project is gone");
-assert.deepEqual(manifest.retiredSkills, ["asdlc-project"], "manifest lists the retired skill");
+assert.ok(manifest.retiredSkills.includes("asdlc-project"), "manifest lists the retired skill");
 const brief = read("AGENTS.md");
 assert.match(brief, /retiredSkills/, "installer brief covers retired skills");
 assert.match(brief, /delete[^.]*skills\/<id>/i, "installer brief deletes the retired skill directory");

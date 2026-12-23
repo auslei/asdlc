@@ -79,7 +79,7 @@ Inside this repo the set is kept as small files ("modules", listed in
 | `rule` | Always-on markdown instructions (the workflow, simplicity ladder, docs layout, model choices) | the scope's `CLAUDE.md` (merged block) |
 | `agent` | Claude Code sub-agents (`test-runner`, `section-implementer`) | `.claude/agents/` |
 | `command` | Slash commands (add your own) | `.claude/commands/` |
-| `skill` | Parts that load only when needed (`asdlc-brainstorm`, `asdlc-epic`, `asdlc-ui`, `asdlc-release`, `asdlc-claude-md`), plus the `plugin-diet` utility | `.claude/skills/` |
+| `skill` | Parts that load only when needed (`asdlc-brainstorm`, `asdlc-epic`, `asdlc-release`, `asdlc-claude-md`), plus the `plugin-diet` utility | `.claude/skills/` |
 
 **`/plugin-diet`** is a utility, separate from the workflow. Every enabled plugin adds
 text to every session, whether you use it or not. Type `/plugin-diet` and it lists your
@@ -92,9 +92,11 @@ delegate by section, inner/outer test loops, confirm before merge — plus the
 companion rules it pulls in (`models-per-role`, `docs-layout`).
 
 **Rules stay small; skills load on demand.** Rules sit in every session and every
-sub-agent, so only the core loop lives there. Brainstorming, stack choice, UI design,
-releases, `CLAUDE.md` guidance and the Epic run are skills. The workflow rule names
-the one to load when its moment comes, so they cost nothing the rest of the time.
+sub-agent, so only the core loop lives there. Brainstorming, stack choice, releases,
+`CLAUDE.md` guidance and the Epic run are skills — each one an *occasion*, not a kind of
+feature. The workflow rule names the one to load when its moment comes, so they cost
+nothing the rest of the time. UI work is a feature like any other: its few extra rules
+(mockups to pick from, a browser check) sit in the workflow itself.
 
 **Every request is sized first**, and the size picks the path:
 
@@ -242,9 +244,17 @@ Sub-agents don't message each other. They all report to the Orchestrator, so eve
 
 ## Install
 
-Clone it, open it in Claude Code, and say what to install — there's no script to run.
-Claude Code auto-loads [`AGENTS.md`](AGENTS.md) (the installer brief); it reads that +
-`manifest.json` and does the copying.
+Clone it, open it in Claude Code, and say what to install. Claude Code auto-loads
+[`AGENTS.md`](AGENTS.md) (the installer brief). The agent decides what goes where and
+checks your existing `CLAUDE.md` for clashes; the copying and merging is done by one tool,
+`scripts/install.mjs`, so it happens the same way every time. You can also run it
+yourself:
+
+```bash
+node scripts/install.mjs --global --dry-run     # show what would happen, write nothing
+node scripts/install.mjs --global               # install the core set into ~/.claude
+node scripts/install.mjs --project ~/dev/my-app # or into one project
+```
 
 First set up the dependencies — Node, git, `gh`, and the `code-review` plugin — in the
 order given in **[`SETUP.md`](SETUP.md)**. asdlc needs no third-party plugins; the few
@@ -281,7 +291,7 @@ That's fine. When your content doesn't clash with a rule, it's kept in place:
 
 - **Your content stays put.** Each rule is added at the end, between `<!-- asdlc:<id> START/END -->` markers.
 - **Re-installing updates only the marked blocks.** Anything outside the markers is never touched.
-- **Upgrading an older install.** Three rules became skills (`production-releases`, `repo-claude-md-guidance`, `frontend-design`). Re-installing strips their old blocks from `CLAUDE.md` and installs the skills in their place.
+- **Upgrading an older install.** Some rules became skills (`production-releases`, `repo-claude-md-guidance`) and two skills were replaced (`asdlc-project` → `asdlc-epic`; `asdlc-ui` → back into the workflow rule). Re-installing strips the old blocks from `CLAUDE.md`, deletes the old skill directories, and installs what replaced them. A `CLAUDE.md` that changes is backed up first.
 - **Uninstalling removes only the marked block.**
 
 When it *does* clash, the installer backs up and replaces instead (see below) — so nothing is silently merged or lost.
@@ -461,7 +471,7 @@ asdlc/
 ├── SETUP.md           # dependencies & install order, claude-in-chrome, optional plugins
 ├── manifest.json      # catalog of every installable module
 ├── CITATION.cff       # how to cite asdlc (GitHub's "Cite this repository")
-├── scripts/           # check.mjs (validates manifest) · merge.mjs (marked-block merge) + tests
+├── scripts/           # install.mjs (the install) · merge.mjs (marked blocks) · check.mjs (manifest) · check-skill-triggers.mjs · tests
 ├── assets/            # README images (workflow diagram)
 ├── bench/             # A/B benchmark: fixture project, tasks + hidden tests, run.mjs
 ├── docs/              # this repo's own plans, backlog, research (the workflow, dogfooded)

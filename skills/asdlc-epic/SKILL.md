@@ -18,7 +18,7 @@ report. Keep an Epic small — about 3 to 5 features. Bigger is two Epics.
 Everything that needs the Human happens here, so the run never waits for them.
 
 1. **Step 0 for every feature.** Stress-test each one. Ask every question whose answer
-   would change the build. Make the UI picks (`asdlc-ui`) and choose the stack
+   would change the build. Make the UI picks (mockups, as step 0 says) and choose the stack
    (`asdlc-brainstorm`) now if either applies.
 2. **Write the epic file** (section 2). The Human approves it once.
 3. **Permissions check.** List the commands the run will need (test runner, build, git)

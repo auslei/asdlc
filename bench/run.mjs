@@ -14,7 +14,7 @@ import { homedir, tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mergeBlock } from "../scripts/merge.mjs";
+import { install } from "../scripts/install.mjs";
 import { testNames, removedTests, parseTap, parseNumstat, parseClaudeJson, summaryTable } from "./lib.mjs";
 
 const bench = dirname(fileURLToPath(import.meta.url));
@@ -59,21 +59,10 @@ function prevRoot() {
   return (prev = { dir, sha: sha.stdout.trim() });
 }
 
-// The asdlc core set (non-optional rules, agents and skills) from `root`, at project scope.
-function installAsdlc(dir, root) {
-  const { modules } = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"));
-  let claudeMd = "";
-  for (const m of modules.filter((m) => !m.optional)) {
-    const src = join(root, m.source);
-    if (m.type === "rule") claudeMd = mergeBlock(claudeMd, m.id, readFileSync(src, "utf8"));
-    if (m.type === "agent") {
-      mkdirSync(join(dir, ".claude", "agents"), { recursive: true });
-      cpSync(src, join(dir, ".claude", "agents", m.source.split("/").pop()));
-    }
-    if (m.type === "skill") cpSync(src, join(dir, ".claude", "skills", m.source.split("/").pop()), { recursive: true });
-  }
-  writeFileSync(join(dir, "CLAUDE.md"), claudeMd);
-}
+// The asdlc core set from `root`, at project scope — through the same tool users install
+// with (scripts/install.mjs), so the benchmark tests what they get. Arm P reads an older
+// manifest and its files with today's tool. No global config is read or written.
+const installAsdlc = (dir, root) => install({ root, scope: "project", target: dir, configDir: join(dir, ".no-global") });
 
 // Every *.test.* file under dir, skipping .git, node_modules and the hidden tests.
 function testFiles(dir) {

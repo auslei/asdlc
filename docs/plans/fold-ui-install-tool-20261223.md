@@ -49,10 +49,10 @@ Status: approved 2026-12-23 (UI fold and trigger check by name; the install tool
 11. *(hand-checked)* `docs/research/cost-determinism-survey-20261223.md` lists further options, each with saving, quality risk and a recommendation.
 
 ## Sections
-1. [ ] **Rule and skills** — `rules/dev-workflow.md`, delete `skills/asdlc-ui/`, `skills/asdlc-epic/SKILL.md` reference, `manifest.json`.
-2. [ ] **Install tool** — `scripts/install.mjs`, `AGENTS.md`, `bench/run.mjs`.
-3. [ ] **Trigger check** — `scripts/check-skill-triggers.mjs`.
-4. [ ] **Docs** — `README.md`, `SETUP.md`, `CONTRIBUTING.md`, backlog reference, the survey.
+1. [x] **Rule and skills** — `rules/dev-workflow.md`, delete `skills/asdlc-ui/`, `skills/asdlc-epic/SKILL.md` reference, `manifest.json`.
+2. [x] **Install tool** — `scripts/install.mjs`, `AGENTS.md`, `bench/run.mjs`.
+3. [x] **Trigger check** — `scripts/check-skill-triggers.mjs`.
+4. [x] **Docs** — `README.md`, `SETUP.md`, `CONTRIBUTING.md`, backlog reference, the survey.
 
 ## Notes on existing tests
 `test-workflow-sizing.mjs` asserts `asdlc-ui` is a skill and holds "Design by selection" and the three-part preamble; `test-epic.mjs` asserts `retiredSkills` is exactly `["asdlc-project"]`. Those move with this plan: the same content is asserted in `dev-workflow`, and the retired list gains `asdlc-ui`. Nothing is dropped.
