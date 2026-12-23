@@ -49,9 +49,9 @@ asdlc wrote down the options and its picks — a brainstorm, a stack choice, a 5
 a plan with acceptance criteria — and built the core feature. Those docs are the
 conversation you'd have had *after* a wrong build, moved to *before* it.
 
-**Does it pay back? Measured once, on a small task: partly.** asdlc was right on the first
-delivery in 2 runs of 3; plain Claude Code never was. But it stopped the Human just as
-often and cost about 2.5×. [Details below](#starting-from-a-vague-prompt-v1-v2).
+**Does it pay back? Measured once, on a small task: partly.** asdlc got it right
+on the first try in 2 of 3 runs; plain Claude Code in 0 of 3. Both got there in the end.
+asdlc needed the Human just as often, and cost about 2.5× as much. [Details below](#starting-from-a-vague-prompt-v1-v2).
 
 ## Why this exists
 
@@ -438,15 +438,15 @@ after a delivery. Three runs each:
 
 | "I keep missing things. Add due dates…" | Plain Claude Code | asdlc |
 |---|---|---|
-| Got what the Human wanted | 3/3 | 3/3 |
-| Deliveries needed | 2, 2, 2 | **2, 1, 1** |
-| Stops for the Human | 2, 2, 2 | 2, 2, 2 |
+| Right on the first try | 0 of 3 | **2 of 3** |
+| Right in the end | 3 of 3 | 3 of 3 |
+| Times the Human was needed, per run | 2 | 2 |
 | Mean time | 1.7 min | 4.3 min |
 | Mean est. cost | $0.54 | $1.37 |
 
 - **Gained:** when asdlc showed its plan first, the Human corrected two wrong assumptions
-  before any code, and the first delivery was right.
-- **Not gained:** fewer stops, or lower cost. On an app this small, redoing the work is
+  before any code, and the first try was right.
+- **Not gained:** the Human was needed just as often, and it cost more. On an app this small, redoing the work is
   cheaper than planning it.
 - **A fault in asdlc:** in 1 run of 3 it skipped its own "confirm the plan" step and got the
   same two things wrong. [Fix planned](docs/backlog/confirm-plan-reliably-20261223.md).
