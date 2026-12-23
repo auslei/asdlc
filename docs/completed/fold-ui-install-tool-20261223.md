@@ -1,6 +1,6 @@
 From: session discussion 2026-12-23, after the Epic work (docs/completed/epic-run-20261223.md). A skill-trigger probe that day loaded `asdlc-release` and `asdlc-claude-md` but not `asdlc-ui`.
 
-Status: approved 2026-12-23 (UI fold and trigger check by name; the install tool under "use tools for deterministic tasks"). Building on `feature/fold-ui-deterministic-install`.
+Outcome (2026-12-23): shipped and installed globally with the new tool. `asdlc-ui` is folded into `dev-workflow`; `scripts/install.mjs` does the install; `scripts/check-skill-triggers.mjs` showed all four on-demand skills loading on the Human's machine; review is once per Feature with a fix-only second pass.
 
 # Fold UI into the workflow; deterministic install; cost survey
 
@@ -57,6 +57,18 @@ Status: approved 2026-12-23 (UI fold and trigger check by name; the install tool
 
 ## Notes on existing tests
 `test-workflow-sizing.mjs` asserts `asdlc-ui` is a skill and holds "Design by selection" and the three-part preamble; `test-epic.mjs` asserts `retiredSkills` is exactly `["asdlc-project"]`. Those move with this plan: the same content is asserted in `dev-workflow`, and the retired list gains `asdlc-ui`. Nothing is dropped.
+
+## Verification
+- Criteria 1–9, 12: `node scripts/test-install.mjs`, with the other seven check scripts — all green. Rules total 17,481 characters (budget 17,500 — nearly full).
+- Criterion 10: `check-skill-triggers.mjs` against the global install, after the reinstall: `asdlc-release`, `asdlc-claude-md`, `asdlc-brainstorm`, `asdlc-epic` all loaded (one run each).
+- Criterion 11: `docs/research/cost-determinism-survey-20261223.md`.
+- First real use of the tool: `install.mjs --global` on the Human's machine — dry run showed one unrelated line of their own content, kept; `asdlc-ui` deleted; one backup; a second run changed nothing.
+- Review: two rounds at medium (10 and 8 findings), all fixed. The last wording change (criterion 12) was not reviewed again.
+- Known limit: a copy that fails part-way can leave earlier files updated. Backup names use UTC time.
+
+## Follow-ups
+- Survey options 3 and 4, and the "finish a plan" and Epic-state tools: `docs/research/cost-determinism-survey-20261223.md`.
+- The rule budget is nearly used up; the next addition needs something trimmed.
 
 ## Deviations
 - **Criterion 12 added at the Human's request (2026-12-23).** Their usage panel showed `/code-review` at 23% of usage and long, never-cleared sessions as the two largest items (67% and 58%, overlapping). So: one review per Feature, a second only on fixes that changed behaviour (survey options 1 and 2), and a `/clear` recommendation after each merge — the plan file is already the handoff.

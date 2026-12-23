@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Acceptance tests for the install tool and the UI fold (docs/plans/fold-ui-install-tool-20261223.md).
+// Acceptance tests for the install tool and the UI fold (docs/completed/fold-ui-install-tool-20261223.md).
 // Run: node scripts/test-install.mjs
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

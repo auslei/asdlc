@@ -1,4 +1,4 @@
-From: docs/plans/fold-ui-install-tool-20261223.md (criterion 11). Numbers from docs/research/epic-run-benchmark-20261223.md.
+From: docs/completed/fold-ui-install-tool-20261223.md (criterion 11). Numbers from docs/research/epic-run-benchmark-20261223.md.
 
 # Where the workflow spends time and tokens, and what could be a tool (2026-12-23)
 

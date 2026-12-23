@@ -1,4 +1,4 @@
-From: session discussion (2026-12-18). Independent of other items. The UI rules live in `rules/dev-workflow.md` (steps 0 and 5) since docs/plans/fold-ui-install-tool-20261223.md.
+From: session discussion (2026-12-18). Independent of other items. The UI rules live in `rules/dev-workflow.md` (steps 0 and 5) since docs/completed/fold-ui-install-tool-20261223.md.
 
 # Visual checks for non-web UIs
 
