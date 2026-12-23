@@ -50,18 +50,20 @@ asdlc wrote down the options and its picks — a brainstorm, a stack choice, a 5
 a plan with acceptance criteria — and built the core feature. Those docs are the
 conversation you'd have had *after* a wrong build, moved to *before* it.
 
-**Does it pay back? Measured once, on a small task: partly.** asdlc got it right
-on the first try in 2 of 3 runs; plain Claude Code in 0 of 3. Both got there in the end.
-asdlc needed the Human just as often, and cost about 2.5× as much. After a later fix, asdlc
-was right on the first try in 10 of 10 runs, at a mean of $0.96 a run; plain Claude Code's
-earlier runs averaged $0.54. [Details below](#starting-from-a-vague-prompt-v1-v2).
+**Does it pay back? On a small task: yes for getting it right first, no for cost.** Same
+vague request, five runs each:
 
-**By our estimate, nearly all of that gap is the code review**, about $0.40 a run. asdlc
-reviews every feature; plain Claude Code doesn't unless you ask. So this compares asdlc with
-Claude Code as it comes, not with Claude Code plus a review. That fairer test hasn't been
-run yet. What each part is there for: confirming the plan catches wrong guesses about what
-you want, and the review catches bugs. In one run it found two ways a mistyped `--due` was
-handled wrongly, and both were fixed.
+| | Plain Claude Code | Plain + code review | asdlc |
+|---|---|---|---|
+| Right on the first try | 0 of 5 | 0 of 5 | **5 of 5** |
+| Right in the end | 5 of 5 | 5 of 5 | 5 of 5 |
+| Mean time | 1.6 min | 2.3 min | 2.5 min |
+| Mean est. cost | $0.51 | $0.82 | $0.93 |
+
+Most of asdlc's extra cost is the code review, which plain Claude Code doesn't do unless you
+ask. Next to plain Claude Code *with* a review, asdlc costs about $0.11 more. A review can't
+tell that the wrong thing was built; confirming the plan can.
+[Details and limits below](#starting-from-a-vague-prompt-v1-v2).
 
 ## Why this exists
 
@@ -463,10 +465,12 @@ after a delivery. Three runs each:
   waited 10 times out of 10 and was right on the first try 10 times out of 10 (mean 2.8 min,
   $0.96; plain Claude Code was not rerun).
   [Write-up](docs/research/confirm-plan-benchmark-20261223.md).
-- **Not like for like on review:** asdlc ran a code review in every one of the 10 new runs;
-  the plain runs had none. Take the review out and asdlc is at roughly $0.56 a run against $0.54
-  (an estimate, from runs made at different times). What a review costs plain Claude Code,
-  and what it catches there, is not measured yet.
+- **A fairer rerun, with a review for plain Claude Code too** (table [near the top](#results-at-a-glance)):
+  all 10 plain first tries missed the same two wishes, reviewed or not. asdlc missed none.
+  The Human was needed twice per run in every setup.
+- **The review itself showed no benefit on this task.** All 15 finished apps passed 10 checks
+  for bugs with awkward input, including the 5 with no review. The task may be too easy to
+  show it. [Write-up](docs/research/fair-review-benchmark-20261223.md).
 - **No difference** on "let's fix some issue bug" with no bug in mind: every run looked,
   asked, and changed nothing.
 
@@ -475,7 +479,7 @@ Write-up: [`docs/research/vague-prompt-benchmark-20261223.md`](docs/research/vag
 
 **Not measured yet:** whether this changes on bigger work, where a wrong build costs more.
 
-**Limits:** small projects, and one run per task (three for v1 and v2) — a signal, not proof. The t1–t4 runs
+**Limits:** small projects, and one run per task (three to ten per setup for v1, three for v2) — a signal, not proof. The t1–t4 runs
 of 2026-12-18 did not yet shield the plain arm from a global asdlc install; its output
 (no docs, nothing committed) suggests it was clean, but that was not verified. The t runs are unattended,
 so "you confirm" steps were simulated ("state your assumption and proceed"). Full write-up:
@@ -487,6 +491,7 @@ Run it yourself:
 node bench/run.mjs --dry     # check the harness, no Claude calls
 node bench/run.mjs           # every task × 2 setups; uses your Claude usage
 node bench/run.mjs --tasks v1-due-dates,v2-no-bug --repeats 3   # the vague-prompt runs
+node bench/run.mjs --tasks v1-due-dates --arms A,R,B --repeats 5   # R = plain + code review
 ```
 
 ## Why this shape

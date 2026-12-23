@@ -13,10 +13,15 @@ From: docs/research/confirm-plan-benchmark-20261223.md and the README's "not lik
 - Bugs left are counted with fixed awkward inputs, written before any of these runs. A clear refusal counts as correct.
 
 ## Acceptance criteria
-- [ ] The bug checks pass on a good app and fail on a naive one.
-- [ ] All 15 runs reported, failures included; logs show reviews only in R and B.
-- [ ] The table shows right first try, bugs left, time, cost, times the Human was needed.
-- [ ] The README's estimates are replaced with measured figures, whichever setup comes out ahead.
+- [x] The bug checks pass on a good app and fail on a naive one.
+- [x] All 15 runs reported, failures included; logs show reviews only in R and B.
+- [x] The table shows right first try, bugs left, time, cost, times the Human was needed.
+- [x] The README's estimates are replaced with measured figures, whichever setup comes out ahead.
 
 ## Limits known up front
 One small task; 5 runs show large differences only. The light-review idea waits for this.
+
+## Outcome
+Results: docs/research/fair-review-benchmark-20261223.md. Code review, one round: 4 findings, all fixed before the runs.
+
+**Deviation:** the repo was switched to `main` mid-run by something outside the benchmark, so the bug checks were run on the saved apps afterwards. Nothing else the runs use differs between the branches.

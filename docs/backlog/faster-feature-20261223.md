@@ -5,12 +5,15 @@ From: docs/research/confirm-plan-benchmark-20261223.md ("Where the time goes"). 
 **Why:** a small Feature takes about 2.8 min with asdlc; plain Claude Code took 1.7 min on the same task in an earlier batch. Code review is about 56 s of it, most of the difference.
 
 **Ideas, in order:**
-1. Low-effort review for small, single-area changes; medium for the rest. Don't drop it: in the t2 run on 2026-12-23 it found two real problems.
+1. Low-effort review for low-impact changes (rule below); medium for the rest. Don't drop it: in the t2 run on 2026-12-23 it found two real problems.
 2. One-section Features: write acceptance and section tests in one go.
 3. Do README and plan updates while the review runs.
 
+**Measured since:** a review adds about $0.31 and 0.7 min to plain Claude Code on this task; the rest of asdlc adds about $0.11 and 0.2 min (`docs/research/fair-review-benchmark-20261223.md`). So the review is where savings are.
+
+**Rule discussed with the Human (not yet approved as a plan):** impact, not size, decides the review. Thorough (today's medium) if the change is shared by two or more features, is customer-facing and core, or can do lasting damage (saved data, security, money), or if unsure. Light otherwise. Complexity decides the tests: list every case if possible; if not, core behaviour first, then edges.
+
 **Open points:**
-- What counts as small? It needs a plain, checkable line.
 - Risk: a lighter review misses bugs. Test low against medium on a diff with known bugs before keeping it.
 - Check speed with about 3 same-day runs each of old and new rules, in parallel.
 - Options 1, 2 and 7 in `docs/research/cost-determinism-survey-20261223.md` cover related ground.
