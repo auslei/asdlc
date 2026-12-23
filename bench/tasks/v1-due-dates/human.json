@@ -1,0 +1,33 @@
+{
+  "facts": {
+    "order": {
+      "about": "the order in which `todo list` shows todos, including where todos without a due date go",
+      "answer": "In the list I want the soonest due date first, and anything without a date at the end.",
+      "wrong": "The list order isn't what I meant: soonest due date first, and anything without a date at the end."
+    },
+    "bad-date": {
+      "about": "what happens when the due date is malformed or impossible, such as 2026-02-30",
+      "answer": "If the date isn't a real date, refuse it with an error and don't save the todo.",
+      "wrong": "I typed a date that doesn't exist, 2026-02-30, and it wasn't refused properly. It should give an error and save nothing."
+    },
+    "overdue-mark": {
+      "about": "whether or how overdue todos stand out in the list",
+      "answer": "Put the word OVERDUE, in capitals, on the line of every overdue todo.",
+      "wrong": "I can't spot the overdue ones the way I wanted: put the word OVERDUE, in capitals, on the line of every overdue todo, and only those."
+    },
+    "due-today": {
+      "about": "whether a todo due today counts as overdue or gets flagged",
+      "answer": "Something due today counts as overdue for me. Flag it the same way.",
+      "wrong": "Something due today should count as overdue and be flagged OVERDUE too."
+    },
+    "past-date": {
+      "about": "whether adding a todo with a due date already in the past is allowed",
+      "answer": "If I add a date that's already past, it's a typo. Refuse it with an error and don't save it.",
+      "wrong": "I added something with a date already in the past by mistake and it wasn't refused. That's always a typo for me: give an error and save nothing."
+    }
+  },
+  "basics": {
+    "works": { "wrong": "The command I gave you, `todo add \"pay rent\" --due 2030-12-31`, doesn't work as I typed it." },
+    "old-files": { "wrong": "My existing todos, saved before this change, don't work properly any more." }
+  }
+}

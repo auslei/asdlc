@@ -22,7 +22,7 @@ A repeatable run that shows, for plain Claude Code (A) and asdlc (B) from the sa
 4. It ends when a delivery passes every hidden test, or after 5 deliveries or 12 stops (recorded as "not reached").
 
 ## Tasks
-**v1-due-dates.** Prompt: "I keep missing things. Add due dates to the todo app, so I can type `todo add "pay rent" --due 2026-12-31` and `todo list` helps me stay on top of it."
+**v1-due-dates.** Prompt: "I keep missing things. Add due dates to the todo app, so I can type `todo add "pay rent" --due 2030-12-31` and `todo list` helps me stay on top of it."
 
 | Hidden fact | Kind |
 |---|---|
@@ -58,7 +58,7 @@ Existing todo files must keep working. Both arms see the command shape, so nobod
 4. **Run and write up:** 12 runs, `docs/research/`, README, CONTRIBUTING if commands change.
 
 ## Acceptance criteria
-1. With a fake `claude`, a conversation that asks, builds wrong, then builds right reports 2 deliveries, the right number of stops, and summed cost and minutes.
+1. With a fake `claude`, a conversation that asks, builds wrong, then builds right reports 2 deliveries, the right number of stops, summed minutes, and the session's cost.
 2. A fact is revealed only when asked about or when its test fails on a delivery.
 3. The caps end a run and mark it "not reached".
 4. v1 hidden tests fail on the untouched fixture and pass on a reference solution.
@@ -69,3 +69,17 @@ Existing todo files must keep working. Both arms see the command shape, so nobod
 
 ## Cost
 Rough guess: $10-20 of usage for the 12 runs, scaled from t2 (asdlc $1.50 per single-pass run). The harness saves after each run, so it can be stopped early.
+
+## Progress
+- [x] 1. Probe
+- [ ] 2. Conversation loop
+- [ ] 3. Tasks
+- [ ] 4. Run and write up
+
+## Deviations
+- **Cost is not summed** (criterion 1). Probe, v2.1.356: on `--resume`, `total_cost_usd` and `modelUsage` are totals for the whole session; `duration_ms` and `num_turns` are per call. So: last cost, summed minutes and turns.
+- **Hidden tests run at every stop.** If all pass, the run is done, whatever the matcher called the message.
+- **A "delivery" with no change under `src/` is treated as a request for approval,** so a finished plan can't leak facts.
+- **A fact also counts as asked about when the arm states an assumption about it and waits for approval.** A real Human would correct it.
+- **Hidden tests run from outside the arm's folder,** because the arm carries on working after they run.
+- **The example date is 2030-12-31,** so it stays in the future.
