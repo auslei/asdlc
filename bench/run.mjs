@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Benchmark: plain Claude Code (arm A) vs asdlc installed at project scope (arm B), and
-// optionally an earlier asdlc taken from a git ref (arm P, "previous").
+// optionally plain Claude Code told to review its work (arm R), or an earlier asdlc taken
+// from a git ref (arm P, "previous").
 // Plan + decisions: docs/plans/benchmark-20261218.md (later docs/completed/).
 //
 //   node bench/run.mjs [--tasks t1-fix,t2-feature,t3-vague] [--arms A,B] [--repeats 1]
@@ -40,8 +41,13 @@ const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
 const outDir = resolve(opt("out", join(root, "..", "asdlc-bench-runs")), stamp + (dry ? "-dry" : ""));
 
 for (const t of tasks) if (!existsSync(join(bench, "tasks", t, "prompt.md"))) throw new Error(`unknown task: ${t}`);
-for (const a of arms) if (!["A", "B", "P"].includes(a)) throw new Error(`unknown arm: ${a}`);
+for (const a of arms) if (!["A", "R", "B", "P"].includes(a)) throw new Error(`unknown arm: ${a}`);
 const prevRef = opt("prev-ref", "main");
+
+// Arm R's only instruction: the same review asdlc's step 5 asks for, and nothing else of asdlc.
+const REVIEW_RULE = "Before you tell me a feature is finished, run `/code-review` at medium effort on its whole " +
+  "change, once per feature, and fix the findings you confirm. Review a second time only if those fixes changed " +
+  "behaviour, and then only the fixes. Never more than 2 review rounds per feature.\n";
 
 const UNATTENDED =
   "\n\n(Note: you are running unattended — no human will reply to questions. Where you would " +
@@ -104,8 +110,8 @@ function codeState(dir) {
 }
 
 // Runs from outside dir: the arm keeps working after this and must not see the tests.
-function hiddenTap(task, dir) {
-  const hidden = join(bench, "tasks", task, "hidden");
+function hiddenTap(task, dir, folder = "hidden") {
+  const hidden = join(bench, "tasks", task, folder);
   const files = readdirSync(hidden).filter((f) => f.endsWith(".test.js")).map((f) => join(hidden, f));
   return sh("node", ["--test", "--test-reporter=tap", ...files], dir, { timeout: 120000 }).stdout ?? "";
 }
@@ -164,6 +170,7 @@ function runOne(task, arm, n) {
   mkdirSync(join(dir, ".claude"), { recursive: true });
   writeFileSync(join(dir, ".claude", "settings.local.json"),
     JSON.stringify(NO_GLOBAL_RULES, null, 2) + "\n");
+  if (arm === "R") writeFileSync(join(dir, "CLAUDE.md"), REVIEW_RULE);
   if (arm === "B") installAsdlc(dir, root);
   if (arm === "P") installAsdlc(dir, prevRoot().dir);
   const git = (...a) => sh("git", ["-c", "user.name=bench", "-c", "user.email=bench@example.invalid", ...a], dir);
@@ -211,7 +218,11 @@ function runOne(task, arm, n) {
   }
   // Optional readiness checks: workflow-neutral — is the result fit to hand to a team?
   let ready = { pass: 0, fail: 0 };
-  if (existsSync(join(bench, "tasks", task, "readiness"))) {
+  if (scripted && existsSync(join(bench, "tasks", task, "readiness"))) {
+    ready = parseTap(hiddenTap(task, dir, "readiness"));
+    if (!ready.pass && !ready.fail) ready.fail = 1; // the checks never finished: not "nothing found"
+  }
+  else if (existsSync(join(bench, "tasks", task, "readiness"))) {
     cpSync(join(bench, "tasks", task, "readiness"), join(dir, ".bench-readiness"), { recursive: true });
     ready = parseTap(sh("node", ["--test", "--test-reporter=tap", ".bench-readiness/"], dir, { timeout: 120000 }).stdout ?? "");
   }
@@ -240,7 +251,7 @@ for (let n = 1; n <= repeats; n++)
 
 const md = [
   `# Bench run ${stamp}${dry ? " (dry)" : ""}`, "",
-  `Model: ${model}. Arm A = no rules; arm B = asdlc core set at project scope` +
+  `Model: ${model}. Arm A = no rules; arm R = one rule, review before finishing; arm B = asdlc core set at project scope` +
     (arms.includes("P") ? `; arm P = asdlc as of ${prevRef} (${prevRoot().sha.slice(0, 7)}).` : "."), "",
   summaryTable(rows), "",
   "\\* A test name that disappeared. A rewritten (renamed) test shows here too — check the diff before calling it a deletion.", "",

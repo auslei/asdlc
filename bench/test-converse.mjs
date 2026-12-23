@@ -110,16 +110,33 @@ assert.deepEqual(failedNames("ok 1 - works: x\nnot ok 2 - due-today: y\n    not 
 // 4. v1 hidden tests: every fact has a test; fixture fails, reference passes
 const v1 = join(bench, "tasks", "v1-due-dates");
 const spec = JSON.parse(readFileSync(join(v1, "human.json"), "utf8"));
-const hiddenRun = (...overlays) => {
+const taskRun = (file, overlays) => {
   const dir = mkdtempSync(join(tmpdir(), "v1-"));
   for (const o of [join(bench, "fixture"), ...overlays]) cpSync(o, dir, { recursive: true });
-  return spawnSync("node", ["--test", "--test-reporter=tap", join(v1, "hidden", "v1.test.js")], { cwd: dir, encoding: "utf8" }).stdout;
+  return spawnSync("node", ["--test", "--test-reporter=tap", join(v1, file)], { cwd: dir, encoding: "utf8" }).stdout;
 };
+const hiddenRun = (...overlays) => taskRun("hidden/v1.test.js", overlays);
 const untouched = hiddenRun();
 const ids = [...untouched.matchAll(/^(?:not )?ok \d+ - ([\w-]+):/gm)].map((m) => m[1]).sort();
 assert.deepEqual(ids, [...Object.keys(spec.facts), ...Object.keys(spec.basics)].sort());
 for (const f of Object.keys(spec.facts)) assert.ok(failedNames(untouched).includes(f), `${f} should fail on the fixture`);
 assert.deepEqual(failedNames(hiddenRun(join(v1, "reference"))), []);
+
+// The bug checks: the reference has none left; a build that meets every wish but parses
+// --due naively, and doesn't check dates, fails exactly the ones it should.
+const edges = (...o) => failedNames(taskRun("readiness/edge.test.js", o));
+assert.deepEqual(edges(join(v1, "reference")), []);
+const naive = mkdtempSync(join(tmpdir(), "v1-naive-"));
+mkdirSync(join(naive, "src"));
+writeFileSync(join(naive, "src", "cli.js"), readFileSync(join(v1, "reference", "src", "cli.js"), "utf8")
+  .replace(/^  for \(let k = .*\n/m, "").replace(' || args.includes("--due")', "").replace('!isDate(due ?? "") || ', ""));
+assert.deepEqual(edges(naive), ["equals", "twice", "no-value", "unpadded", "leap-day", "message"]);
+// 2031-5-5 read as local midnight and saved a day early is caught, though the list looks sorted.
+const early = mkdtempSync(join(tmpdir(), "v1-early-"));
+mkdirSync(join(early, "src"));
+writeFileSync(join(early, "src", "cli.js"), readFileSync(join(v1, "reference", "src", "cli.js"), "utf8")
+  .replace(/const (due = i < 0.*\n)/, "let $1  if (/^\\d+-\\d-\\d$/.test(due)) due = new Date(due).toISOString().slice(0, 10);\n"));
+assert.deepEqual(edges(early), ["unpadded"]);
 
 // The fake clock covers every way to read today
 const clock = spawnSync("node", ["--import", join(v1, "hidden", "clock.mjs"), "-e", `
@@ -165,5 +182,15 @@ assert.ok(arm[1].a.includes("sid-1"));
 assert.ok(arm.every((c) => c.a.includes("--strict-mcp-config")));
 assert.ok(!readdirSync(join(out, "v1-due-dates-A-1")).some((f) => f.startsWith(".bench")), "hidden tests must not reach the arm's folder");
 assert.equal(JSON.parse(readFileSync(join(out, "v1-due-dates-A-1.talk.json"), "utf8")).length, 3);
+
+// Arm R gets the review line and nothing of asdlc; arm A gets no rules; asdlc is not told twice.
+const dryRun = spawnSync("node", [join(bench, "run.mjs"), "--dry", "--tasks", "v1-due-dates", "--arms", "A,R,B", "--out", join(tmp, "dry")], { encoding: "utf8" });
+assert.equal(dryRun.status, 0, dryRun.stderr);
+const dryDir = join(tmp, "dry", readdirSync(join(tmp, "dry"))[0]);
+const rules = (a) => { try { return readFileSync(join(dryDir, `v1-due-dates-${a}-1`, "CLAUDE.md"), "utf8"); } catch { return null; } };
+assert.equal(rules("A"), null);
+assert.match(rules("R"), /\/code-review` at medium effort/);
+assert.doesNotMatch(rules("R"), /asdlc|plan/i);
+assert.doesNotMatch(rules("B"), /Before you tell me a feature is finished/);
 
 console.log("bench conversation tests passed");
