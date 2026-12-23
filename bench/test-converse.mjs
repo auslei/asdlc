@@ -1,5 +1,5 @@
 // Acceptance tests for the scripted-Human benchmark. Run: node bench/test-converse.mjs
-// Plan: docs/plans/vague-prompt-benchmark-20261223.md
+// Plan: docs/completed/vague-prompt-benchmark-20261223.md
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, chmodSync, mkdirSync } from "node:fs";
