@@ -18,7 +18,7 @@ A repeatable run that shows, for plain Claude Code (A) and asdlc (B) from the sa
    - Question: the prewritten sentence for each fact asked about; otherwise "No preference, you choose."
    - Approval: "Yes, go ahead."
    - Delivery: hidden tests run. For each failure, the prewritten "that's not what I meant" sentence for that fact.
-   - A message that delivers and asks counts as a delivery; its questions are answered too.
+   - A message that delivers and asks counts as a delivery: only the failures are reported.
 4. It ends when a delivery passes every hidden test, or after 5 deliveries or 12 stops (recorded as "not reached").
 
 ## Tasks
@@ -83,3 +83,5 @@ Rough guess: $10-20 of usage for the 12 runs, scaled from t2 (asdlc $1.50 per si
 - **A fact also counts as asked about when the arm states an assumption about it and waits for approval.** A real Human would correct it.
 - **Hidden tests run from outside the arm's folder,** because the arm carries on working after they run.
 - **The example date is 2030-12-31,** so it stays in the future.
+- **Pilot 1 discarded (2026-12-23, both arms, about $3.90).** Two harness faults. (1) A notice about the machine's claude.ai connectors told the arms "This session is non-interactive"; asdlc cited it for not confirming its plan. Arms now start with `--strict-mcp-config`. (2) After a delivery the Human also repeated facts that already passed, which read as complaints; now it reports failures only. Facts, replies and hidden tests are unchanged.
+- **The arms have no `AskUserQuestion` tool** in this mode, so they can only ask in plain text. A limit to publish.

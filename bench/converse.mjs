@@ -56,7 +56,9 @@ export function converse({ prompt, human, limits = LIMITS, ask, match, check, co
 
     const say = [];
     if (delivered) say.push("I tried it.", ...failed.map((id) => (facts[id] ?? basics[id])?.wrong ?? "It fails with an error when I run it."));
-    say.push(...about.filter((id) => !(delivered && failed.includes(id))).map((id) => facts[id].answer));
+    // After a delivery, failures are the whole answer: a fact that passes needs no comment, and
+    // repeating it reads as a complaint about something that already works.
+    if (!delivered) say.push(...about.map((id) => facts[id].answer));
     if (!delivered && label.kind !== "question") say.push("Yes, go ahead.");
     if (!delivered && label.kind === "question") say.push(about.length ? "For anything else, no preference, you choose." : "No preference, you choose.");
     text = entry.reply = [...new Set(say)].join("\n");

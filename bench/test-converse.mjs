@@ -53,9 +53,9 @@ assert.match(r.said[1], /go ahead/i); assert.doesNotMatch(r.said[1], /A-|B-/);
 // "delivery" with no code changed is a plan, not a delivery: nothing leaks
 r = play([{ label: D() }, { label: D(), changed: true, failed: [] }]);
 assert.doesNotMatch(r.said[1], /A-|B-/); assert.equal(r.deliveries, 1);
-// a delivery that also asks gets its answer too; a broken basic is reported
+// after a delivery only the failures are reported, even when it talks about other facts
 r = play([{ label: D("a"), changed: true, failed: ["works"] }, { label: D(), changed: true, failed: [] }]);
-assert.match(r.said[1], /W-wrong/); assert.match(r.said[1], /A-answer/); assert.doesNotMatch(r.said[1], /B-/);
+assert.match(r.said[1], /W-wrong/); assert.doesNotMatch(r.said[1], /A-|B-/);
 // a label for a fact that does not exist is ignored
 r = play([{ label: Q("nope") }, { label: D(), changed: true, failed: [] }]);
 assert.equal(r.askedFirst, 0);
@@ -131,6 +131,8 @@ const calls = readFileSync(join(tmp, "calls.jsonl"), "utf8").trim().split("\n").
 const arm = calls.filter((c) => !c.a.includes("--json-schema"));
 assert.equal(arm[0].text.trim(), readFileSync(join(v1, "prompt.md"), "utf8").trim(), "no hint added to the prompt");
 assert.ok(arm[1].a.includes("sid-1"));
+// Connectors make the CLI tell the arm "This session is non-interactive": then it won't ask.
+assert.ok(arm.every((c) => c.a.includes("--strict-mcp-config")));
 assert.ok(!readdirSync(join(out, "v1-due-dates-A-1")).some((f) => f.startsWith(".bench")), "hidden tests must not reach the arm's folder");
 assert.equal(JSON.parse(readFileSync(join(out, "v1-due-dates-A-1.talk.json"), "utf8")).length, 3);
 

@@ -120,7 +120,8 @@ function talk(task, name, dir) {
     codeState: () => codeState(dir),
     ask: (text, session) => {
       const r = sh("claude", [
-        "-p", ...(session ? ["--resume", session] : []), "--setting-sources", "project,local", "--model", model,
+        "-p", ...(session ? ["--resume", session] : []), "--strict-mcp-config", // no connectors: their notice says nobody is there
+        "--setting-sources", "project,local", "--model", model,
         "--output-format", "json", "--permission-mode", "acceptEdits", "--allowedTools", ALLOWED,
       ], dir, { input: text, timeout: Math.max(1, deadline - Date.now()) });
       writeFileSync(join(outDir, `${name}.claude-${++calls}.json`), r.stdout || r.stderr || "");
