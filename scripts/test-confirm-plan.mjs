@@ -22,9 +22,13 @@ assert.match(two, /plan file is not a yes/i, "saving the plan is not approval");
 assert.ok(two.search(/end your turn/i) < two.search(/create a feature branch/i), "the stop comes before the branch");
 
 // 3. A correction is a yes unless it changes the scope; three cases go ahead without one.
-assert.match(two, /correction[^.]*counts as a yes[^.]*scope/i, "corrections count as a yes");
+assert.match(two, /only correct the plan[^.]*counts as a yes[^.]*scope/i, "corrections count as a yes");
 assert.match(two, /already approved/i, "exception: approved plan");
 assert.match(two, /skip/i, "exception: told to skip");
 assert.match(two, /nobody will reply/i, "exception: unattended");
+
+// 4. A saved plan only counts as approved, in a later session, if it records the yes.
+assert.match(step(1), /matches the task and records their yes/i, "an unapproved saved plan is not resumed");
+assert.match(two, /yes, record it in the plan file/i, "the yes is recorded");
 
 console.log("confirm-plan tests OK");
