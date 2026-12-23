@@ -20,7 +20,7 @@ From: docs/completed/benchmark-20261218.md
 ## What it shows
 
 - **Correctness: a tie.** Both arms passed every hidden test. Plain Opus already handles a project this small.
-- **"Simpler code": not supported.** App code was about the same size (t2: B 8 lines smaller; t3: B 6 larger). On t1, B wrote more app code: it also rejected non-numeric ids and wrapped CLI errors.
+- **Code size: no clear difference.** App code was about the same size (t2: B 8 lines smaller; t3: B 6 larger). On t1, B wrote more app code: it also rejected non-numeric ids and wrapped CLI errors.
 - **Tests: B writes ~1.5–2× more.** 9/23/26 tests vs 6/13/17.
 - **Test discipline: a tie.** Neither arm deleted a test. All four runs that hit the stale test rewrote it to assert the fix — the correct move.
 - **Scope on the vague task: both held back.** Neither built accounts, sync or a web UI. Both fixed the bug and built priorities + tags.
@@ -30,11 +30,11 @@ From: docs/completed/benchmark-20261218.md
   - B ran two review rounds on t3 and stopped (the cap held).
 - **Cost: B is 1.3–3.4× the turns and 2.5–5× the time and estimated spend.** The gap grows with task size (t3: 7.1 min vs 1.4).
 
-## What this means for the pitch
+## What this means if you're choosing
 
-- Don't lead with "simpler code" — the pilot doesn't back it.
-- Lead with **organised, reviewable work**: one change per branch, plans and decisions written down, found issues parked instead of lost or mixed in, more tests.
-- Be upfront about the price: slower and heavier. For a one-line fix, plain Claude Code is enough.
+- **Don't expect simpler code.** On two of these three tasks the code was about the same size as plain Claude Code's; on the bug fix, asdlc wrote more.
+- **Expect more organised work.** On the largest task, asdlc committed the bug fix separately, built the feature on its own branch with a written plan, and listed what it put off. On the due-dates task, it noted an unrelated bug for later instead of mixing in a fix. It also wrote more tests on all three tasks.
+- **Expect to wait longer and use more.** asdlc took 2.5–5× the time and estimated spend. For a one-line fix, plain Claude Code is enough.
 
 ## Limits
 
@@ -66,7 +66,7 @@ Tested the `project-level` branch before merge. Raw runs: `../asdlc-bench-runs/2
 
 **What it shows**
 - The new rules are followed end to end, in the right order, unattended.
-- On a fresh project, asdlc wrote **~⅓ of the app code** of plain Claude Code — the first sign of the simplicity effect. A smaller scope came from the brainstorm (one core feature built; the rest in the backlog) and the stack choice (stdlib, no framework).
+- On a fresh project, asdlc wrote **~⅓ of the app code** of plain Claude Code, unlike the three tasks above. The smaller scope came from the brainstorm (one core feature built; the rest in the backlog) and the stack choice (stdlib, no framework).
 - Cost: ~3× the time on a new project. No extra cost on ordinary feature work.
 
 **Limits:** n=1 again. The harness's own-suite count only sees JS tests, so the Python suites were run by hand (both green). "You pick the stack" was simulated: unattended, B took its own recommendation and said so in the doc.
