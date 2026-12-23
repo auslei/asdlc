@@ -85,3 +85,4 @@ Rough guess: $10-20 of usage for the 12 runs, scaled from t2 (asdlc $1.50 per si
 - **The example date is 2030-12-31,** so it stays in the future.
 - **Pilot 1 discarded (2026-12-23, both arms, about $3.90).** Two harness faults. (1) A notice about the machine's claude.ai connectors told the arms "This session is non-interactive"; asdlc cited it for not confirming its plan. Arms now start with `--strict-mcp-config`. (2) After a delivery the Human also repeated facts that already passed, which read as complaints; now it reports failures only. Facts, replies and hidden tests are unchanged.
 - **The arms have no `AskUserQuestion` tool** in this mode, so they can only ask in plain text. A limit to publish.
+- **"Code changed" now covers all app code, not just `src/`,** and is measured since the last counted delivery (review round 1).

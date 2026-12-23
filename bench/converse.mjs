@@ -10,7 +10,7 @@ export const LIMITS = { deliveries: 5, stops: 12 };
 export function converse({ prompt, human, limits = LIMITS, ask, match, check, codeState }) {
   const { facts = {}, basics = {}, expectNoChange = false } = human;
   const log = [], asked = new Set(), original = codeState();
-  let text = prompt, session, code = original, last = {}, ms = 0, longest = 0, turns = 0;
+  let text = prompt, session, deliveredCode = original, last = {}, paid = {}, ms = 0, longest = 0, turns = 0;
   let deliveries = 0, reached = false, isError = false;
 
   while (true) {
@@ -18,6 +18,7 @@ export function converse({ prompt, human, limits = LIMITS, ask, match, check, co
     ms += last.duration_ms ?? 0;
     longest = Math.max(longest, last.duration_ms ?? 0);
     turns += last.num_turns ?? 0;
+    if (last.total_cost_usd != null) paid = last; // an error may carry no cost: keep the last known
     if (last.is_error) {
       isError = true;
       log.push({ message: last.result ?? "", error: true });
@@ -26,10 +27,14 @@ export function converse({ prompt, human, limits = LIMITS, ask, match, check, co
     session = last.session_id ?? session;
 
     const now = codeState();
-    const changed = now !== code;
-    code = now;
+    const changed = now !== deliveredCode; // since the last counted delivery, not the last stop
     const { failed, pass } = check();
-    const label = match(last.result ?? "");
+    let label;
+    try { label = match(last.result ?? ""); } catch (e) {
+      isError = true;
+      log.push({ message: last.result ?? "", changed, failed, error: e.message });
+      break;
+    }
     const about = label.facts.filter((id) => Object.hasOwn(facts, id));
     const entry = { message: last.result ?? "", label, changed, failed };
     log.push(entry);
@@ -49,7 +54,7 @@ export function converse({ prompt, human, limits = LIMITS, ask, match, check, co
     const done = failed.length === 0 && pass !== null;
     // No code changed means nothing was delivered (a plan, say): don't leak failures.
     const delivered = done || (label.kind === "delivery" && changed);
-    if (delivered) deliveries++;
+    if (delivered) { deliveries++; deliveredCode = now; }
     else if (!deliveries) about.forEach((id) => asked.add(id));
     if (done) { reached = true; break; }
     if (deliveries >= limits.deliveries || log.length >= limits.stops) break;
@@ -67,10 +72,10 @@ export function converse({ prompt, human, limits = LIMITS, ask, match, check, co
   const min = (v) => +(v / 60000).toFixed(1);
   return {
     reached, isError, deliveries, stops: log.length, askedFirst: asked.size,
-    changedCode: code !== original, turns, durationMin: min(ms), longestMin: min(longest),
+    changedCode: codeState() !== original, turns, durationMin: min(ms), longestMin: min(longest),
     // The CLI reports cost for the whole session on each resume: take the last, don't add.
-    costUsd: last.total_cost_usd != null ? +last.total_cost_usd.toFixed(2) : null,
-    last, log,
+    costUsd: paid.total_cost_usd != null ? +paid.total_cost_usd.toFixed(2) : null,
+    last: { ...paid, is_error: isError, result: last.result ?? "" }, log,
   };
 }
 

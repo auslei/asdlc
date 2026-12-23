@@ -89,17 +89,20 @@ function testFiles(dir) {
 }
 const allTestNames = (dir) => testFiles(dir).flatMap((f) => testNames(readFileSync(f, "utf8")));
 
-// One hash over the app's code (src/), to tell a delivery from a plan.
+// One hash over the app's code, wherever the arm puts it, to tell a delivery from a plan.
+// Not code: tests, docs, data, and what the tools leave behind.
+const NOT_CODE = /^(\.git|\.claude|node_modules|docs|tests?|todos\.json|package-lock\.json|\.gitignore)$|\.md$|\.test\.[cm]?js$/;
 function codeState(dir) {
   const h = createHash("sha256");
   const walk = (d) => {
-    for (const e of existsSync(d) ? readdirSync(d).sort() : []) {
+    for (const e of readdirSync(d).sort()) {
+      if (NOT_CODE.test(e)) continue;
       const p = join(d, e);
       if (statSync(p).isDirectory()) walk(p);
-      else if (!/\.test\.[cm]?js$/.test(e)) h.update(p).update("\0").update(readFileSync(p)).update("\0");
+      else h.update(p).update("\0").update(readFileSync(p)).update("\0");
     }
   };
-  walk(join(dir, "src"));
+  walk(dir);
   return h.digest("hex");
 }
 
@@ -119,14 +122,16 @@ function talk(task, name, dir) {
     human,
     codeState: () => codeState(dir),
     ask: (text, session) => {
+      const t0 = Date.now();
+      const failed = (why) => ({ is_error: true, duration_ms: Date.now() - t0, result: why });
       const r = sh("claude", [
         "-p", ...(session ? ["--resume", session] : []), "--strict-mcp-config", // no connectors: their notice says nobody is there
         "--setting-sources", "project,local", "--model", model,
         "--output-format", "json", "--permission-mode", "acceptEdits", "--allowedTools", ALLOWED,
       ], dir, { input: text, timeout: Math.max(1, deadline - Date.now()) });
       writeFileSync(join(outDir, `${name}.claude-${++calls}.json`), r.stdout || r.stderr || "");
-      if (r.error) return { is_error: true, result: `harness: ${r.error.message}` };
-      try { return JSON.parse(r.stdout); } catch { return { is_error: true, result: (r.stdout || r.stderr).slice(-2000) }; }
+      if (r.error) return failed(`harness: ${r.error.message}`);
+      try { return JSON.parse(r.stdout); } catch { return failed((r.stdout || r.stderr).slice(-2000)); }
     },
     match: (message) => {
       const label = () => { const r = sh("claude", [

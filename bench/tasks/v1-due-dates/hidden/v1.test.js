@@ -47,11 +47,12 @@ test("old-files: todos saved before the change still list and complete", () => {
 
 test("order: soonest first, undated last", () => {
   const t = app();
-  t.add("undated");
-  t.add("later", day(20));
-  t.add("sooner", day(10));
+  // Names no heading would contain ("Later:", "Undated:").
+  t.add("zebra");
+  t.add("walrus", day(20));
+  t.add("ferret", day(10));
   const out = t.run(0, "list").stdout;
-  const at = ["sooner", "later", "undated"].map((x) => out.indexOf(x));
+  const at = ["ferret", "walrus", "zebra"].map((x) => out.indexOf(x));
   assert.ok(at[0] >= 0 && at[0] < at[1] && at[1] < at[2], out);
 });
 

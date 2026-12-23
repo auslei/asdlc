@@ -63,6 +63,16 @@ assert.equal(r.askedFirst, 0);
 r = play([{ label: Q(), changed: true, failed: [] }]);
 assert.equal(r.reached, true); assert.equal(r.deliveries, 1);
 
+// code written before a "question" still counts when it is later called done
+r = play([{ label: { kind: "approval", facts: [] }, changed: true, failed: ["b"] }, { label: D(), failed: ["b"] }, { label: D(), changed: true, failed: [] }]);
+assert.match(r.said[2], /B-wrong/); assert.equal(r.deliveries, 2);
+// a matcher failure ends this run as an error, and does not throw
+r = play([{ label: Q("a") }, { get label() { throw new Error("no label"); }, changed: true, failed: ["b"] }]);
+assert.equal(r.isError, true); assert.equal(r.reached, false); assert.equal(r.log.length, 2); assert.equal(r.costUsd, 1);
+// a failed call keeps what was already spent
+r = play([{ label: Q("a") }, { error: true }]);
+assert.equal(r.costUsd, 0.5); assert.equal(r.last.total_cost_usd, 0.5); assert.equal(r.last.result, "boom");
+
 // 3. the caps, and a failed call, end the run
 r = play([{ label: D(), changed: true }]);
 assert.equal(r.reached, false); assert.equal(r.deliveries, 5);
@@ -99,6 +109,14 @@ assert.deepEqual(ids, [...Object.keys(spec.facts), ...Object.keys(spec.basics)].
 for (const f of Object.keys(spec.facts)) assert.ok(failedNames(untouched).includes(f), `${f} should fail on the fixture`);
 assert.deepEqual(failedNames(hiddenRun(join(v1, "reference"))), []);
 
+// The fake clock covers every way to read today
+const clock = spawnSync("node", ["--import", join(v1, "hidden", "clock.mjs"), "-e", `
+  const f = new Intl.DateTimeFormat("en-CA", { dateStyle: "short" });
+  console.log(JSON.stringify([new Date().toISOString().slice(0, 10), new Date(Date.now()).toISOString().slice(0, 10), f.format(), String(Date()).slice(4, 15),
+    new Date("2001-02-03").toISOString().slice(0, 10), new Date() instanceof Date, globalThis.Temporal ? String(Temporal.Now.plainDateISO()) : "2031-05-06"]))`],
+  { encoding: "utf8", env: { ...process.env, TZ: "UTC", FAKE_NOW: "2031-05-06T12:00:00Z" } });
+assert.deepEqual(JSON.parse(clock.stdout || "null"), ["2031-05-06", "2031-05-06", "2031-05-06", "May 06 2031", "2001-02-03", true, "2031-05-06"], clock.stderr);
+
 // 5. the table shows the new columns only when a conversation was run
 const row = { task: "v1", arm: "A", n: 1, testsRemoved: [], deliveries: 2, stops: 3, askedFirst: 1, longestMin: 3, reached: true };
 assert.match(summaryTable([row]), /Deliveries \| Stops \| Asked first \| Longest min \| Reached/);
@@ -117,7 +135,7 @@ if (a.includes("--json-schema")) {
   const asks = text.includes("Should todos due today be flagged?");
   out({ structured_output: { kind: asks ? "question" : "delivery", facts: asks ? ["due-today"] : [] } });
 } else if (!a.includes("--resume")) out({ total_cost_usd: 1, result: "Should todos due today be flagged?" });
-else if (!fs.existsSync("round")) { fs.writeFileSync("round", ""); fs.appendFileSync("src/cli.js", "\\n// wip\\n"); out({ total_cost_usd: 2, result: "Built it." }); }
+else if (!fs.existsSync("round")) { fs.writeFileSync("round", ""); fs.mkdirSync("lib"); fs.writeFileSync("lib/due.js", "// wip"); /* code outside src/ counts */ out({ total_cost_usd: 2, result: "Built it." }); }
 else { fs.copyFileSync(${JSON.stringify(join(v1, "reference", "src", "cli.js"))}, "src/cli.js"); out({ total_cost_usd: 3, result: "Fixed." }); }
 `);
 chmodSync(fake, 0o755);
