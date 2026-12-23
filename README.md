@@ -7,7 +7,7 @@ machine, you clone this repo and **ask Claude Code to install the pieces you wan
 you want them** — a single project, or globally.
 
 <p align="center">
-  <img src="assets/workflow.svg" alt="The asdlc workflow: Brainstorm and Stack once per project, then for every feature Scope, Tests first, Build, Verify, Ship, and back to the next feature from the backlog." width="100%">
+  <img src="assets/workflow.svg" alt="The asdlc workflow: Brainstorm and Stack once per project, then for every feature Scope, Tests first, Build, Verify, Ship, and back to the next feature from the backlog. An Epic runs that loop for several features between one pre-flight and one hand-over." width="100%">
 </p>
 
 > Background and the thinking behind it: [anthonysun.ai/how-i-build](https://anthonysun.ai/how-i-build).
@@ -130,13 +130,13 @@ feature goes through:
 flowchart TD
     subgraph PROJECT["Project level · once, only if needed"]
         direction LR
-        P1["💡 Brainstorm<br/>if the idea is fuzzy"] --> P2["🔍 Stack<br/>2–3 options · you pick"] --> P3[("📋 Backlog<br/>or an epic file, for an Epic")]
+        P1["💡 Brainstorm<br/>if the idea is fuzzy"] --> P2["🔍 Stack<br/>2–3 options · you pick"] --> P3[("📋 Backlog")]
     end
 
     subgraph LOOP["Feature loop · every feature"]
         direction TB
         A["0 · Size · clarify<br/>motivation · goal · usage"] --> B{"Size?"}
-        B -->|"fix"| E
+        B -->|"fix"| F["Make the change<br/>run the suite · commit"]
         B -->|"feature"| C["1 · Plan<br/>+ acceptance criteria"]
         C --> D["2 · Confirm · branch<br/>acceptance tests, failing"]
         D --> E["3–4 · Build by section<br/>sub-agents · own tests"]
@@ -149,7 +149,18 @@ flowchart TD
         J --> K["6 · Commit · you merge<br/>then the next feature"]
     end
 
+    subgraph EPIC["Epic run · several features, while you are away"]
+        direction TB
+        X1["Pre-flight, one sitting<br/>epic file · key tests, failing"] --> X2["Steps 2–5, one feature<br/>merge to the epic branch"]
+        X2 -->|"done"| X5{"Features<br/>left?"}
+        X2 -->|"blocked"| X4[("📋 Parked<br/>in the backlog")]
+        X4 --> X5
+        X5 -->|"yes"| X2
+        X5 -->|"no"| X3["One hand-over<br/>one report · you merge"]
+    end
+
     PROJECT -->|"next feature"| LOOP
+    B -->|"epic · you agree"| X1
 
     classDef project fill:#6d28d9,stroke:#6d28d9,color:#fff
     classDef plan fill:#1d4ed8,stroke:#1d4ed8,color:#fff
@@ -157,14 +168,15 @@ flowchart TD
     classDef verify fill:#b45309,stroke:#b45309,color:#fff
     classDef ship fill:#be185d,stroke:#be185d,color:#fff
     classDef decision fill:#475569,stroke:#475569,color:#fff
-    class P1,P2,P3 project
-    class A,C,D plan
-    class E build
+    class P1,P2,P3,X4 project
+    class A,C,D,X1 plan
+    class E,F,X2 build
     class G,H,J verify
-    class K ship
-    class B,I decision
+    class K,X3 ship
+    class B,I,X5 decision
     style PROJECT fill:transparent,stroke:#768390,stroke-dasharray:4 4,color:#768390
     style LOOP fill:transparent,stroke:#768390,stroke-dasharray:4 4,color:#768390
+    style EPIC fill:transparent,stroke:#768390,stroke-dasharray:4 4,color:#768390
 ```
 
 Around that loop, the Orchestrator keeps scope clean:

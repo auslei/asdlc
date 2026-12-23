@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 276" width="1000" height="276" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 446" width="1000" height="446" role="img" aria-labelledby="t d">
   <title id="t">The asdlc workflow</title>
-  <desc id="d">Project level, once and only if needed: 1 Brainstorm, 2 Stack. Then the feature loop, for every feature: 3 Scope with acceptance criteria, 4 Tests first, 5 Build, 6 Verify with the full suite and code review, 7 Ship. After shipping, the next feature comes from the backlog.</desc>
+  <desc id="d">Project level, once and only if needed: 1 Brainstorm, 2 Stack. Then the feature loop, for every feature: 3 Scope with acceptance criteria, 4 Tests first, 5 Build, 6 Verify with the full suite and code review, 7 Ship. After shipping, the next feature comes from the backlog. For an Epic, a change spanning about 3 to 5 features: a pre-flight with you in one sitting, then the feature loop runs for each feature while you are away, with blocked features parked, then one hand-over where you decide the merge.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#768390"/>
@@ -77,4 +77,25 @@
   <!-- loop back: Ship → next feature -->
   <path class="flow" d="M919,176 v30 q0,12 -12,12 h-536 q-12,0 -12,-12 v-26"/>
   <text class="group" x="639" y="256" text-anchor="middle">↺ NEXT FEATURE FROM THE BACKLOG</text>
+
+  <!-- epic run: the same loop, repeated without stopping -->
+  <text class="group" x="499" y="302" text-anchor="middle">EPIC · SEVERAL FEATURES, BUILT WHILE YOU ARE AWAY</text>
+  <path class="bracket" d="M24,314 v-4 h950 v4"/>
+  <g>
+    <rect x="20" y="328" width="258" height="98" rx="14" fill="#1d4ed8"/>
+    <text class="title" x="149" y="362">Pre-flight</text>
+    <text class="sub" x="149" y="386">one sitting: scope, criteria,</text><text class="sub" x="149" y="402">key tests fixed up front</text>
+  </g>
+  <g>
+    <rect x="300" y="328" width="398" height="98" rx="14" fill="#15803d"/>
+    <text class="title" x="499" y="362">↺ Feature loop, once per feature</text>
+    <text class="sub" x="499" y="386">tests → build → verify → merge to the epic branch</text><text class="sub" x="499" y="402">no stops; a blocked feature is parked</text>
+  </g>
+  <g>
+    <rect x="720" y="328" width="258" height="98" rx="14" fill="#be185d"/>
+    <text class="title" x="849" y="362">One hand-over</text>
+    <text class="sub" x="849" y="386">one report,</text><text class="sub" x="849" y="402">you decide the merge</text>
+  </g>
+  <path class="flow" d="M281,377 h15"/>
+  <path class="flow" d="M701,377 h15"/>
 </svg>
