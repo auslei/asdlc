@@ -46,6 +46,7 @@ Status: approved 2026-12-23 (UI fold and trigger check by name; the install tool
 8. `AGENTS.md` tells the agent to install with `scripts/install.mjs` (dry run, judge clashes, run), and `bench/run.mjs` installs through the same code.
 9. `node scripts/check-skill-triggers.mjs --list` prints one case per on-demand skill named in `dev-workflow`, without calling Claude.
 10. *(hand-checked)* `check-skill-triggers.mjs`, run for real against the global install after this ships, reports each skill as loaded or not.
+12. *(added 2026-12-23, see Deviations)* `dev-workflow` reviews once per Feature and never per section; a second review happens only if the fixes changed behaviour, and covers only the fix diff; the two-round cap stays. After a merge it recommends `/clear` or a new session.
 11. *(hand-checked)* `docs/research/cost-determinism-survey-20261223.md` lists further options, each with saving, quality risk and a recommendation.
 
 ## Sections
@@ -58,6 +59,7 @@ Status: approved 2026-12-23 (UI fold and trigger check by name; the install tool
 `test-workflow-sizing.mjs` asserts `asdlc-ui` is a skill and holds "Design by selection" and the three-part preamble; `test-epic.mjs` asserts `retiredSkills` is exactly `["asdlc-project"]`. Those move with this plan: the same content is asserted in `dev-workflow`, and the retired list gains `asdlc-ui`. Nothing is dropped.
 
 ## Deviations
+- **Criterion 12 added at the Human's request (2026-12-23).** Their usage panel showed `/code-review` at 23% of usage and long, never-cleared sessions as the two largest items (67% and 58%, overlapping). So: one review per Feature, a second only on fixes that changed behaviour (survey options 1 and 2), and a `/clear` recommendation after each merge — the plan file is already the handoff.
 - **Review round 1 hardened the tools.** `install.mjs`: checks every source before the first write and writes `CLAUDE.md` last, so a bad request changes nothing and the rules never name a skill that failed to copy (a copy that fails part-way, e.g. on permissions, can still leave earlier files updated); refuses to install into a `skills/` directory that is really the checkout's own (a symlink), while a link to a single skill is replaced by a copy; `--replace` with named ids keeps the other installed blocks; backups in the same second keep their timestamp; a retired block with no END marker is flagged, not reported as removed; refreshed modules get their dependencies. All three scripts now run through a symlinked or space-containing path (the old check silently did nothing). `check-skill-triggers.mjs` reports a failed `claude` run as a failed run, not as a skill that did not load, and rejects an unknown `--only`.
 - **Review round 2 (the last):** a run that uses up its turns without loading a skill counts as a miss, not a failed run; a retired block pasted twice is removed in one run; importing a script no longer throws when `argv[1]` is not a file; the symlink test runs against a copy of the payload, not this checkout.
 - **The benchmark drops a fixture's own `CLAUDE.md` before installing,** as it did before it used the tool.

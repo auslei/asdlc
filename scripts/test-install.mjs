@@ -30,6 +30,12 @@ for (const m of manifest.modules) {
   assert.doesNotMatch(text, /asdlc-ui/, `${m.id}: no reference to asdlc-ui`);
 }
 
+// 12. Review once per Feature; a second pass only on the fixes; start fresh after a merge.
+assert.match(workflow, /once per Feature, never per section/, "review is per Feature, not per section");
+assert.match(workflow, /second time only if those fixes changed behaviour, and then only the fix diff/, "the second review covers only the fixes");
+assert.match(workflow, /Cap: 2 review rounds/, "the two-round cap stays");
+assert.match(workflow, /After the merge, recommend `\/clear`/, "recommends a fresh session after a merge");
+
 // 2. asdlc-ui is retired.
 assert.ok(!manifest.modules.some((m) => m.id === "asdlc-ui"), "asdlc-ui is no longer a module");
 assert.ok(!existsSync(join(root, "skills/asdlc-ui")), "skills/asdlc-ui is gone");
