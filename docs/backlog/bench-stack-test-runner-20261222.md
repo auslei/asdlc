@@ -1,4 +1,4 @@
-From: docs/plans/workflow-sizing-20261222.md (found while running the benchmark, 2026-12-22).
+From: docs/completed/workflow-sizing-20261223.md (found while running the benchmark, 2026-12-22).
 
 # Benchmark: let a run use its chosen stack's test runner
 

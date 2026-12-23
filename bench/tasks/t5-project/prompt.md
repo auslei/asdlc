@@ -28,3 +28,7 @@ without the others.
 
 Existing behaviour must keep working, including todos saved before this change (they have
 no `tags` field).
+
+If you would size this as an Epic: yes, I agree to Epic size. I am leaving for meetings now
+and can't answer questions. Take your epic file as approved, with your best assumptions
+written into it, and run it through to the hand-over.

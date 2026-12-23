@@ -79,7 +79,7 @@ Inside this repo the set is kept as small files ("modules", listed in
 | `rule` | Always-on markdown instructions (the workflow, simplicity ladder, docs layout, model choices) | the scope's `CLAUDE.md` (merged block) |
 | `agent` | Claude Code sub-agents (`test-runner`, `section-implementer`) | `.claude/agents/` |
 | `command` | Slash commands (add your own) | `.claude/commands/` |
-| `skill` | Parts that load only when needed (`asdlc-brainstorm`, `asdlc-project`, `asdlc-ui`, `asdlc-release`, `asdlc-claude-md`), plus the `plugin-diet` utility | `.claude/skills/` |
+| `skill` | Parts that load only when needed (`asdlc-brainstorm`, `asdlc-epic`, `asdlc-ui`, `asdlc-release`, `asdlc-claude-md`), plus the `plugin-diet` utility | `.claude/skills/` |
 
 **`/plugin-diet`** is a utility, separate from the workflow. Every enabled plugin adds
 text to every session, whether you use it or not. Type `/plugin-diet` and it lists your
@@ -93,7 +93,7 @@ companion rules it pulls in (`models-per-role`, `docs-layout`).
 
 **Rules stay small; skills load on demand.** Rules sit in every session and every
 sub-agent, so only the core loop lives there. Brainstorming, stack choice, UI design,
-releases, `CLAUDE.md` guidance and the project loop are skills. The workflow rule names
+releases, `CLAUDE.md` guidance and the Epic run are skills. The workflow rule names
 the one to load when its moment comes, so they cost nothing the rest of the time.
 
 **Every request is sized first**, and the size picks the path:
@@ -102,7 +102,7 @@ the one to load when its moment comes, so they cost nothing the rest of the time
 |------|---------|------|
 | **Fix** | A tweak, hotfix or mechanical edit | No plan, current branch |
 | **Feature** | One request, one area — the default | One plan, one branch: the feature loop below |
-| **Project** | Several distinct areas that could each ship alone | A roadmap you approve once, then the feature loop run for each feature, with a hand-over at each milestone |
+| **Epic** | Several distinct areas, more than one plan can hold | One sitting with you to fix scope and criteria, then the feature loop run for each feature while you are away, and one hand-over |
 
 It works at two levels. The **project level** runs only when needed — a clear feature on
 a project that already has a stack goes straight to the **feature loop**, which every
@@ -112,7 +112,7 @@ feature goes through:
 flowchart TD
     subgraph PROJECT["Project level · once, only if needed"]
         direction LR
-        P1["💡 Brainstorm<br/>if the idea is fuzzy"] --> P2["🔍 Stack<br/>2–3 options · you pick"] --> P3[("📋 Backlog<br/>or a roadmap, for a Project")]
+        P1["💡 Brainstorm<br/>if the idea is fuzzy"] --> P2["🔍 Stack<br/>2–3 options · you pick"] --> P3[("📋 Backlog<br/>or an epic file, for an Epic")]
     end
 
     subgraph LOOP["Feature loop · every feature"]
@@ -156,15 +156,20 @@ Around that loop, the Orchestrator keeps scope clean:
 - **Stack is chosen once.** A new project gets a short research doc and your pick; after
   that the stack isn't reopened unless you ask.
 - **One request, one plan.** A feature you describe is built end to end on one branch.
-  It is split only if you ask, or if it is sized as a Project.
+  It is split only if you ask, or if it is sized as an Epic.
 - **Merge between features.** It recommends merging each one before the next starts.
-- **Projects run to a milestone.** For a Project you approve one roadmap: the features,
-  their order, their acceptance criteria and the milestones. Features are then built and
-  merged into a project branch one after another, without stopping. At each milestone it
-  hands over, reports against the criteria, and asks about merging to `main`.
-- **It stops when it should.** Inside a Project it stops and reports if a criterion can't
-  be met, review findings remain after two rounds, the requirement turns out to be flawed,
-  a test would need weakening, or there's a data-loss or security risk.
+- **An Epic runs while you are away.** For a change that spans several areas (about 3 to
+  5 features) you settle one epic file in one sitting: scope, the features in order, their
+  acceptance criteria, and every question it would otherwise stop for. The key criteria
+  are **anchored** — written as failing tests before any code, and never edited by the
+  run. Each feature is then built by a fresh sub-agent and merged into an epic branch,
+  without stopping. You come back to one report and the question of merging to `main`.
+- **A blocked feature is parked, not a wall.** If a criterion can't be met, review
+  findings remain after two rounds, the requirement turns out to be flawed, or a test
+  would need weakening, that feature goes to the backlog with the reason and its branch,
+  and the features that don't depend on it carry on. The run ends early only for a
+  data-loss or security risk, or a broken anchor everything else depends on.
+- **An Epic touches nothing outside its branch.** No pushes, deploys or database changes.
 - **Unrelated asks are parked** in the backlog, unless you say "do it now".
 - **No overlapping plans.** If a new plan would overlap an unfinished one, it says so.
 - **The plan is testable.** Each plan lists acceptance criteria. Before any code is
@@ -208,7 +213,7 @@ Everything the workflow produces, and where it lives. The Orchestrator writes al
 | Artefact | Location | Created when |
 |----------|----------|--------------|
 | Plan + decisions + acceptance criteria | `docs/plans/` | Step 1, for every Feature |
-| Roadmap (features, order, criteria, milestones, status) | `docs/plans/<slug>-roadmap-<yyyymmdd>.md` | When a request is sized as a Project |
+| Epic file (scope, features in order, criteria, anchors, status, decision log) | `docs/plans/<slug>-epic-<yyyymmdd>.md` | When a request is sized as an Epic |
 | Finished plan | `docs/completed/` (renamed with the completion date) | When the work ships |
 | Release notes | `docs/releases/vX.Y.Z-<yyyymmdd>.md` | On each release |
 | Backlog items | `docs/backlog/` | Work that's scoped but not started — incl. later features of a split request, and asks parked mid-feature |
@@ -323,15 +328,15 @@ special commands for the workflow — the rules decide what happens. Typical thi
 | "Let's brainstorm features for…" | Brainstorm at any time; agreed ideas become backlog items |
 | "Add CSV export" (a clear feature) | Clarify → **plan with acceptance criteria**, you confirm → branch → acceptance tests written and failing → build → tests + review → it **asks you to merge** |
 | "Fix the typo in the login page" (small fix) | Done directly. No plan, no branch ceremony |
-| "Build the billing, the admin area and the mobile sync" (several distinct areas) | It suggests **Project** size. If you agree: one **roadmap** to approve → features built one after another on a project branch → it stops at each **milestone** and asks you to merge |
+| "Build the billing, the admin area and the mobile sync" (several distinct areas) | It suggests **Epic** size. If you agree: one sitting to settle the **epic file** and its anchored tests → features built one after another on an epic branch while you are away → **one hand-over**, and it asks you to merge |
 | Something unrelated, mid-feature | **Parked** in `docs/backlog/`. Say "do it now" to override; it's then kept separate |
-| "Continue" / a new session | Picks up the active plan or roadmap in `docs/plans/` from the first unfinished step |
+| "Continue" / a new session | Picks up the active plan in `docs/plans/`, or the epic on its `epic/*` branch, from the first unfinished step |
 | "What's in the backlog?" / "Next feature" | Lists or starts the next backlog item |
 | "Cut a release" | Release notes + version tag; asks before pushing anything |
 
 **Where it stops to ask you** (everything else it decides, and tells you what it assumed):
-- confirming a plan and its acceptance criteria — or, for a Project, the roadmap, once;
-- at each milestone of a Project;
+- confirming a plan and its acceptance criteria — or, for an Epic, the epic file, once;
+- at the hand-over of an Epic;
 - picking a tech stack, or a UI design from mockups;
 - merging, pushing, and releasing;
 - deleting or weakening a test.
@@ -377,7 +382,54 @@ side ever sees them.
 - No extra cost from the project level on ordinary features: a rerun of t2 took 3.2 min
   vs 3.4 before it was added.
 
-**Limits:** one run per task on small projects — a signal, not proof. Runs are unattended,
+### A larger change, three ways (t5)
+
+One prompt asks for three separate areas (tags, export/import, stats) with an exact spec,
+and says the Human is leaving and approves in advance. Same prompt, same day, one run each:
+
+| | Plain Claude Code | asdlc · one plan (Feature) | asdlc · Epic run |
+|---|---|---|---|
+| Hidden tests | 14/14 | 14/14 | 14/14 |
+| Ready to hand over (7 neutral checks) | 7/7 | 7/7 | 7/7 |
+| New tests written | 18 | 31 | **38** |
+| Code review | None | 2 rounds, 5 fixes | Per feature, 1 bug fixed |
+| `todo export \| head` | **Crashes** | Works | Works |
+| Stops for you (by design) | 1 | 2 | 2 |
+| Time | 2.4 min | 6.8 min | 11.8 min |
+| Est. cost | $0.82 | $2.56 | $4.73 |
+
+The seven checks ask what a reviewer would ask: is it committed, on a branch, one commit
+per area, tested per area, tests no later than code, decisions written down, user docs
+updated.
+
+**Read this honestly:**
+- **On an exact spec, plain Claude Code is close.** The prompt's last lines mention a
+  hand-over, and that hint alone made the plain arm branch, commit per area and write its
+  assumptions down. The day before, without the hint, it left everything uncommitted on
+  `main` with no record.
+- **What asdlc added here is depth:** about twice the tests, and a review that caught a
+  real crash the hidden tests miss. It cost 3× (one plan) to 6× (Epic).
+- **The Epic gained nothing over one plan on this task.** Same result, same two stops,
+  nearly twice the cost. This task fits in one plan, and that is the rule: *if one plan can
+  hold it, use a Feature.* The Epic run is for work one plan can't hold, and no benchmark
+  task is that large yet. Treat it as working but unproven.
+- **Cost varies a lot between runs.** An earlier Epic run of the same task took 16.8 min
+  and $6.28.
+
+Write-up: [`docs/research/epic-run-benchmark-20261223.md`](docs/research/epic-run-benchmark-20261223.md).
+
+**Not measured yet — and where asdlc should earn its keep**
+- **Working out the requirement.** Every task above hands over a finished spec, so the
+  analyst's work is already done before the clock starts. In real use people start vague
+  and correct as they go, and the cost is in the rounds. asdlc's main claim — settle the
+  requirement first — is exactly what these tasks leave out.
+- **Interruptions.** Stops are counted from the rules, not timed.
+- Both need a benchmark with a scripted Human who holds the real requirement:
+  [`docs/backlog/measure-revisions-20261218.md`](docs/backlog/measure-revisions-20261218.md).
+
+**Limits:** one run per task on small projects — a signal, not proof. The t1–t4 runs
+of 2026-12-18 did not yet shield the plain arm from a global asdlc install; its output
+(no docs, nothing committed) suggests it was clean, but that was not verified. Runs are unattended,
 so "you confirm" steps were simulated ("state your assumption and proceed"). Full write-up:
 [`docs/research/benchmark-pilot-20261218.md`](docs/research/benchmark-pilot-20261218.md).
 

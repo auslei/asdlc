@@ -1,4 +1,4 @@
-From: session discussion 2026-12-22 (context cost before coding starts). Independent of `docs/plans/workflow-sizing-20261222.md`; ships first.
+From: session discussion 2026-12-22 (context cost before coding starts). Independent of `docs/completed/workflow-sizing-20261223.md`; ships first.
 
 Outcome: built 2026-12-22 on `feature/plugin-diet`; tests green, two review rounds, all findings fixed. Awaiting merge.
 

@@ -1,4 +1,4 @@
-From: session discussion (2026-12-18). Independent of other items. The frontend rule becomes the `asdlc-ui` skill in docs/plans/workflow-sizing-20261222.md.
+From: session discussion (2026-12-18). Independent of other items. The frontend rule became the `asdlc-ui` skill in docs/completed/workflow-sizing-20261223.md.
 
 # Visual checks for non-web UIs
 

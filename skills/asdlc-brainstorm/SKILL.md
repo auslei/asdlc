@@ -19,9 +19,9 @@ Only when the Human's idea is fuzzy or they ask for ideas — a clear request sk
 
 Brainstorming widens; step 0 narrows one feature. Don't mix them.
 
-**Size the result.** If the agreed features cover several distinct areas that could each
-ship alone, say so and recommend Project size. If the Human agrees, load the
-`asdlc-project` skill: the backlog items become the roadmap's features. Otherwise features
+**Size the result.** If the agreed features cover several distinct areas, more than one
+plan with sections can hold, say so and recommend Epic size. If the Human agrees, load the
+`asdlc-epic` skill: the backlog items become the epic file's features. Otherwise features
 go through steps 0–6 one at a time, from the backlog.
 
 ## Stack (new projects only)

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "readme": "Catalog of installable Claude Code config modules. Each entry is one unit a user can install into a scope. See AGENTS.md for how an agent consumes this. The default install is every module except those marked \"optional\": true. Types: 'rule' = markdown merged into the scope's CLAUDE.md; 'agent'/'command'/'skill' = Claude Code files copied into the scope's .claude/ tree. 'retired' lists rule ids that no longer exist (they became skills); the installer strips their old blocks from a target CLAUDE.md.",
+  "readme": "Catalog of installable Claude Code config modules. Each entry is one unit a user can install into a scope. See AGENTS.md for how an agent consumes this. The default install is every module except those marked \"optional\": true. Types: 'rule' = markdown merged into the scope's CLAUDE.md; 'agent'/'command'/'skill' = Claude Code files copied into the scope's .claude/ tree. 'retired' lists rule ids that no longer exist (they became skills); the installer strips their old blocks from a target CLAUDE.md. 'retiredSkills' lists skill ids that were replaced; the installer deletes their old directory from the target.",
   "modules": [
     {
       "id": "communication-style",
@@ -16,9 +16,9 @@
       "id": "dev-workflow",
       "type": "rule",
       "title": "Development workflow",
-      "description": "Size the request (fix, feature, project), plan first, delegate by section, inner/outer test loops, confirm before merge. The backbone workflow; names the on-demand skills to load.",
+      "description": "Size the request (fix, feature, epic), plan first, delegate by section, inner/outer test loops, confirm before merge. The backbone workflow; names the on-demand skills to load.",
       "source": "rules/dev-workflow.md",
-      "requires": ["models-per-role", "docs-layout", "asdlc-brainstorm", "asdlc-project", "asdlc-ui"],
+      "requires": ["models-per-role", "docs-layout", "asdlc-brainstorm", "asdlc-epic", "asdlc-ui"],
       "recommends": ["test-runner", "section-implementer", "asdlc-release", "asdlc-claude-md"],
       "defaultScope": "global"
     },
@@ -86,11 +86,11 @@
       "defaultScope": "global"
     },
     {
-      "id": "asdlc-project",
+      "id": "asdlc-epic",
       "type": "skill",
-      "title": "Project loop",
-      "description": "Multi-feature projects: one roadmap approved once, features looped onto a project branch, hand-over at each milestone, clear stop conditions. Loaded when a request is sized as a Project.",
-      "source": "skills/asdlc-project",
+      "title": "Epic run",
+      "description": "A change spanning several features, run unattended: one pre-flight with the Human, anchored acceptance tests, features built one after another on an epic branch, blocked ones parked to the backlog, one hand-over. Loaded when a request is sized as an Epic.",
+      "source": "skills/asdlc-epic",
       "requires": ["dev-workflow", "docs-layout"],
       "defaultScope": "global"
     },
@@ -122,5 +122,6 @@
       "defaultScope": "global"
     }
   ],
-  "retired": ["production-releases", "repo-claude-md-guidance", "frontend-design"]
+  "retired": ["production-releases", "repo-claude-md-guidance", "frontend-design"],
+  "retiredSkills": ["asdlc-project"]
 }

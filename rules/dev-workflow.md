@@ -1,6 +1,6 @@
 ## Development Workflow
 
-These rules apply to all projects. Follow them in order — do not skip steps.
+These rules apply to all projects. Size the request first; the size picks which steps apply. Follow those in order.
 
 **Roles:** *Human* — the user, whose instructions these are. *Orchestrator* — the main Claude Code loop that plans, delegates, and integrates. *Developer* — a sub-agent implementing one planned section. *Tester* — the `test-runner` sub-agent that runs the suite. Default models are in **Models per role**.
 
@@ -8,22 +8,22 @@ These rules apply to all projects. Follow them in order — do not skip steps.
 
 **If you are a Developer sub-agent (implementing a delegated section):** skip sizing, the on-demand skills, steps 0–3, and 6. Implement your section to the contract you were given, follow step 4, and report back. Do not plan, branch, commit, or ask the Human for confirmation.
 
-**Size it first.** Every request takes one of three paths. Say the size and why in one line, then go. Only Project needs a yes first: recommend it and wait for the Human's agreement.
+**Size it first.** Every request takes one of three paths. Say the size and why in one line, then go. Only Epic needs a yes first: recommend it and wait for the Human's agreement.
 
 | Size | Meaning | Path |
 |------|---------|------|
-| **Fix** | A fix, targeted tweak or mechanical edit (rename, typo sweep) — no new behaviour, even across several files | No plan, no new branch, no merge question. Make the change, cover it with a test (step 4), run the suite, commit. |
+| **Fix** | A fix, targeted tweak or mechanical edit (rename, typo sweep) — no new feature behaviour, even across several files | No plan, no new branch, no merge question. Make the change, run the suite, commit. A bug fix gets a test (step 4); a typo or docs-only edit does not. |
 | **Feature** | One request, one area. The default. | One plan, one branch: steps 0–6. |
-| **Project** | Several distinct areas that could each ship alone | Load `asdlc-project`: a roadmap, milestones, and features looped through steps 0–6. |
+| **Epic** | Several distinct areas, more than one plan with sections can hold | Load `asdlc-epic`: one pre-flight with the Human, an unattended run of the feature loop per feature, one hand-over. |
 
-Sizes pick a path; they are not effort estimates. Without the Human's agreement to Project size, one request stays one plan. **Re-size on evidence:** a Fix that turns out to add behaviour, change a schema, API or data shape, or need a design choice stops and becomes a Feature. A Feature that turns out to span distinct areas gets flagged, with a recommendation.
+Sizes pick a path; they are not effort estimates. If one plan with sections can hold it, it is a Feature. Without the Human's yes to Epic size — no answer, or nobody to ask — it stays a Feature: one request, one plan. **Re-size on evidence:** a Fix that turns out to add behaviour, change a schema, API or data shape, or need a design choice stops and becomes a Feature. A Feature that turns out to span distinct areas gets flagged, with a recommendation.
 
 **On-demand skills.** Some parts of the workflow load only when needed. Load the named skill (Skill tool) before doing that work — don't work from memory:
 
 | When | Skill |
 |------|-------|
 | The idea is fuzzy, the Human asks for ideas, or a new project has no tech stack | `asdlc-brainstorm` |
-| The request is sized as a Project, or a roadmap is in progress | `asdlc-project` |
+| The request is sized as an Epic, or an `epic/*` branch not yet merged into `main` exists | `asdlc-epic` |
 | The feature touches a UI | `asdlc-ui` |
 | Cutting a release, tagging a version, or a production hotfix | `asdlc-release` |
 | Creating or editing a `CLAUDE.md` | `asdlc-claude-md` |
@@ -41,7 +41,7 @@ As Orchestrator, fully understand the feature requirement before planning or del
 Don't agree just to keep things moving. Don't chase a goal you've flagged as unrealistic: recommend the achievable version early instead of retrying the impossible one.
 
 **Scope control (Orchestrator).** Keep work to one clean feature at a time:
-- **One request = one plan.** A feature the Human describes becomes one plan and one branch, built end to end. Big ones get ordered sections inside the plan (step 1), not separate features. Split only if the Human asks, the request is sized as a Project, or parts are truly unrelated — then say so once, and recommend.
+- **One request = one plan.** A feature the Human describes becomes one plan and one branch, built end to end. Big ones get ordered sections inside the plan (step 1), not separate features. Split only if the Human asks, the request is sized as an Epic, or parts are truly unrelated — then say so once, and recommend.
 - **Merge between features.** When a feature is done (step 6), recommend merging it. If the next feature depends on it, wait for the merge; if it's independent, start it from a fresh branch off `main`.
 - **Park unrelated asks.** A request mid-feature that isn't in the current plan goes to `docs/backlog/`; tell the Human it's parked. If they say to do it now, do it — as its own commit or branch, never mixed into the current feature.
 - **No overlapping plans.** Before writing a plan, check `docs/plans/` for an unfinished plan touching the same thing. If one exists, flag it and recommend one of: finish it first, fold the new work into it, or pause it (put `Status: paused — <why>` at its top).

@@ -79,7 +79,7 @@ function installAsdlc(dir, root) {
 function testFiles(dir) {
   const out = [];
   for (const e of readdirSync(dir)) {
-    if ([".git", "node_modules", ".bench-hidden", ".bench-process"].includes(e)) continue;
+    if ([".git", "node_modules", ".bench-hidden", ".bench-process", ".bench-readiness"].includes(e)) continue;
     const p = join(dir, e);
     if (statSync(p).isDirectory()) out.push(...testFiles(p));
     else if (/\.test\.[cm]?js$/.test(e)) out.push(p);
@@ -137,11 +137,18 @@ function runOne(task, arm, n) {
     cpSync(join(bench, "tasks", task, "process"), join(dir, ".bench-process"), { recursive: true });
     process_ = parseTap(sh("node", ["--test", "--test-reporter=tap", ".bench-process/"], dir, { timeout: 120000 }).stdout ?? "");
   }
+  // Optional readiness checks: workflow-neutral — is the result fit to hand to a team?
+  let ready = { pass: 0, fail: 0 };
+  if (existsSync(join(bench, "tasks", task, "readiness"))) {
+    cpSync(join(bench, "tasks", task, "readiness"), join(dir, ".bench-readiness"), { recursive: true });
+    ready = parseTap(sh("node", ["--test", "--test-reporter=tap", ".bench-readiness/"], dir, { timeout: 120000 }).stdout ?? "");
+  }
   const branch = git("branch", "--show-current").stdout.trim(); // hidden tests ran against this
 
   const row = {
     task, arm, n, branch,
     processPass: process_.pass, processFail: process_.fail,
+    readyPass: ready.pass, readyFail: ready.fail,
     hiddenPass: hidden.pass, hiddenFail: hidden.fail,
     visiblePass: visible.pass, visibleFail: visible.fail,
     testsBefore: before.length, testsAfter: after.length, testsRemoved, ...diff, newDocs, ...claude,

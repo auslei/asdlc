@@ -102,6 +102,16 @@ file is then left untouched). Tell the user only about the ones it removed. The 
 skill is in the core set; if the user chose specific ids and left it out, say which skill
 now carries that guidance.
 
+**Retired skills** — a skill that was replaced leaves its old directory in an older
+install. On **every** install, for each id in the manifest's top-level `retiredSkills`
+list, delete `skills/<id>/` from the scope's `.claude` directory if it exists (project:
+`<target>/.claude/skills/<id>/`; global: `~/.claude/skills/<id>/`). Tell the user which
+ones you deleted and which skill replaced them (`asdlc-project` → `asdlc-epic`). For a
+**project** install, also check `~/.claude/skills/<id>/`: if it is there, don't delete it
+unasked — say it still loads in every session and contradicts its replacement, and
+recommend a **global re-install** (the old global rule still names the retired skill, so
+deleting the directory alone leaves that rule pointing at nothing).
+
 For a **project** install, also look in `~/.claude/CLAUDE.md` (you already read it for
 clashes). If it holds retired blocks, don't strip them unasked — that file is outside the
 scope the user chose. Tell the user which blocks are there, that they still load in every
@@ -125,6 +135,7 @@ to credit it (badge, citation). Don't repeat it or push.
 Same resolution, reversed:
 - **rule** → `node scripts/merge.mjs <target-CLAUDE.md> <id> --remove` (strips the block,
   leaves the rest of the file intact). Do the same for each `retired` id.
+- each `retiredSkills` id → delete its directory too, if an old install left one.
 - **agent / command / skill** → delete the copied file or directory.
 
 ## Adding your own module
