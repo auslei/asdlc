@@ -24,6 +24,10 @@ assert.deepEqual(sizes, ["Fix", "Feature", "Epic"], "the sizing table has exactl
 for (const s of SKILLS) assert.ok(workflow.includes(`\`${s}\``), `dev-workflow names the ${s} skill`);
 assert.match(workflow, /re-?siz/i, "dev-workflow says a size can be changed on evidence");
 
+// The Tester is told the criteria, not the predicted outcome (agent and rule agree).
+assert.match(workflow, /acceptance criteria and setup limits, never expected results or suspected causes/, "step 5 keeps hints out of the Tester's brief");
+assert.match(read("agents/test-runner.md"), /predicts the outcome[^\n]*don't rely on it/, "test-runner ignores predicted outcomes");
+
 // 2. Every skill a rule names exists as a skill module with a SKILL.md, and the manifest check is green.
 const named = new Set(rules.flatMap((m) => read(m.source).match(/`asdlc-[a-z-]+`/g) ?? []).map((s) => s.slice(1, -1)));
 for (const s of SKILLS) assert.ok(named.has(s), `${s} is named by a rule`);
