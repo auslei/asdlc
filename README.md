@@ -223,6 +223,8 @@ Around that loop, the Orchestrator keeps scope clean:
 - **The plan is testable.** Each plan lists acceptance criteria. Before any code is
   written, they become tests that fail. Developers can't edit them, so the build can't
   quietly drift from the plan.
+- **The Tester gets no hints.** It is told the acceptance criteria and what changed, never
+  the expected result or a suspected cause, so it explains failures from the evidence.
 - **Flag and recommend.** Concerns come as "here's the issue, here's what I'd do". It
   raises each one once, then follows your call.
 
