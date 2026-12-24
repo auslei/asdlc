@@ -415,8 +415,9 @@ rejected options, acceptance criteria, and how it was verified.
 
 `bench/` holds an A/B test. Each task starts from the same project and the same prompt,
 runs through plain Claude Code (no rules) and through asdlc, on the same model. Some tests add
-a third setup, such as plain Claude Code told to review its work. **Hidden tests, written and checked before any run**, judge the result — neither
-side ever sees them.
+a third setup, such as plain Claude Code told to review its work. **Hidden tests, written and checked before any run**, judge the result.
+Neither side is given them or told where they are. They aren't locked away, so we checked: in
+all 41 runs with saved transcripts, nobody went looking.
 
 The first four tasks ran on 2026-12-18, once per setup:
 
